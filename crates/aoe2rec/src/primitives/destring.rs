@@ -2,9 +2,10 @@ use binrw::binrw;
 use serde::Serialize;
 
 #[binrw]
-#[derive(Clone, Default)]
+#[derive(Clone)]
 pub struct DeString {
-    #[brw(magic = b"\x60\x0A")]
+    /// Unidentified; 0x0A60 in every observed rec.
+    pub unknown: u16,
     #[br(temp)]
     #[bw(try_calc = value.len().try_into())]
     length: u16,
@@ -25,17 +26,28 @@ impl From<DeString> for String {
     }
 }
 
+impl DeString {
+    const DEFAULT_UNKNOWN: u16 = 0x0A60;
+}
+
+impl Default for DeString {
+    fn default() -> Self {
+        String::new().into()
+    }
+}
+
 impl From<&String> for DeString {
     fn from(value: &String) -> Self {
-        Self {
-            value: value.clone(),
-        }
+        value.clone().into()
     }
 }
 
 impl From<String> for DeString {
     fn from(value: String) -> Self {
-        Self { value }
+        Self {
+            unknown: Self::DEFAULT_UNKNOWN,
+            value,
+        }
     }
 }
 
