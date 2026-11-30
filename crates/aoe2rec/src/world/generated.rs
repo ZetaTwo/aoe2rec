@@ -6612,11 +6612,16 @@ pub struct OwnTribeMasterCombatObject {
     pub build_inventory: Vec<[u8; 6]>,
     /// game: `num_train_locations`
     /// read at 0x14126b345
-    pub num_train_locations: i16,
+    /// Before 66 there is no train location list (see unknown_before_66).
+    #[br(if(ver >= SAVE_66))]
+    pub num_train_locations: Option<i16>,
     /// game: `trainLocation`
     /// a loop of 4 reads; named by the save's write in the same place (0x141267460)
-    #[br(count = num_train_locations.max(0) as usize)]
+    #[br(count = num_train_locations.unwrap_or(0).max(0) as usize)]
     pub train_location: Vec<OwnTribeMasterCombatObjectEntry1>,
+    /// Before 66, 5 bytes in place of the train location list (00 00 ff ff 00 in the corpus: like one entry without a hotkey).
+    #[br(if(ver < SAVE_66))]
+    pub unknown_before_66: Option<[u8; 5]>,
     /// game: `regeneration_rate`
     /// read at 0x14126c3ac
     pub regeneration_rate: f32,
@@ -6725,6 +6730,7 @@ impl Default for OwnTribeMasterCombatObject {
             build_inventory: vec![Default::default(); 3],
             num_train_locations: Default::default(),
             train_location: Default::default(),
+            unknown_before_66: Default::default(),
             regeneration_rate: Default::default(),
             spacing_modifier: Default::default(),
             formation_category: Default::default(),
