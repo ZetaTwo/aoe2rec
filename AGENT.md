@@ -136,6 +136,8 @@ upstream (aoe2ct/aoe2rec); work happens on the `roundtrip` branch.
   `RgeCombatObject.processed_kill`.
   `scratchpad`-style helpers used: trace both versions with `#[br(dbg)]`, align the traces
   by field name, and dump the bytes where the offset delta changes.
+- 68 drops `movement_wait_state`, `timer` and `default_wait_time` from `RgeActionMoveTo`
+  (compared with the same kind-10/kind-1 actions in a 67.2 mid-game chapter).
 - 68 adds 8 bytes after `RgeActionObject.speedup_value`, before the action list (game-start
   objects only show zeros between there and `capture_flag`; a moving unit in a later chapter
   pins it), and a byte after `TribeCombatObject.skip_volley_attack`.
@@ -205,7 +207,7 @@ upstream (aoe2ct/aoe2rec); work happens on the `roundtrip` branch.
   command packets (`patterns/aoe2commands.bt`, `VERSION_MAJOR` selects version-gated
   fields). Not yet tested in 010 Editor itself.
 - In progress: step 4 via the world layout port (see "World layout"). Chapter headers
-  read and written back: 66.3 11/11, 66.6 77/77, 67.2 107/110, 68.0 88/89, 68.9 3/3; 63/64
-  to the end of the game options.
+  read and written back: 66.3 11/11, 66.6 77/77, 67.2 107/110 (chapters 1, 5, 8 of the
+  multichapter rec fail), 68.0 89/89, 68.9 3/3; 63/64 to the end of the game options.
 - Next: extend the world layout to every version, then replace `RecHeader` with it (remaining players' `PlayerInit`,
   map, objects), then step 6 (`minimal.rs`).

@@ -7503,6 +7503,7 @@ pub struct RgeActionEnter {
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
 pub struct RgeActionMoveTo {
+    // From 68 the move-to action ends after `range`: no wait state, timer or default wait.
     /// read by 0x140a73f00
     #[br(args(ver, num_players))]
     pub rge_action: RgeAction,
@@ -7511,13 +7512,16 @@ pub struct RgeActionMoveTo {
     pub range: f32,
     /// game: `mMovementWaitState`
     /// read at 0x140aa142a; named by the save's write of this member at 0x140aa24f5
-    pub movement_wait_state: u8,
+    #[br(if(ver < SAVE_68))]
+    pub movement_wait_state: Option<u8>,
     /// game: `mTimer`
     /// read at 0x140aa14c2; named by the save's write of this member at 0x140aa269f
-    pub timer: f32,
+    #[br(if(ver < SAVE_68))]
+    pub timer: Option<f32>,
     /// game: `kDefaultWaitTime`
     /// read at 0x140aa1546; named by the save's write in the same place (0x140aa2180, write at 0x140aa2834)
-    pub default_wait_time: u32,
+    #[br(if(ver < SAVE_68))]
+    pub default_wait_time: Option<u32>,
 }
 
 /// Read by `FUN_140a88940` of the build.
