@@ -12,17 +12,18 @@ import collections
 import os
 import struct
 import sys
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import gen_commands  # noqa: E402
-import recwalk  # noqa: E402
+import gen_commands
+import recwalk
 
 FORMATS = {"u8": "B", "i8": "b", "u16": "H", "i16": "h", "u32": "I", "i32": "i"}
 
 
 def main():
     layouts = {}
-    for c in gen_commands.parse(open(sys.argv[1]).read()):
+    for c in gen_commands.parse(Path(sys.argv[1]).read_text()):
         if c["tail"] != "Words":
             continue
         num = [f for f in c["fields"] if f[1] == "num" and f[2] in FORMATS]
@@ -32,10 +33,16 @@ def main():
                 for f in c["fields"]
                 if (c["name"], f[1]) in gen_commands.GATES
             ]
-            layouts[c["byte"]] = (c["name"], int(num[0][0], 16), FORMATS[num[0][2]], c["fixed"], gated)
+            layouts[c["byte"]] = (
+                c["name"],
+                int(num[0][0], 16),
+                FORMATS[num[0][2]],
+                c["fixed"],
+                gated,
+            )
     results = collections.defaultdict(collections.Counter)
     for path in recwalk.rec_files(sys.argv[2:]):
-        data = open(path, "rb").read()
+        data = Path(path).read_bytes()
         for major, _, packet in recwalk.packets(data):
             layout = layouts.get(packet[0])
             if not layout:

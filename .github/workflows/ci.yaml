@@ -51,9 +51,9 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - uses: astral-sh/setup-uv@v10.4.0
       - name: Format
-        run: uvx ruff format --check python tests
+        run: uvx ruff format --check python tests ../../scripts
       - name: Lint
-        run: uvx ruff check python tests
+        run: uvx ruff check python tests ../../scripts
       - name: Test
         run: uv run --locked pytest
 
