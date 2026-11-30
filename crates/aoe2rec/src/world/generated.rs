@@ -5056,8 +5056,9 @@ pub struct RgeMasterStaticObject {
     pub undead_sprite_id: i16,
     /// unnamed in the binary
     /// read by 0x141120780
-    #[br(args(ver))]
-    pub override_description: OverrideDescription,
+    /// Not in 63.
+    #[br(if(ver >= SAVE_64), args(ver))]
+    pub override_description: Option<OverrideDescription>,
     // Before 66 the name follows the override description: no sounds, levels or damage sprites.
     /// game: `&tempSoundNum`
     /// helper 0x140a90f60
@@ -5390,9 +5391,11 @@ pub struct RgeMasterActionObject {
     pub handicapped_work_rate: f32,
     /// game: `&mObjectTaskFlags`
     /// helper 0x140c94e10
-    pub object_task_flags: u8,
+    /// Not in 63 (a byte is missing in the zero run work_rate..object_task_flags; placement assumed).
+    #[br(if(ver >= SAVE_64))]
+    pub object_task_flags: Option<u8>,
     /// read by 0x1411a8f80; named by the save's write in the same place (0x1410a4e70)
-    #[br(if((object_task_flags & 1) != 0), args(ver))]
+    #[br(if((object_task_flags.unwrap_or(0) & 1) != 0), args(ver))]
     pub tasks: Option<Box<TaskList>>,
     /// game: `&tempSoundNum`
     /// read at 0x1410a41e3
@@ -5516,16 +5519,20 @@ pub struct RgeMasterCombatObject {
     pub damage_reflection: f32,
     /// game: `mFriendlyFireDamage`
     /// read at 0x1410cb1ab
-    pub friendly_fire_damage: f32,
+    /// Not in 63 (8 bytes missing between damage_reflection and build_inventory; placement assumed).
+    #[br(if(ver >= SAVE_64))]
+    pub friendly_fire_damage: Option<f32>,
     /// game: `mInterruptFrame`
     /// read at 0x1410cb2e0
-    pub interrupt_frame: i16,
+    #[br(if(ver >= SAVE_64))]
+    pub interrupt_frame: Option<i16>,
     /// game: `mGarrisonFirepower`
     /// read at 0x1410cb41c
     pub garrison_firepower: f32,
     /// game: `temp_fight_sprite`
     /// read at 0x1410cb56e
-    pub temp_fight_sprite: i16,
+    #[br(if(ver >= SAVE_64))]
+    pub temp_fight_sprite: Option<i16>,
     /// game: `&weapon_offset_x`
     /// helper 0x140a91160
     /// Before 66 there are no weapon offsets.
