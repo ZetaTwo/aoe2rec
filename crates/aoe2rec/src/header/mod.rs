@@ -1,9 +1,7 @@
 mod ai;
 mod map;
 
-use crate::{
-    read_strings_of_length, write_len_and_string, Bool, DeString, LenString16, MyNullString,
-};
+use crate::{Bool, DeString, LenString16, MyNullString, StringList};
 use ai::{AIFile, AIInfo};
 use binrw::io::{BufReader, NoSeek};
 use binrw::{binrw, BinReaderExt};
@@ -15,12 +13,22 @@ pub fn decompress(header_data: Vec<u8>) -> RecHeader {
     BufReader::new(NoSeek::new(reader)).read_le().unwrap()
 }
 
+/// The minor version from its stored form, a fraction of 65536 rounded inconsistently
+/// by the game (3 is 19661, 6 is 39321), so it cannot be computed back exactly.
+pub(crate) fn minor_version(raw: u16) -> u16 {
+    (f32::from(raw) / 6553.6).round() as u16
+}
+
 #[binrw]
 #[derive(Serialize)]
 pub struct RecHeader {
     pub game: MyNullString,
     pub save: f32,
-    #[br(map = |x: u16| (x as f32 / 6553.6).round() as u16)]
+    /// The minor version as stored: a fraction of 65536 (minor 6 is 39321).
+    #[serde(skip_serializing)]
+    pub version_minor_raw: u16,
+    #[br(calc = minor_version(version_minor_raw))]
+    #[bw(ignore)]
     pub version_minor: u16,
     pub version_major: u16,
     pub build: u32,
@@ -143,93 +151,51 @@ pub struct GameSettings {
     pub matchmaking: Bool,
     pub spec_delay: u32,
     pub scenario_civ: Bool,
-    #[br(parse_with = read_strings_of_length)]
-    #[bw(write_with = write_len_and_string)]
-    pub rms_strings: Vec<DeString>,
+    pub rms_strings: StringList,
     #[serde(skip_serializing)]
     pub unknown2: u32,
     #[serde(skip_serializing)]
     pub unknown3: u32,
     #[serde(skip_serializing)]
-    #[br(parse_with = read_strings_of_length)]
-    #[bw(write_with = write_len_and_string)]
-    pub other_strings: Vec<DeString>,
+    pub other_strings: StringList,
     #[serde(skip_serializing)]
-    #[br(parse_with = read_strings_of_length)]
-    #[bw(write_with = write_len_and_string)]
-    pub other_strings2: Vec<DeString>,
+    pub other_strings2: StringList,
     #[serde(skip_serializing)]
-    #[br(parse_with = read_strings_of_length)]
-    #[bw(write_with = write_len_and_string)]
-    pub other_strings3: Vec<DeString>,
+    pub other_strings3: StringList,
     #[serde(skip_serializing)]
-    #[br(parse_with = read_strings_of_length)]
-    #[bw(write_with = write_len_and_string)]
-    pub other_strings4: Vec<DeString>,
+    pub other_strings4: StringList,
     #[serde(skip_serializing)]
-    #[br(parse_with = read_strings_of_length)]
-    #[bw(write_with = write_len_and_string)]
-    pub other_strings5: Vec<DeString>,
+    pub other_strings5: StringList,
     #[serde(skip_serializing)]
-    #[br(parse_with = read_strings_of_length)]
-    #[bw(write_with = write_len_and_string)]
-    pub other_strings6: Vec<DeString>,
+    pub other_strings6: StringList,
     #[serde(skip_serializing)]
-    #[br(parse_with = read_strings_of_length)]
-    #[bw(write_with = write_len_and_string)]
-    pub other_strings7: Vec<DeString>,
+    pub other_strings7: StringList,
     #[serde(skip_serializing)]
-    #[br(parse_with = read_strings_of_length)]
-    #[bw(write_with = write_len_and_string)]
-    pub other_strings8: Vec<DeString>,
+    pub other_strings8: StringList,
     #[serde(skip_serializing)]
-    #[br(parse_with = read_strings_of_length)]
-    #[bw(write_with = write_len_and_string)]
-    pub other_strings9: Vec<DeString>,
+    pub other_strings9: StringList,
     #[serde(skip_serializing)]
-    #[br(parse_with = read_strings_of_length)]
-    #[bw(write_with = write_len_and_string)]
-    pub other_strings10: Vec<DeString>,
+    pub other_strings10: StringList,
     #[serde(skip_serializing)]
-    #[br(parse_with = read_strings_of_length)]
-    #[bw(write_with = write_len_and_string)]
-    pub other_strings11: Vec<DeString>,
+    pub other_strings11: StringList,
     #[serde(skip_serializing)]
-    #[br(parse_with = read_strings_of_length)]
-    #[bw(write_with = write_len_and_string)]
-    pub other_strings12: Vec<DeString>,
+    pub other_strings12: StringList,
     #[serde(skip_serializing)]
-    #[br(parse_with = read_strings_of_length)]
-    #[bw(write_with = write_len_and_string)]
-    pub other_strings13: Vec<DeString>,
+    pub other_strings13: StringList,
     #[serde(skip_serializing)]
-    #[br(parse_with = read_strings_of_length)]
-    #[bw(write_with = write_len_and_string)]
-    pub other_strings14: Vec<DeString>,
+    pub other_strings14: StringList,
     #[serde(skip_serializing)]
-    #[br(parse_with = read_strings_of_length)]
-    #[bw(write_with = write_len_and_string)]
-    pub other_strings15: Vec<DeString>,
+    pub other_strings15: StringList,
     #[serde(skip_serializing)]
-    #[br(parse_with = read_strings_of_length)]
-    #[bw(write_with = write_len_and_string)]
-    pub other_strings16: Vec<DeString>,
+    pub other_strings16: StringList,
     #[serde(skip_serializing)]
-    #[br(parse_with = read_strings_of_length)]
-    #[bw(write_with = write_len_and_string)]
-    pub other_strings17: Vec<DeString>,
+    pub other_strings17: StringList,
     #[serde(skip_serializing)]
-    #[br(parse_with = read_strings_of_length)]
-    #[bw(write_with = write_len_and_string)]
-    pub other_strings18: Vec<DeString>,
+    pub other_strings18: StringList,
     #[serde(skip_serializing)]
-    #[br(parse_with = read_strings_of_length)]
-    #[bw(write_with = write_len_and_string)]
-    pub other_strings19: Vec<DeString>,
+    pub other_strings19: StringList,
     #[serde(skip_serializing)]
-    #[br(parse_with = read_strings_of_length)]
-    #[bw(write_with = write_len_and_string)]
-    pub other_strings20: Vec<DeString>,
+    pub other_strings20: StringList,
     #[serde(skip_serializing)]
     pub num_strategic_numbers: u32,
     #[br(count = num_strategic_numbers)]
@@ -276,17 +242,17 @@ pub struct GameSettings {
     #[br(if(major >= 63))]
     pub unknown24: Option<[u8; 5]>,
     #[br(if(major >= 66))]
-    pub unknown_count1: u32,
+    pub unknown_count1: Option<u32>,
     #[br(if(major >= 66))]
     pub unknown26: Option<[u8; 12]>,
-    #[br(count = unknown_count1)]
+    #[br(count = unknown_count1.unwrap_or(0))]
     pub unknown27: Vec<u32>,
     #[serde(skip_serializing)]
     pub unknown20: DeString,
     #[br(if(major >= 67))]
-    pub unknown_de_67_2_1: DeString,
+    pub unknown_de_67_2_1: Option<DeString>,
     #[br(if(major >= 67))]
-    pub unknown_de_67_2_2: DeString,
+    pub unknown_de_67_2_2: Option<DeString>,
     #[serde(skip_serializing)]
     pub unknown21: [u8; 5],
     #[serde(skip_serializing)]
@@ -301,9 +267,9 @@ pub struct GameSettings {
 #[binrw]
 #[derive(Serialize, Debug)]
 pub enum AIConfig {
-    #[br(magic = 1u32)]
+    #[brw(magic = 1u32)]
     WithAI(AIInfo),
-    #[br(magic = 0u32)]
+    #[brw(magic = 0u32)]
     WithoutAI {},
 }
 
@@ -361,7 +327,7 @@ pub struct Player {
     pub ai_civ_name_index: u8,
     pub ai_name: DeString,
     #[br(if(major >= 66))]
-    pub censored_name: DeString,
+    pub censored_name: Option<DeString>,
     pub name: DeString,
     pub player_type: u32,
     pub profile_id: i32,
@@ -372,9 +338,9 @@ pub struct Player {
     pub unknown_handicap: [u8; 4],
     pub handicap: i32,
     #[br(if(major >= 64))]
-    pub unknown_de_64_19661: u32,
+    pub unknown_de_64_19661: Option<u32>,
     #[br(if(major >= 67))]
-    pub unknown_de_67_2: DeString,
+    pub unknown_de_67_2: Option<DeString>,
 }
 
 #[binrw]
@@ -394,7 +360,7 @@ pub struct EmptySlot {
     pub i2: u32,
     pub a4: [u8; 8],
     #[br(if(major >= 64))]
-    pub unknown_de_64_19661: u32,
+    pub unknown_de_64_19661: Option<u32>,
 }
 
 #[binrw]
@@ -430,16 +396,16 @@ pub struct InnerUnknownPlayerStruct {
     pub unknown1: DeString,
     pub unknown2: DeString,
     #[br(if(major > 68 || (major == 68 && minor >= 9)))]
-    pub unknown_68_9: DeString,
+    pub unknown_68_9: Option<DeString>,
     pub unknown3: [u16; 16],
     #[br(if(major >= 66))]
-    pub unknown5: InnerUnknownPlayerStruct2,
+    pub unknown5: Option<InnerUnknownPlayerStruct2>,
     #[br(if(major < 66))]
-    pub unknown6: [u16; 8],
+    pub unknown6: Option<[u16; 8]>,
     #[br(if(major >= 64))]
-    pub unknown4: u16,
+    pub unknown4: Option<u16>,
     #[br(if(major >= 66))]
-    pub unknown7: [u8; 12],
+    pub unknown7: Option<[u8; 12]>,
 }
 
 #[binrw]
@@ -450,7 +416,7 @@ pub struct UnknownPlayerStruct {
     pub unknown1: [u32; 2],
     pub unknown2: [u8; 5],
     #[br(if(major < 66))]
-    pub unknown3: [u8; 5],
+    pub unknown3: Option<[u8; 5]>,
     #[br(count=sub_count, args { inner: (major,minor) })]
     pub unknown_inner: Vec<InnerUnknownPlayerStruct>,
 }
@@ -487,7 +453,7 @@ pub struct PlayerInit {
     pub spawn_location: Location,
     pub culture: u8,
     #[br(if(major >= 67))]
-    pub name: DeString,
+    pub name: Option<DeString>,
     pub civilization: u8,
     pub game_status: u8,
     pub resigned: Bool,
@@ -498,7 +464,7 @@ pub struct PlayerInit {
     pub unknown_after_player_color: u8,
     #[serde(skip_serializing)]
     #[br(if(major < 67))]
-    pub sep1: u8,
+    pub sep1: Option<u8>,
     #[serde(skip_serializing)]
     pub unknown_before_unknown3: u8,
     #[serde(skip_serializing)]

@@ -116,11 +116,7 @@ pub struct GameSettings {
 impl From<&aoe2rec::summary::SavegameSummary<'_>> for GameSettings {
     fn from(summary: &aoe2rec::summary::SavegameSummary) -> GameSettings {
         let gs = summary.header.game_settings;
-        let map_strings: Vec<String> = gs
-            .rms_strings
-            .iter()
-            .map(|map_str| map_str.clone().into())
-            .collect();
+        let map_strings: Vec<String> = gs.rms_strings.strings().map(String::from).collect();
         GameSettings {
             difficulty: gs.difficulty.into(),
             map_size: gs.map_size,

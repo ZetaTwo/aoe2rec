@@ -4,7 +4,7 @@ use binrw::{binrw, helpers::until_eof, io::BufReader, BinReaderExt, BinWrite};
 
 use crate::{
     header::{EmptySlot, Player},
-    read_strings_of_length, write_len_and_string, DeString, MyNullString,
+    MyNullString, StringList,
 };
 
 pub fn decompress(header_data: Vec<u8>) -> MinimalHeader {
@@ -43,7 +43,9 @@ pub struct MinimalSave {
 pub struct MinimalHeader {
     pub game: MyNullString,
     pub save: f32,
-    #[br(map = |x: u16| (x as f32 / 6553.6).round() as u16)]
+    pub version_minor_raw: u16,
+    #[br(calc = crate::header::minor_version(version_minor_raw))]
+    #[bw(ignore)]
     pub version_minor: u16,
     pub version_major: u16,
     pub build: u32,
@@ -72,9 +74,7 @@ pub struct MinimalGameSettings {
     #[br(count = 8 - n_players, args { inner: (major,)})]
     pub empty_slots: Vec<EmptySlot>,
     ignore5: [u8; 17],
-    #[br(parse_with = read_strings_of_length)]
-    #[bw(write_with = write_len_and_string)]
-    pub rms_strings: Vec<DeString>,
+    pub rms_strings: StringList,
     // #[serde(skip_serializing)]
     // pub unknown2: u32,
     // #[serde(skip_serializing)]
@@ -82,83 +82,83 @@ pub struct MinimalGameSettings {
     // #[serde(skip_serializing)]
     // #[br(parse_with = read_strings_of_length)]
     // #[bw(write_with = write_len_and_string)]
-    // pub other_strings: Vec<DeString>,
+    // pub other_strings: StringList,
     // #[serde(skip_serializing)]
     // #[br(parse_with = read_strings_of_length)]
     // #[bw(write_with = write_len_and_string)]
-    // pub other_strings2: Vec<DeString>,
+    // pub other_strings2: StringList,
     // #[serde(skip_serializing)]
     // #[br(parse_with = read_strings_of_length)]
     // #[bw(write_with = write_len_and_string)]
-    // pub other_strings3: Vec<DeString>,
+    // pub other_strings3: StringList,
     // #[serde(skip_serializing)]
     // #[br(parse_with = read_strings_of_length)]
     // #[bw(write_with = write_len_and_string)]
-    // pub other_strings4: Vec<DeString>,
+    // pub other_strings4: StringList,
     // #[serde(skip_serializing)]
     // #[br(parse_with = read_strings_of_length)]
     // #[bw(write_with = write_len_and_string)]
-    // pub other_strings5: Vec<DeString>,
+    // pub other_strings5: StringList,
     // #[serde(skip_serializing)]
     // #[br(parse_with = read_strings_of_length)]
     // #[bw(write_with = write_len_and_string)]
-    // pub other_strings6: Vec<DeString>,
+    // pub other_strings6: StringList,
     // #[serde(skip_serializing)]
     // #[br(parse_with = read_strings_of_length)]
     // #[bw(write_with = write_len_and_string)]
-    // pub other_strings7: Vec<DeString>,
+    // pub other_strings7: StringList,
     // #[serde(skip_serializing)]
     // #[br(parse_with = read_strings_of_length)]
     // #[bw(write_with = write_len_and_string)]
-    // pub other_strings8: Vec<DeString>,
+    // pub other_strings8: StringList,
     // #[serde(skip_serializing)]
     // #[br(parse_with = read_strings_of_length)]
     // #[bw(write_with = write_len_and_string)]
-    // pub other_strings9: Vec<DeString>,
+    // pub other_strings9: StringList,
     // #[serde(skip_serializing)]
     // #[br(parse_with = read_strings_of_length)]
     // #[bw(write_with = write_len_and_string)]
-    // pub other_strings10: Vec<DeString>,
+    // pub other_strings10: StringList,
     // #[serde(skip_serializing)]
     // #[br(parse_with = read_strings_of_length)]
     // #[bw(write_with = write_len_and_string)]
-    // pub other_strings11: Vec<DeString>,
+    // pub other_strings11: StringList,
     // #[serde(skip_serializing)]
     // #[br(parse_with = read_strings_of_length)]
     // #[bw(write_with = write_len_and_string)]
-    // pub other_strings12: Vec<DeString>,
+    // pub other_strings12: StringList,
     // #[serde(skip_serializing)]
     // #[br(parse_with = read_strings_of_length)]
     // #[bw(write_with = write_len_and_string)]
-    // pub other_strings13: Vec<DeString>,
+    // pub other_strings13: StringList,
     // #[serde(skip_serializing)]
     // #[br(parse_with = read_strings_of_length)]
     // #[bw(write_with = write_len_and_string)]
-    // pub other_strings14: Vec<DeString>,
+    // pub other_strings14: StringList,
     // #[serde(skip_serializing)]
     // #[br(parse_with = read_strings_of_length)]
     // #[bw(write_with = write_len_and_string)]
-    // pub other_strings15: Vec<DeString>,
+    // pub other_strings15: StringList,
     // #[serde(skip_serializing)]
     // #[br(parse_with = read_strings_of_length)]
     // #[bw(write_with = write_len_and_string)]
-    // pub other_strings16: Vec<DeString>,
+    // pub other_strings16: StringList,
     // #[serde(skip_serializing)]
     // #[br(parse_with = read_strings_of_length)]
     // #[bw(write_with = write_len_and_string)]
-    // pub other_strings17: Vec<DeString>,
+    // pub other_strings17: StringList,
     // #[serde(skip_serializing)]
     // #[br(parse_with = read_strings_of_length)]
     // #[bw(write_with = write_len_and_string)]
-    // pub other_strings18: Vec<DeString>,
+    // pub other_strings18: StringList,
     // #[serde(skip_serializing)]
     // #[br(parse_with = read_strings_of_length)]
     // #[bw(write_with = write_len_and_string)]
-    // pub other_strings19: Vec<DeString>,
+    // pub other_strings19: StringList,
     // #[serde(skip_serializing)]
     // #[br(parse_with = read_strings_of_length)]
     // #[bw(write_with = write_len_and_string)]
-    // pub other_strings20: Vec<DeString>,
+    // pub other_strings20: StringList,
     // #[serde(skip_serializing)]
     // pub num_strategic_numbers: u32,
     // #[br(count = num_strategic_numbers)]

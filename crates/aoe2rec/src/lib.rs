@@ -6,10 +6,11 @@ pub mod summary;
 
 pub use primitives::{
     Bool, DeString, LenPrefixedString, LenString, LenString16, LengthPrefix, MyNullString,
+    StringList, StringListEntry,
 };
 
 use binrw::io::{BufReader, Cursor};
-use binrw::{binrw, BinRead, BinReaderExt, BinResult, BinWriterExt};
+use binrw::{binrw, BinRead, BinReaderExt, BinResult};
 use chrono::{DateTime, Utc};
 use header::{decompress, RecHeader};
 use serde::Serialize;
@@ -248,27 +249,4 @@ impl Savegame {
             teams: GameTeam::from_savegame(self),
         }
     }
-}
-
-#[binrw::parser(reader, endian)]
-fn read_strings_of_length() -> BinResult<Vec<DeString>> {
-    let mut strings: Vec<DeString> = Vec::new();
-    loop {
-        let crc: u32 = reader.read_type(endian)?;
-        if crc > 0 && crc < 255 {
-            break;
-        }
-        let string: DeString = reader.read_type(endian)?;
-        strings.push(string);
-    }
-    Ok(strings)
-}
-
-#[binrw::writer(writer, endian)]
-fn write_len_and_string(strings: &Vec<DeString>) -> BinResult<()> {
-    for string in strings {
-        writer.write_type(&string, endian)?;
-    }
-    writer.write_type(&0u32, endian)?;
-    Ok(())
 }

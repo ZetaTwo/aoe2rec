@@ -230,14 +230,33 @@ fn check(paths: &[PathBuf], jobs: usize) -> Result<bool, Box<dyn std::error::Err
     Ok(failed == 0)
 }
 
+/// The first difference in a rewritten chapter header.
+struct HeaderMismatch {
+    chapter: usize,
+    offset: usize,
+    original_len: usize,
+    written_len: usize,
+    /// Bytes from `offset - 8` in the original and the rewritten header.
+    original: Vec<u8>,
+    written: Vec<u8>,
+}
+
 /// Where a section first differs after writing it back.
 #[derive(Default)]
 struct RoundTrip {
     chapters: usize,
-    /// First chapter whose inflated header differs: (chapter, offset, original len, written len).
-    header: Option<(usize, usize, usize, usize)>,
+    /// The first chapter whose inflated header differs.
+    header: Option<HeaderMismatch>,
     /// First operation whose bytes differ: (chapter, op index, kind, offset in file).
     operation: Option<(usize, usize, String, usize)>,
+}
+
+fn hex(bytes: &[u8]) -> String {
+    bytes
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect::<Vec<_>>()
+        .join(" ")
 }
 
 /// A short name for an operation; actions include the command byte.
@@ -279,7 +298,18 @@ fn roundtrip_rec(data: &[u8]) -> Result<RoundTrip, String> {
                     .zip(&written)
                     .position(|(a, b)| a != b)
                     .unwrap_or(inflated.len().min(written.len()));
-                result.header = Some((index, at, inflated.len(), written.len()));
+                let window = |bytes: &[u8]| {
+                    let start = at.saturating_sub(8).min(bytes.len());
+                    bytes[start..(at + 16).min(bytes.len())].to_vec()
+                };
+                result.header = Some(HeaderMismatch {
+                    chapter: index,
+                    offset: at,
+                    original_len: inflated.len(),
+                    written_len: written.len(),
+                    original: window(&inflated),
+                    written: window(&written),
+                });
             }
         }
 
@@ -330,18 +360,25 @@ fn roundtrip(
         headers_ok += usize::from(report.header.is_none());
         operations_ok += usize::from(report.operation.is_none());
         both_ok += usize::from(report.header.is_none() && report.operation.is_none());
-        if let Some((_, at, _, _)) = report.header {
-            *header_offsets.entry(at).or_default() += 1;
+        if let Some(mismatch) = &report.header {
+            *header_offsets.entry(mismatch.offset).or_default() += 1;
         }
         if let Some((_, _, kind, _)) = &report.operation {
             *first_operation.entry(kind.clone()).or_default() += 1;
         }
         if verbose {
-            let header = report
-                .header
-                .map_or("ok".to_string(), |(chapter, at, len, written)| {
-                    format!("chapter {chapter} differs at {at:#x} (len {len}, written {written})")
-                });
+            let header = report.header.as_ref().map_or("ok".to_string(), |m| {
+                format!(
+                    "chapter {} differs at {:#x} (len {}, written {}); from {:#x}: original {} / written {}",
+                    m.chapter,
+                    m.offset,
+                    m.original_len,
+                    m.written_len,
+                    m.offset.saturating_sub(8),
+                    hex(&m.original),
+                    hex(&m.written)
+                )
+            });
             let operations = report.operation.as_ref().map_or(
                 "ok".to_string(),
                 |(chapter, index, kind, pos)| {
