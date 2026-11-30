@@ -12,7 +12,6 @@ name = "aoe2rec_py"
 
 [dependencies]
 aoe2rec = { path = "../aoe2rec", version = "0.10.2" }
-bytes = "1.12.1"
 chrono = "0.4.45"
 pyo3 = { version = "~0.29.0", features = ["chrono"] }
 pythonize = "~0.29.0"
