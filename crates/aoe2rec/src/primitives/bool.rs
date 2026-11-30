@@ -35,32 +35,3 @@ impl From<Bool> for bool {
         val.value
     }
 }
-
-#[binrw]
-#[derive(Copy, Clone)]
-pub struct Bool32 {
-    #[br(map = |x: u32| x == 1)]
-    #[bw(map = |x: &bool| if *x { 1u32 } else {  0u32})]
-    value: bool,
-}
-
-impl Serialize for Bool32 {
-    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
-    where
-        S: serde::Serializer,
-    {
-        serializer.serialize_bool(self.value)
-    }
-}
-
-impl From<Bool32> for bool {
-    fn from(val: Bool32) -> Self {
-        val.value
-    }
-}
-
-impl std::fmt::Debug for Bool32 {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "{}", self.value)
-    }
-}

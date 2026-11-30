@@ -5,7 +5,7 @@ mod primitives;
 pub mod summary;
 
 pub use primitives::{
-    Bool, Bool32, DeString, LenPrefixedString, LenString, LenString16, LengthPrefix, MyNullString,
+    Bool, DeString, LenPrefixedString, LenString, LenString16, LengthPrefix, MyNullString,
 };
 
 use binrw::io::{BufReader, Cursor};
@@ -129,51 +129,39 @@ fn read_action_data(length: u32, major: u16) -> BinResult<actions::ActionData> {
 }
 
 #[binrw]
-#[br(stream = s)]
-#[derive(Serialize, Debug)]
-pub struct ChapterData {
-    chapter_end: u32,
-    chapter_address: u32,
-    #[br(calc=s.stream_position().unwrap())]
-    current_position: u64,
-    #[br(count = (chapter_end as u64) - current_position)]
-    chapter_data: Vec<u8>,
-}
-
-#[binrw]
 #[derive(Serialize, Debug)]
 #[br(import(major: u16))]
 #[allow(clippy::large_enum_variant)]
 pub enum Operation {
-    #[br(magic = 0u32)]
+    #[brw(magic = 0u32)]
     Checksum {
         unknown: u32,
         players: [PlayerChecksum; 8],
     },
-    #[br(magic = 1u32)]
+    #[brw(magic = 1u32)]
     Action {
         length: u32,
         #[br(parse_with = read_action_data, args(length, major))]
         action_data: actions::ActionData,
         world_time: u32,
     },
-    #[br(magic = 2u32)]
+    #[brw(magic = 2u32)]
     Sync { time_increment: u32 },
-    #[br(magic = 3u32)]
+    #[brw(magic = 3u32)]
     Viewlock { x: f32, y: f32, player_id: u32 },
-    #[br(magic = 4u32)]
+    #[brw(magic = 4u32)]
     Chat { padding: [u8; 4], text: LenString },
-    #[br(magic = 5u32)]
+    #[brw(magic = 5u32)]
     Pregame {
         checksum_interval: u32,
-        multiplayer: Bool32,
+        multiplayer: u32,
         rec_owner: u32,
-        reveal_map: Bool32,
-        use_sequence_numbers: Bool32,
+        reveal_map: u32,
+        use_sequence_numbers: u32,
         number_of_chapters: u32,
-        aok_or_de: Bool32,
+        aok_or_de: u32,
     },
-    #[br(magic = 6u32)]
+    #[brw(magic = 6u32)]
     PostGame {
         game_length: u32,
         unknown1: u32,
@@ -185,7 +173,7 @@ pub enum Operation {
         leaderboards: Vec<Leaderboard>,
         unknown3: [u32; 4],
     },
-    #[br(magic = b"\xce\xa4\x59\xb1\x05\xdb\x7b\x43")]
+    #[brw(magic = b"\xce\xa4\x59\xb1\x05\xdb\x7b\x43")]
     EndOfReplay,
 }
 
@@ -214,21 +202,6 @@ pub struct LeaderboardPlayer {
     pub rank: i32,
     pub elo: i32,
 }
-
-#[binrw]
-#[derive(Serialize)]
-#[br(repr = u32)]
-#[bw(repr = u32)]
-pub enum OperationType {
-    Action = 1,
-    Sync,
-    Viewlock,
-    Chat,
-}
-
-#[binrw]
-#[derive(Serialize)]
-pub struct SyncOperation {}
 
 impl Savegame {
     pub fn from_reader<R: std::io::Read + std::io::Seek>(

@@ -111,11 +111,9 @@ struct OperationChat {
 
 struct OperationPreGame {
     uint32 checksum_interval;
-    int is_multiplayer : 1;
-    int       : 31;
+    uint32 multiplayer;
     uint32 rec_owner;
-    int reveal_map : 1;
-    int       : 31;
+    uint32 reveal_map;
     uint32 use_sequence_numbers;
     uint32 number_of_chapters;
     uint32 aok_or_de;

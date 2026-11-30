@@ -91,4 +91,6 @@ upstream (aoe2ct/aoe2rec); work happens on the `roundtrip` branch.
   fields in `GameSettings`/`PlayerInit`/`DeString`, `aoe2rec-tools check`.
 - Done: step 1 (`aoe2rec-tools roundtrip`). Baseline: 0/395 round-trip; operations fail at
   the first op (Pregame) in every rec, headers mostly at offset 0xc.
-- Next: step 2.
+- Done: step 2. All 395 corpus recs round-trip their operations. Pregame flags are u32
+  (`reveal_map` is 2 in a third of the corpus); version-gated fields are `Option`.
+- Next: step 3.
