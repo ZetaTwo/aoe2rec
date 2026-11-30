@@ -246,6 +246,7 @@ pub enum ActionData {
     Game {
         player_id: u8,
         action_length: u16,
+        #[br(args(length))]
         game_command: Game,
     },
     #[br(magic = 104u8)]
@@ -469,67 +470,134 @@ pub enum OrderType {
     UnknownOrder8 = 8,
 }
 
+/// Game commands. Every one carries a fixed-size payload after the subcommand
+/// byte; whatever is not identified yet is kept in `unknown`.
 #[binrw]
 #[derive(Serialize, Debug)]
+#[br(import(length: u32))]
 pub enum Game {
     #[br(magic = 0u8)]
     Diplomacy {
-        #[br(pad_after = 4)]
         target_player_id: u8,
+        #[serde(skip_serializing)]
+        unknown1: [u8; 4],
         stance_float: f32,
         stance: u8,
+        #[serde(skip_serializing)]
+        #[br(count = payload_len(length).saturating_sub(10))]
+        unknown: Vec<u8>,
     },
     #[br(magic = 1u8)]
     Speed {
-        #[br(pad_after = 1)]
-        unknown: u32,
-        speed: f32,
+        unknown1: u32,
+        #[serde(skip_serializing)]
         unknown2: u8,
+        speed: f32,
+        unknown3: u8,
+        #[serde(skip_serializing)]
+        #[br(count = payload_len(length).saturating_sub(10))]
+        unknown: Vec<u8>,
     },
     #[br(magic = 2u8)]
     InstantBuild {
-        #[br(pad_after = 1)]
-        unknown: [u8; 9],
-        uknown2: [u8; 3],
-        uknown3: u32,
+        unknown1: [u8; 9],
+        #[serde(skip_serializing)]
+        unknown2: u8,
+        unknown3: [u8; 3],
+        unknown4: u32,
+        #[serde(skip_serializing)]
+        #[br(count = payload_len(length).saturating_sub(17))]
+        unknown: Vec<u8>,
     },
     #[br(magic = 4u8)]
     QuickBuild {
-        #[br(pad_after = 1)]
         status: Bool,
+        #[serde(skip_serializing)]
+        #[br(count = payload_len(length).saturating_sub(1))]
+        unknown: Vec<u8>,
     },
     #[br(magic = 5u8)]
     AlliedVictory {
-        #[br(pad_after = 1)]
         player_id: u8,
+        #[serde(skip_serializing)]
+        unknown1: u8,
         status: Bool,
+        #[serde(skip_serializing)]
+        #[br(count = payload_len(length).saturating_sub(3))]
+        unknown: Vec<u8>,
     },
     #[br(magic = 6u8)]
     Cheat {
-        #[br(pad_after = 1)]
         cheat_id: u8,
+        #[serde(skip_serializing)]
+        #[br(count = payload_len(length).saturating_sub(1))]
+        unknown: Vec<u8>,
     },
     #[br(magic = 9u8)]
     UnknownCommand9 {
-        #[br(pad_after = 1)]
         player_id: u8,
+        #[serde(skip_serializing)]
+        #[br(count = payload_len(length).saturating_sub(1))]
+        unknown: Vec<u8>,
     },
     #[br(magic = 10u8)]
-    Spy {},
+    Spy {
+        #[serde(skip_serializing)]
+        #[br(count = payload_len(length))]
+        unknown: Vec<u8>,
+    },
     #[br(magic = 11u8)]
-    UnknownCommand11 {},
+    UnknownCommand11 {
+        #[serde(skip_serializing)]
+        #[br(count = payload_len(length))]
+        unknown: Vec<u8>,
+    },
     #[br(magic = 13u8)]
-    FarmQueue {},
+    FarmQueue {
+        #[serde(skip_serializing)]
+        #[br(count = payload_len(length))]
+        unknown: Vec<u8>,
+    },
     #[br(magic = 14u8)]
-    FarmUnqueue {},
+    FarmUnqueue {
+        #[serde(skip_serializing)]
+        #[br(count = payload_len(length))]
+        unknown: Vec<u8>,
+    },
     #[br(magic = 16u8)]
-    FarmAutoqueue {},
+    FarmAutoqueue {
+        #[serde(skip_serializing)]
+        #[br(count = payload_len(length))]
+        unknown: Vec<u8>,
+    },
     #[br(magic = 17u8)]
-    FishtrapQueue {},
+    FishtrapQueue {
+        #[serde(skip_serializing)]
+        #[br(count = payload_len(length))]
+        unknown: Vec<u8>,
+    },
     #[br(magic = 18u8)]
-    FishtrapUnqueue {},
+    FishtrapUnqueue {
+        #[serde(skip_serializing)]
+        #[br(count = payload_len(length))]
+        unknown: Vec<u8>,
+    },
     #[br(magic = 19u8)]
-    FishtrapAutoqueue {},
+    FishtrapAutoqueue {
+        #[serde(skip_serializing)]
+        #[br(count = payload_len(length))]
+        unknown: Vec<u8>,
+    },
     #[br(magic = 20u8)]
-    DefaultStance {},
+    DefaultStance {
+        #[serde(skip_serializing)]
+        #[br(count = payload_len(length))]
+        unknown: Vec<u8>,
+    },
+}
+
+/// Bytes after the subcommand: the action length minus action type, player id,
+/// action length and subcommand.
+fn payload_len(length: u32) -> u32 {
+    length.saturating_sub(5)
 }
