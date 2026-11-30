@@ -21,5 +21,5 @@ pub async fn aoe2record(mut record: Multipart) -> Response {
             };
         }
     }
-    return (StatusCode::BAD_REQUEST, "No file has been uploaded").into_response();
+    (StatusCode::BAD_REQUEST, "No file has been uploaded").into_response()
 }
