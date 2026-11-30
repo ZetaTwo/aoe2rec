@@ -8,9 +8,8 @@ pub use primitives::{
     Bool, Bool32, DeString, LenPrefixedString, LenString, LenString16, LengthPrefix, MyNullString,
 };
 
-use binrw::helpers::until_eof;
-use binrw::io::{BufReader, Cursor, SeekFrom, TakeSeekExt};
-use binrw::{binrw, BinReaderExt, BinResult, BinWriterExt};
+use binrw::io::{BufReader, Cursor};
+use binrw::{binrw, BinRead, BinReaderExt, BinResult, BinWriterExt};
 use chrono::{DateTime, Utc};
 use header::{decompress, RecHeader};
 use serde::Serialize;
