@@ -80,7 +80,7 @@ class RecSummary:
                         self.players[player["player_number"] + 1]["elo"] = player["elo"]
         total_minutes = self.get_duration().total_seconds() / 60
         for player_id, action_count in eapm_counter.items():
-            self.players[player_id]["eapm"] = int(round(action_count / total_minutes))
+            self.players[player_id]["eapm"] = round(action_count / total_minutes)
 
     def get_chat(self) -> list[Chat]:
         return self.chats
