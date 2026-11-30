@@ -6936,12 +6936,16 @@ pub struct ActiveSpriteList {
     /// entries until a sprite_kind of 0, that one included
     #[br(parse_with = binrw::helpers::until(|entry: &ActiveSpriteListEntry1| entry.sprite_kind == 0), args(ver))]
     pub sprite_kind_list: Vec<ActiveSpriteListEntry1>,
+    /// From 68.9 a byte follows the sprite list (0 in the corpus).
+    #[br(if(ver >= SAVE_68_9))]
+    pub unknown_68_9: Option<u8>,
 }
 
 impl Default for ActiveSpriteList {
     fn default() -> Self {
         Self {
             sprite_kind_list: vec![Default::default()],
+            unknown_68_9: Default::default(),
         }
     }
 }

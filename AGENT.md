@@ -129,7 +129,9 @@ upstream (aoe2ct/aoe2rec); work happens on the `roundtrip` branch.
 - 68.9 (unit definitions): 44 bytes after `RgeMasterStaticObject.name`, 5 after
   `RgeMasterMovingObject.obj_trail_spacing`, 1 after `RgeMasterActionObject.run_pattern`,
   19 at the end of `TribeMasterCombatObject`, 52 at the end of `TribeMasterBuildingObject`;
-  8 before `WorldPlayer.end_marker`, 4 in `WorldPlayerGaia` before `update_nature`.
+  8 before `WorldPlayer.end_marker`, 4 in `WorldPlayerGaia` before `update_nature`, 1 after
+  the `ActiveSpriteList` entries (not in `RgeStaticObject`: kind-10 objects without a sprite
+  list do not have it).
   `scratchpad`-style helpers used: trace both versions with `#[br(dbg)]`, align the traces
   by field name, and dump the bytes where the offset delta changes.
 - 68 adds 8 bytes after `RgeCombatObject.hit_something_valid_for_charge_attack` (`03` and
