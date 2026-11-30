@@ -289,9 +289,10 @@ pub struct LenString16 {
 }
 
 #[binrw]
-#[derive(Clone, Default)]
+#[derive(Clone)]
 pub struct DeString {
-    #[brw(magic = b"\x60\x0A")]
+    /// Unidentified; 0x0A60 in every observed rec.
+    pub unknown: u16,
     #[bw(calc(value.len().try_into().unwrap()))]
     length: u16,
     #[br(count = length)]
@@ -304,9 +305,23 @@ impl From<&DeString> for String {
     }
 }
 
+impl DeString {
+    const DEFAULT_UNKNOWN: u16 = 0x0A60;
+}
+
+impl Default for DeString {
+    fn default() -> Self {
+        Self {
+            unknown: Self::DEFAULT_UNKNOWN,
+            value: Vec::new(),
+        }
+    }
+}
+
 impl From<&String> for DeString {
     fn from(value: &String) -> Self {
         Self {
+            unknown: Self::DEFAULT_UNKNOWN,
             value: value.as_bytes().to_vec(),
         }
     }
