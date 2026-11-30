@@ -27,10 +27,16 @@ upstream (aoe2ct/aoe2rec); work happens on the `roundtrip` branch.
 
 - Work in small steps; each step ends with the corpus fully parsing (and, once the
   round-trip check exists, not regressing in round-trip count).
-- CI (`.github/workflows/ci.yaml`, stable Rust, Linux) runs `cargo fmt --all --check`,
-  `cargo clippy --workspace --all-targets -- -D warnings`, `cargo build --workspace` and
-  `cargo test --workspace`. All must pass; run them before committing, ideally with
-  stable (`rustup run stable ...`), whose clippy may be newer than nightly's.
+- CI (`.github/workflows/ci.yaml`, stable Rust, Linux) must pass; run its steps before
+  committing, ideally with stable (`rustup run stable ...`), whose clippy may be newer
+  than nightly's:
+  - rust: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets --locked --
+    -D warnings`, `cargo build --workspace --locked`, `cargo test --workspace --locked`
+  - wasm: `cargo build -p aoe2rec-js --target wasm32-unknown-unknown --locked`
+  - python (in `crates/aoe2rec-py`): `uvx ruff format --check python tests`,
+    `uvx ruff check python tests`, `uv run --locked pytest`
+  - dependencies: `cargo machete`, `cargo audit` (`chrono` is flagged unmaintained, a
+    warning only)
 - Stage files explicitly and check `git status` before committing; running the scripts
   creates `__pycache__/` (ignored).
 
