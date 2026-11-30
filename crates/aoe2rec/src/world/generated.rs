@@ -5178,6 +5178,9 @@ pub struct RgeMasterMovingObject {
     /// game: `&obj_trail_options`
     /// read at 0x1410e5f26
     pub obj_trail_options: u8,
+    /// From 67 a byte follows the trail options (zero in the corpus).
+    #[br(if(ver >= SAVE_67))]
+    pub unknown_67: Option<u8>,
     /// game: `&obj_trail_spacing`
     /// read at 0x1410e6190
     pub obj_trail_spacing: u32,

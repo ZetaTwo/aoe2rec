@@ -123,12 +123,8 @@ upstream (aoe2ct/aoe2rec); work happens on the `roundtrip` branch.
 - Found so far: 67 adds a civ name string instead of `civ_id` (`WorldPlayerBase`) and two
   strings after the save name; 68 adds a byte per `WorldPlayerEntry1` and makes
   `TechTree.number_units` a u16; 68.9 adds a third string per `TechPlayerTree`.
-- Found, not applied yet: in 67.2 the first unit definition (kind 70) has one byte more
-  between `RgeMasterActionObject.run_pattern` and `RgeMasterCombatObject.base_armor`
-  (`base_armor` 0x2710 appears one byte later). Placing it at the end of the action
-  object did not get past `PlayerMaster.end_marker`; values before it (`temp_sound_num`,
-  `work_rate`) also differ between the compared recs and need a byte-level comparison of
-  the same unit in both versions.
+- 67 adds a byte after `RgeMasterMovingObject.obj_trail_options` (found by byte-diffing the
+  same unit definition, `string_id` 21090, in a 66.6 and a 67.2 header with difflib).
 - Not yet used by `Savegame`; `RecHeader` and its raw `rest` still do the parsing.
 
 ## Round trip
