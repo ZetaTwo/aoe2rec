@@ -45,3 +45,37 @@ fn it_parses_postgame_and_end_of_replay() {
         .collect();
     assert_eq!(elos, [(1, 1113), (0, 1153)]);
 }
+
+/// The operation bytes of each chapter, located by the file's own offsets.
+fn operation_sections<'a>(data: &'a [u8], savegame: &Savegame) -> Vec<&'a [u8]> {
+    savegame
+        .chapters
+        .iter()
+        .map(|chapter| {
+            let end = match chapter.next_chapter_address {
+                0 => data.len(),
+                next => next as usize,
+            };
+            &data[chapter.header_end as usize..end]
+        })
+        .collect()
+}
+
+#[test]
+fn it_writes_recs_back() {
+    for name in [
+        "beargwyn_vs_kamlesh.aoe2record",
+        "Fallingstar_vs_Eden_multichapter.aoe2record",
+    ] {
+        let data = std::fs::read(name).unwrap();
+        let savegame = Savegame::from_slice(&data).unwrap();
+        let rewritten = savegame.to_bytes().unwrap();
+        let reparsed = Savegame::from_slice(&rewritten).unwrap();
+        assert_eq!(
+            operation_sections(&data, &savegame),
+            operation_sections(&rewritten, &reparsed),
+            "{name}"
+        );
+        assert_eq!(reparsed.to_bytes().unwrap(), rewritten, "{name}");
+    }
+}

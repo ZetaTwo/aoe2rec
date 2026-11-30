@@ -249,6 +249,65 @@ struct RoundTrip {
     header: Option<HeaderMismatch>,
     /// First operation whose bytes differ: (chapter, op index, kind, offset in file).
     operation: Option<(usize, usize, String, usize)>,
+    /// How the whole rewritten file differs, read back, from the original.
+    file: Option<String>,
+}
+
+/// Each chapter's inflated header and operation bytes, located by the file's own offsets.
+fn chapter_sections<'a>(
+    data: &'a [u8],
+    savegame: &Savegame,
+) -> Result<Vec<(Vec<u8>, &'a [u8])>, String> {
+    let mut sections = Vec::new();
+    let mut start = 0usize;
+    for chapter in &savegame.chapters {
+        let header_end = chapter.header_end as usize;
+        let end = match chapter.next_chapter_address {
+            0 => data.len(),
+            next => next as usize,
+        };
+        let mut inflated = Vec::new();
+        flate2::read::DeflateDecoder::new(&data[start + 8..header_end])
+            .read_to_end(&mut inflated)
+            .map_err(|e| e.to_string())?;
+        sections.push((inflated, &data[header_end..end]));
+        start = end;
+    }
+    Ok(sections)
+}
+
+/// Writes the whole rec, reads it back and compares it with the original, section by section.
+fn compare_rewritten_file(data: &[u8], savegame: &Savegame) -> Result<Option<String>, String> {
+    let rewritten = savegame.to_bytes().map_err(|e| format!("write: {e}"))?;
+    let reparsed = match Savegame::from_slice(&rewritten) {
+        Ok(reparsed) => reparsed,
+        Err(err) => {
+            return Ok(Some(format!(
+                "rewritten file does not parse: {}",
+                summary_line(&err.to_string())
+            )))
+        }
+    };
+    let original = chapter_sections(data, savegame)?;
+    let written = chapter_sections(&rewritten, &reparsed)?;
+    if original.len() != written.len() {
+        return Ok(Some(format!(
+            "{} chapters, rewritten {}",
+            original.len(),
+            written.len()
+        )));
+    }
+    for (index, ((header, operations), (new_header, new_operations))) in
+        original.iter().zip(&written).enumerate()
+    {
+        if header != new_header {
+            return Ok(Some(format!("chapter {index}: header differs")));
+        }
+        if operations != new_operations {
+            return Ok(Some(format!("chapter {index}: operations differ")));
+        }
+    }
+    Ok(None)
 }
 
 fn hex(bytes: &[u8]) -> String {
@@ -334,6 +393,7 @@ fn roundtrip_rec(data: &[u8]) -> Result<RoundTrip, String> {
         }
         chapter_start = chapter_end;
     }
+    result.file = compare_rewritten_file(data, &savegame)?;
     Ok(result)
 }
 
@@ -344,6 +404,8 @@ fn roundtrip(
 ) -> Result<bool, Box<dyn std::error::Error>> {
     let results = for_each_rec(paths, jobs, roundtrip_rec)?;
     let (mut total, mut failed, mut headers_ok, mut operations_ok, mut both_ok) = (0, 0, 0, 0, 0);
+    let mut files_ok = 0;
+    let mut file_errors: BTreeMap<String, usize> = BTreeMap::new();
     let mut first_operation: BTreeMap<String, usize> = BTreeMap::new();
     let mut header_offsets: BTreeMap<usize, usize> = BTreeMap::new();
     for (name, outcome) in &results {
@@ -359,7 +421,13 @@ fn roundtrip(
         };
         headers_ok += usize::from(report.header.is_none());
         operations_ok += usize::from(report.operation.is_none());
-        both_ok += usize::from(report.header.is_none() && report.operation.is_none());
+        both_ok += usize::from(
+            report.header.is_none() && report.operation.is_none() && report.file.is_none(),
+        );
+        files_ok += usize::from(report.file.is_none());
+        if let Some(file) = &report.file {
+            *file_errors.entry(file.clone()).or_default() += 1;
+        }
         if let Some(mismatch) = &report.header {
             *header_offsets.entry(mismatch.offset).or_default() += 1;
         }
@@ -391,7 +459,10 @@ fn roundtrip(
             );
         }
     }
-    println!("{total} recs: {both_ok} round-trip, {headers_ok} headers ok, {operations_ok} operations ok, {failed} failed to parse");
+    println!("{total} recs: {both_ok} round-trip, {headers_ok} headers ok, {operations_ok} operations ok, {files_ok} rewritten files ok, {failed} failed to parse");
+    if !file_errors.is_empty() {
+        println!("rewritten file differences (error: recs): {file_errors:?}");
+    }
     if !header_offsets.is_empty() {
         println!("first header difference (offset: recs): {header_offsets:x?}");
     }

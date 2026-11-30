@@ -124,5 +124,11 @@ upstream (aoe2ct/aoe2rec); work happens on the `roundtrip` branch.
   `RecHeader` models only the start of the header (one `PlayerInit`); the rest is
   `RecHeader::rest`, raw bytes read with `until_eof`. That costs ~12% parse time and
   makes debug-build tests slow; it shrinks as more of the header is modeled.
-- Next: step 5 (write whole files: compress headers, compute chapter offsets), then
-  continue step 4 by modeling `rest`.
+- Done: step 5. `Savegame::to_bytes`/`write_to` write whole files; `write_chapters` (the
+  one custom writer: offsets need the compressed header and operation sizes, which binrw
+  can only get by seeking back) re-compresses headers and recomputes chapter offsets.
+  `aoe2rec-tools roundtrip` also writes each rec, reads it back and compares headers and
+  operations per chapter: all 395 pass. `it_writes_recs_back` covers the repo recs
+  (slow in debug builds because of `RecHeader::rest`).
+- Next: continue step 4 by modeling `RecHeader::rest` (remaining players' `PlayerInit`,
+  map, objects), then step 6 (`minimal.rs`).

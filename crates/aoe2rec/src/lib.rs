@@ -10,9 +10,9 @@ pub use primitives::{
 };
 
 use binrw::io::{BufReader, Cursor};
-use binrw::{binrw, BinRead, BinReaderExt, BinResult};
+use binrw::{binread, binrw, BinRead, BinReaderExt, BinResult, BinWrite};
 use chrono::{DateTime, Utc};
-use header::{decompress, RecHeader};
+use header::{compress, decompress, RecHeader};
 use serde::Serialize;
 use std::error::Error;
 use std::fs::File;
@@ -22,9 +22,9 @@ use crate::header::Player;
 
 #[binrw]
 #[derive(Serialize)]
-#[br(stream = s)]
 pub struct Savegame {
     #[br(parse_with = read_chapters)]
+    #[bw(write_with = write_chapters)]
     pub chapters: Vec<Chapter>,
 }
 
@@ -71,6 +71,41 @@ fn read_chapters() -> BinResult<Vec<Chapter>> {
     }
 }
 
+/// Writes chapters, computing each chapter's offsets from the sizes of its compressed
+/// header and its operations. binrw cannot express this without seeking back to patch
+/// the offsets, so both are serialized into buffers first.
+#[binrw::writer(writer, endian)]
+fn write_chapters(chapters: &Vec<Chapter>) -> BinResult<()> {
+    let mut pos = writer.stream_position()?;
+    for (index, chapter) in chapters.iter().enumerate() {
+        let header = compress(&chapter.zheader)?;
+        let mut operations = Cursor::new(Vec::new());
+        chapter
+            .operations
+            .write_options(&mut operations, endian, ())?;
+        let operations = operations.into_inner();
+        let offset = |value: u64| {
+            u32::try_from(value).map_err(|_| binrw::Error::AssertFail {
+                pos,
+                message: format!("offset {value:#x} does not fit in u32"),
+            })
+        };
+        let header_end = pos + 8 + header.len() as u64;
+        let chapter_end = header_end + operations.len() as u64;
+        let next_chapter = if index + 1 == chapters.len() {
+            0
+        } else {
+            chapter_end
+        };
+        offset(header_end)?.write_options(writer, endian, ())?;
+        offset(next_chapter)?.write_options(writer, endian, ())?;
+        header.write_options(writer, endian, ())?;
+        operations.write_options(writer, endian, ())?;
+        pos = chapter_end;
+    }
+    Ok(())
+}
+
 /// Reads operations until the end of the chapter: `chapter_end` for all but the
 /// last chapter, the end-of-replay marker for the last one.
 #[binrw::parser(reader, endian)]
@@ -98,17 +133,19 @@ fn read_operations(chapter_end: u32, major: u16) -> BinResult<Vec<Operation>> {
     }
 }
 
-#[binrw]
+/// A chapter: offsets, a compressed header and operations. Written by [`write_chapters`],
+/// which recomputes the offsets.
+#[binread]
 #[derive(Serialize)]
 #[br(stream = s)]
 pub struct Chapter {
+    /// Absolute offset where the compressed header ends, as read.
     pub header_end: u32,
-    #[br(calc=<u64>::from(header_end) - s.stream_position().unwrap())]
-    header_len: u64,
+    /// Absolute offset of the next chapter, 0 for the last, as read.
     pub next_chapter_address: u32,
-    // #[br(if(next_chapter_address >0), parse_with=binrw::FilePtr32::parse, ski)]
-    // pub next_chapter: Option<Box<Savegame>>,
-    #[br(count = header_len - 4, map = decompress)]
+    #[br(temp, try_calc = u64::from(header_end).checked_sub(s.stream_position()?).ok_or("header ends before it starts"))]
+    header_len: u64,
+    #[br(count = header_len, try_map = decompress)]
     pub zheader: RecHeader,
     #[br(parse_with = read_operations, args(next_chapter_address, zheader.version_major))]
     pub operations: Vec<Operation>,
@@ -205,6 +242,19 @@ impl Savegame {
     }
     pub fn from_file(path: &std::path::Path) -> Result<Savegame, Box<dyn Error>> {
         Self::from_reader(BufReader::new(File::open(path)?))
+    }
+    /// Writes the rec. Headers are re-compressed, so the file differs from the original
+    /// in its compressed headers and chapter offsets only.
+    pub fn write_to<W: std::io::Write + std::io::Seek>(
+        &self,
+        mut writer: W,
+    ) -> Result<(), Box<dyn Error>> {
+        Ok(self.write_le(&mut writer)?)
+    }
+    pub fn to_bytes(&self) -> Result<Vec<u8>, Box<dyn Error>> {
+        let mut writer = Cursor::new(Vec::new());
+        self.write_to(&mut writer)?;
+        Ok(writer.into_inner())
     }
 
     pub fn get_duration(&self) -> u32 {
