@@ -9197,10 +9197,12 @@ pub struct TribeBuildingObject {
     pub value: Vec<i16>,
     /// game: `localAvailableUnitsSize`
     /// read at 0x1411e4d70
-    pub local_available_units_size: u32,
+    /// Not in 63.
+    #[br(if(ver >= SAVE_64))]
+    pub local_available_units_size: Option<u32>,
     /// game: `value`
     /// read at 0x1411e4f9c
-    #[br(count = local_available_units_size as usize)]
+    #[br(count = local_available_units_size.unwrap_or(0) as usize)]
     pub value_2: Vec<i16>,
     /// game: `localResearchedTechsSize`
     /// read at 0x1411e502f
