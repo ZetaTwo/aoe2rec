@@ -136,9 +136,9 @@ upstream (aoe2ct/aoe2rec); work happens on the `roundtrip` branch.
   `RgeCombatObject.processed_kill`.
   `scratchpad`-style helpers used: trace both versions with `#[br(dbg)]`, align the traces
   by field name, and dump the bytes where the offset delta changes.
-- 68 adds 8 bytes after `RgeCombatObject.hit_something_valid_for_charge_attack` (`03` and
-  zeros in the corpus; may start one field earlier, at `capture_flag`, also 3) and a byte
-  after `TribeCombatObject.skip_volley_attack`.
+- 68 adds 8 bytes after `RgeActionObject.speedup_value`, before the action list (game-start
+  objects only show zeros between there and `capture_flag`; a moving unit in a later chapter
+  pins it), and a byte after `TribeCombatObject.skip_volley_attack`.
 - 67 adds two bytes before the missile fields of `RgeMissileObject` (found from the true
   end of a projectile object: the next list's separator and sizes follow it).
 - 67 adds a byte after `RgeMasterMovingObject.obj_trail_options` (found by byte-diffing the
