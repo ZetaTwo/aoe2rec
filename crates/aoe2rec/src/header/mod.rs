@@ -91,8 +91,8 @@ pub struct GameSettings {
     pub starting_age_id: u32,
     pub ending_age_id: u32,
     pub game_type: u32,
-    #[br(magic = b"\xa3_\x02\x00\xa3_\x02\x00")]
-    #[bw(magic = b"\xa3_\x02\x00\xa3_\x02\x00")]
+    #[serde(skip_serializing)]
+    pub unknown_before_speed: [u32; 2],
     pub speed: f32,
     pub treaty_length: u32,
     pub population_limit: u32,
@@ -101,8 +101,8 @@ pub struct GameSettings {
     pub unused_player_color: u32,
     pub unknown_field: u8,
     pub victory_amount: i32,
-    #[br(magic = b"\xa3_\x02\x00")]
-    #[bw(magic = b"\xa3_\x02\x00")]
+    #[serde(skip_serializing)]
+    pub unknown_before_trade_enabled: u32,
     pub trade_enabled: Bool,
     pub team_bonus_disabled: Bool,
     pub random_positions: Bool,
@@ -122,8 +122,8 @@ pub struct GameSettings {
     pub battle_royale_time: u32,
     pub handicap: Bool,
     pub unk: Bool,
-    #[br(magic = b"\xa3_\x02\x00")]
-    #[bw(magic = b"\xa3_\x02\x00")]
+    #[serde(skip_serializing)]
+    pub unknown_before_players: u32,
     #[br(count = n_players, args { inner: (major,)})]
     pub players: Vec<Player>,
     #[br(if(major >= 66), count = 8 - n_players, args { inner: (major,)})]
@@ -135,8 +135,8 @@ pub struct GameSettings {
     #[serde(skip_serializing)]
     #[br(if(major < 66), count = 8 - n_players, args { inner: (major,)})]
     pub empty_slots: Vec<EmptySlot>,
-    #[br(magic = b"\xa3_\x02\x00")]
-    #[bw(magic = b"\xa3_\x02\x00")]
+    #[serde(skip_serializing)]
+    pub unknown_before_ranked: u32,
     pub ranked: Bool,
     pub allow_specs: Bool,
     pub lobby_visibility: u32,
@@ -471,9 +471,11 @@ pub struct PlayerInit {
     pub allied_los: u32,
     pub allied_victory: Bool,
     pub player_name: LenString16,
-    #[br(magic = b"\x16")]
+    #[serde(skip_serializing)]
+    pub unknown_before_header_data_count: u8,
     pub header_data_count: i32,
-    #[br(magic = b"\x21")]
+    #[serde(skip_serializing)]
+    pub unknown_before_player_stats: u8,
     #[br(count=header_data_count)]
     pub player_stats: Vec<f32>,
     #[br(count=header_data_count)]
@@ -489,18 +491,22 @@ pub struct PlayerInit {
     pub name: DeString,
     pub civilization: u8,
     pub game_status: u8,
-    #[br(pad_after = 1)]
     pub resigned: Bool,
-    #[br(pad_after = 1)]
+    #[serde(skip_serializing)]
+    pub unknown_after_resigned: u8,
     pub player_color: u8,
+    #[serde(skip_serializing)]
+    pub unknown_after_player_color: u8,
     #[serde(skip_serializing)]
     #[br(if(major < 67))]
     pub sep1: u8,
     #[serde(skip_serializing)]
-    #[br(magic = b"\x0B")]
+    pub unknown_before_unknown3: u8,
+    #[serde(skip_serializing)]
     pub unknown3: u8,
     #[serde(skip_serializing)]
-    #[br(magic = b"\x0B")]
+    pub unknown_before_unknown4: u8,
+    #[serde(skip_serializing)]
     pub unknown4: [u32; 8],
     #[serde(skip_serializing)]
     pub unknown5: f32,
