@@ -3,7 +3,7 @@ mod map;
 
 use crate::{Bool, DeString, LenString16, MyNullString, StringList};
 use ai::{AIFile, AIInfo};
-use binrw::io::{BufReader, NoSeek};
+use binrw::io::NoSeek;
 use binrw::{binrw, helpers::until_eof, BinRead, BinWrite};
 use map::MapInfo;
 use serde::Serialize;
@@ -11,7 +11,7 @@ use serde::Serialize;
 /// Parses a raw-deflate compressed chapter header.
 pub fn decompress(header_data: Vec<u8>) -> binrw::BinResult<RecHeader> {
     let reader = flate2::read::DeflateDecoder::new(&header_data[..]);
-    RecHeader::read_le(&mut BufReader::new(NoSeek::new(reader)))
+    RecHeader::read_le(&mut NoSeek::new(std::io::BufReader::new(reader)))
 }
 
 /// Serializes and raw-deflate compresses a chapter header.
@@ -279,11 +279,11 @@ pub struct GameSettings {
 
 #[binrw]
 #[derive(Serialize, Debug)]
-pub enum AIConfig {
-    #[brw(magic = 1u32)]
-    WithAI(AIInfo),
-    #[brw(magic = 0u32)]
-    WithoutAI {},
+pub struct AIConfig {
+    /// 1 when AI info follows.
+    pub has_ai: u32,
+    #[br(if(has_ai == 1))]
+    pub ai_info: Option<AIInfo>,
 }
 
 #[binrw]

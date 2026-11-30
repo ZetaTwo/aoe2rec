@@ -177,6 +177,10 @@ def emit_command(c):
             # Bytes no game code reads; kept for the round trip, left out of JSON.
             out.append("    #[serde(skip_serializing)]")
         gate = GATES.get((c["name"], field))
+        if rust_type in ENUMS:
+            repr_type = ENUMS[rust_type][0]
+            out.append(f"    #[br(map = |value: {repr_type}| {rust_type}::from(value))]")
+            out.append(f"    #[bw(map = |value: &{rust_type}| {repr_type}::from(*value))]")
         if gate:
             out.append(f"    #[br(if({gate}))]")
             out.append(f"    pub {field}: Option<{rust_type}>,")
@@ -220,13 +224,33 @@ def emit_command(c):
 
 
 def emit_enum(name):
+    """A plain enum converted from and to its integer; fields read it with `map`."""
     repr_type, variants = ENUMS[name]
-    out = ["#[binrw]", "#[derive(Serialize, Debug, Clone, Copy, PartialEq)]", f"pub enum {name} {{"]
-    for value, variant in variants:
-        out.append(f"    #[brw(magic = {value}{repr_type})]")
+    out = ["#[derive(Serialize, Debug, Clone, Copy, PartialEq)]", f"pub enum {name} {{"]
+    for _, variant in variants:
         out.append(f"    {variant},")
     out.append("    /// A value without a known name.")
     out.append(f"    Unknown({repr_type}),")
+    out.append("}")
+    out.append("")
+    out.append(f"impl From<{repr_type}> for {name} {{")
+    out.append(f"    fn from(value: {repr_type}) -> Self {{")
+    out.append("        match value {")
+    for value, variant in variants:
+        out.append(f"            {value} => Self::{variant},")
+    out.append("            value => Self::Unknown(value),")
+    out.append("        }")
+    out.append("    }")
+    out.append("}")
+    out.append("")
+    out.append(f"impl From<{name}> for {repr_type} {{")
+    out.append(f"    fn from(value: {name}) -> Self {{")
+    out.append("        match value {")
+    for value, variant in variants:
+        out.append(f"            {name}::{variant} => {value},")
+    out.append(f"            {name}::Unknown(value) => value,")
+    out.append("        }")
+    out.append("    }")
     out.append("}")
     return "\n".join(out)
 
@@ -266,17 +290,21 @@ def main():
     print("/// A command packet, the payload of an action operation.")
     print("#[binrw]")
     print("#[derive(Serialize, Debug, Clone, PartialEq)]")
-    print("#[br(import(major: u16))]")
+    print("///")
+    print("/// Read with the command byte already consumed (`command`), so choosing a variant")
+    print("/// never needs to rewind the reader.")
+    print("#[br(import(command: u8, major: u16))]")
     print("#[allow(clippy::large_enum_variant)]")
     print("pub enum Command {")
     for c in commands:
-        print(f"    #[brw(magic = {c['byte']:#04x}u8)]")
+        print(f"    #[br(pre_assert(command == {c['byte']:#04x}))]")
+        print(f"    #[bw(magic = {c['byte']:#04x}u8)]")
         if any((c["name"], f[1]) in GATES for f in c["fields"]):
             print(f"    {c['name']}(#[br(args(major))] {c['name']}),")
         else:
             print(f"    {c['name']}({c['name']}),")
     print("    /// A command byte without a known layout, or a packet that does not fit its layout.")
-    print("    Unknown(UnknownCommand),")
+    print("    Unknown(#[br(args(command))] UnknownCommand),")
     print("}")
     print()
     print("impl Command {")
@@ -293,7 +321,9 @@ def main():
     print("/// A packet kept as raw bytes.")
     print("#[binrw]")
     print("#[derive(Serialize, Debug, Clone, PartialEq)]")
+    print("#[br(import(command: u8))]")
     print("pub struct UnknownCommand {")
+    print("    #[br(calc = command)]")
     print("    pub command: u8,")
     print("    pub commp_id: u8,")
     print("    #[br(temp)]")

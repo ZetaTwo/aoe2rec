@@ -9,7 +9,7 @@ pub use primitives::{
     StringList, StringListEntry,
 };
 
-use binrw::io::{BufReader, Cursor};
+use binrw::io::{Cursor, NoSeek};
 use binrw::{binread, binrw, BinRead, BinResult, BinWrite};
 use chrono::{DateTime, Utc};
 use header::{compress, decompress, RecHeader};
@@ -107,6 +107,9 @@ fn write_chapters(chapters: &Vec<Chapter>) -> BinResult<()> {
     Ok(())
 }
 
+/// The first four bytes of the end marker, read as an operation type.
+const END_OF_REPLAY_TYPE: u32 = u32::from_le_bytes(*b"\xce\xa4\x59\xb1");
+
 /// Reads operations until the end of the chapter: `chapter_end` for all but the
 /// last chapter, the end-of-replay marker for the last one.
 #[binrw::parser(reader, endian)]
@@ -125,7 +128,8 @@ fn read_operations(chapter_end: u32, major: u16) -> BinResult<Vec<Operation>> {
                 });
             }
         }
-        let operation = Operation::read_options(reader, endian, (major,))?;
+        let kind = u32::read_options(reader, endian, ())?;
+        let operation = Operation::read_options(reader, endian, (kind, major))?;
         let end_of_replay = matches!(operation, Operation::EndOfReplay);
         operations.push(operation);
         if end_of_replay {
@@ -154,30 +158,39 @@ pub struct Chapter {
 
 #[binrw]
 #[derive(Serialize, Debug)]
-#[br(import(major: u16))]
+#[br(import(kind: u32, major: u16))]
 #[allow(clippy::large_enum_variant)]
 pub enum Operation {
-    #[brw(magic = 0u32)]
+    #[br(pre_assert(kind == 0))]
+    #[bw(magic = 0u32)]
     Checksum {
         unknown: u32,
         players: [PlayerChecksum; 8],
     },
-    #[brw(magic = 1u32)]
+    #[br(pre_assert(kind == 1))]
+    #[bw(magic = 1u32)]
     Action {
         #[br(temp)]
         #[bw(try_calc = u32::try_from(command.packet_len()))]
         length: u32,
-        #[br(args(major), assert(command.packet_len() == length as usize, "command packet is {} bytes, action is {length}", command.packet_len()))]
+        #[br(temp)]
+        #[bw(ignore)]
+        command_byte: u8,
+        #[br(args(command_byte, major), assert(command.packet_len() == length as usize, "command packet is {} bytes, action is {length}", command.packet_len()))]
         command: commands::Command,
         world_time: u32,
     },
-    #[brw(magic = 2u32)]
+    #[br(pre_assert(kind == 2))]
+    #[bw(magic = 2u32)]
     Sync { time_increment: u32 },
-    #[brw(magic = 3u32)]
+    #[br(pre_assert(kind == 3))]
+    #[bw(magic = 3u32)]
     Viewlock { x: f32, y: f32, player_id: u32 },
-    #[brw(magic = 4u32)]
+    #[br(pre_assert(kind == 4))]
+    #[bw(magic = 4u32)]
     Chat { padding: [u8; 4], text: LenString },
-    #[brw(magic = 5u32)]
+    #[br(pre_assert(kind == 5))]
+    #[bw(magic = 5u32)]
     Pregame {
         checksum_interval: u32,
         multiplayer: u32,
@@ -187,7 +200,8 @@ pub enum Operation {
         number_of_chapters: u32,
         aok_or_de: u32,
     },
-    #[brw(magic = 6u32)]
+    #[br(pre_assert(kind == 6))]
+    #[bw(magic = 6u32)]
     PostGame {
         game_length: u32,
         unknown1: u32,
@@ -199,7 +213,10 @@ pub enum Operation {
         leaderboards: Vec<Leaderboard>,
         unknown3: [u32; 4],
     },
-    #[brw(magic = b"\xce\xa4\x59\xb1\x05\xdb\x7b\x43")]
+    /// The end marker `CE A4 59 B1 05 DB 7B 43`. Its first four bytes are read as the
+    /// operation type.
+    #[br(pre_assert(kind == END_OF_REPLAY_TYPE), magic = b"\x05\xdb\x7b\x43")]
+    #[bw(magic = b"\xce\xa4\x59\xb1\x05\xdb\x7b\x43")]
     EndOfReplay,
 }
 
@@ -230,10 +247,10 @@ pub struct LeaderboardPlayer {
 }
 
 impl Savegame {
-    pub fn from_reader<R: std::io::Read + std::io::Seek>(
-        mut reader: R,
-    ) -> Result<Savegame, Box<dyn Error>> {
-        Ok(Savegame::read_le(&mut reader)?)
+    /// Parses a rec. The parser never seeks: the reader is wrapped in `NoSeek`, which
+    /// fails on any seek other than to the current position.
+    pub fn from_reader<R: std::io::Read>(reader: R) -> Result<Savegame, Box<dyn Error>> {
+        Ok(Savegame::read_le(&mut NoSeek::new(reader))?)
     }
     pub fn from_slice(data: &[u8]) -> Result<Savegame, Box<dyn Error>> {
         Self::from_reader(Cursor::new(data))
@@ -242,15 +259,13 @@ impl Savegame {
         Self::from_slice(&data)
     }
     pub fn from_file(path: &std::path::Path) -> Result<Savegame, Box<dyn Error>> {
-        Self::from_reader(BufReader::new(File::open(path)?))
+        Self::from_reader(std::io::BufReader::new(File::open(path)?))
     }
     /// Writes the rec. Headers are re-compressed, so the file differs from the original
-    /// in its compressed headers and chapter offsets only.
-    pub fn write_to<W: std::io::Write + std::io::Seek>(
-        &self,
-        mut writer: W,
-    ) -> Result<(), Box<dyn Error>> {
-        Ok(self.write_le(&mut writer)?)
+    /// in its compressed headers and chapter offsets only. Like parsing, writing never
+    /// seeks.
+    pub fn write_to<W: std::io::Write>(&self, writer: W) -> Result<(), Box<dyn Error>> {
+        Ok(self.write_le(&mut NoSeek::new(writer))?)
     }
     pub fn to_bytes(&self) -> Result<Vec<u8>, Box<dyn Error>> {
         let mut writer = Cursor::new(Vec::new());

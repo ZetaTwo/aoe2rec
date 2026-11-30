@@ -12,6 +12,12 @@ upstream (aoe2ct/aoe2rec); work happens on the `roundtrip` branch.
    (generated from build 158041's own command formatters). Use its names and offsets.
 3. **No seeking.** No `seek_before`, `restore_position`, `pad_*`, `align_*`, `SeekFrom`
    or peeking ahead. If the parser needs to seek, the model of the format is wrong.
+   Enforced: `Savegame::from_reader`, `write_to` and header (de)compression wrap the
+   stream in `NoSeek`, which fails on any seek except to the current position. binrw
+   rewinds after each failed variant of an enum with data, so such enums are read with
+   the tag passed in and `#[br(pre_assert(tag == N))]` + `#[bw(magic = N)]` (a variant
+   rejected before reading anything "rewinds" to where it is). Unit enums read their
+   magic once; integer-valued enums with an `Unknown(n)` fallback use `map`.
 4. **No magic constants.** A "magic" inside a struct is an unidentified value: read it as
    a field (`unknown*`, `#[serde(skip_serializing)]` is fine). Enum discriminants
    (operation type, command byte, subcommand) are not magics.
@@ -139,5 +145,9 @@ upstream (aoe2ct/aoe2rec); work happens on the `roundtrip` branch.
   `aoe2rec-tools roundtrip` also writes each rec, reads it back and compares headers and
   operations per chapter: all 395 pass. `it_writes_recs_back` covers the repo recs
   (slow in debug builds because of `RecHeader::rest`).
-- Next: continue step 4 by modeling `RecHeader::rest` (remaining players' `PlayerInit`,
+- Done: no seeking, enforced with `NoSeek` (see goal 3). `AIConfig` is a flag plus
+  `Option<AIInfo>`; operations and commands dispatch on a pre-read tag; all 395 recs
+  still round-trip.
+- Next: generate command structs into the 010 template, then continue step 4 by modeling
+  `RecHeader::rest` (remaining players' `PlayerInit`,
   map, objects), then step 6 (`minimal.rs`).

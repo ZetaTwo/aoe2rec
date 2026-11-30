@@ -17,177 +17,263 @@ fn packet_size(fixed: usize, tail: usize) -> Result<u16, std::num::TryFromIntErr
 /// A command packet, the payload of an action operation.
 #[binrw]
 #[derive(Serialize, Debug, Clone, PartialEq)]
-#[br(import(major: u16))]
+///
+/// Read with the command byte already consumed (`command`), so choosing a variant
+/// never needs to rewind the reader.
+#[br(import(command: u8, major: u16))]
 #[allow(clippy::large_enum_variant)]
 pub enum Command {
-    #[brw(magic = 0x00u8)]
+    #[br(pre_assert(command == 0x00))]
+    #[bw(magic = 0x00u8)]
     Interact(Interact),
-    #[brw(magic = 0x01u8)]
+    #[br(pre_assert(command == 0x01))]
+    #[bw(magic = 0x01u8)]
     Stop(Stop),
-    #[brw(magic = 0x02u8)]
+    #[br(pre_assert(command == 0x02))]
+    #[bw(magic = 0x02u8)]
     Work(Work),
-    #[brw(magic = 0x03u8)]
+    #[br(pre_assert(command == 0x03))]
+    #[bw(magic = 0x03u8)]
     Move(Move),
-    #[brw(magic = 0x04u8)]
+    #[br(pre_assert(command == 0x04))]
+    #[bw(magic = 0x04u8)]
     Create(Create),
-    #[brw(magic = 0x05u8)]
+    #[br(pre_assert(command == 0x05))]
+    #[bw(magic = 0x05u8)]
     AddAttribute(AddAttribute),
-    #[brw(magic = 0x07u8)]
+    #[br(pre_assert(command == 0x07))]
+    #[bw(magic = 0x07u8)]
     RgeGiveAttribute(RgeGiveAttribute),
-    #[brw(magic = 0x0au8)]
+    #[br(pre_assert(command == 0x0a))]
+    #[bw(magic = 0x0au8)]
     AiOrder(AiOrder),
-    #[brw(magic = 0x0bu8)]
+    #[br(pre_assert(command == 0x0b))]
+    #[bw(magic = 0x0bu8)]
     Resign(Resign),
-    #[brw(magic = 0x0cu8)]
+    #[br(pre_assert(command == 0x0c))]
+    #[bw(magic = 0x0cu8)]
     AddWaypoint(AddWaypoint),
-    #[brw(magic = 0x0du8)]
+    #[br(pre_assert(command == 0x0d))]
+    #[bw(magic = 0x0du8)]
     Pause(Pause),
-    #[brw(magic = 0x0fu8)]
+    #[br(pre_assert(command == 0x0f))]
+    #[bw(magic = 0x0fu8)]
     Spec(Spec),
-    #[brw(magic = 0x10u8)]
+    #[br(pre_assert(command == 0x10))]
+    #[bw(magic = 0x10u8)]
     GroupWaypoint(GroupWaypoint),
-    #[brw(magic = 0x11u8)]
+    #[br(pre_assert(command == 0x11))]
+    #[bw(magic = 0x11u8)]
     GroupAiOrder(GroupAiOrder),
-    #[brw(magic = 0x12u8)]
+    #[br(pre_assert(command == 0x12))]
+    #[bw(magic = 0x12u8)]
     UnitAiState(UnitAiState),
-    #[brw(magic = 0x13u8)]
+    #[br(pre_assert(command == 0x13))]
+    #[bw(magic = 0x13u8)]
     Guard(Guard),
-    #[brw(magic = 0x14u8)]
+    #[br(pre_assert(command == 0x14))]
+    #[bw(magic = 0x14u8)]
     Follow(Follow),
-    #[brw(magic = 0x15u8)]
+    #[br(pre_assert(command == 0x15))]
+    #[bw(magic = 0x15u8)]
     Patrol(Patrol),
-    #[brw(magic = 0x16u8)]
+    #[br(pre_assert(command == 0x16))]
+    #[bw(magic = 0x16u8)]
     Scout(Scout),
-    #[brw(magic = 0x17u8)]
+    #[br(pre_assert(command == 0x17))]
+    #[bw(magic = 0x17u8)]
     FormFormation(FormFormation),
-    #[brw(magic = 0x18u8)]
+    #[br(pre_assert(command == 0x18))]
+    #[bw(magic = 0x18u8)]
     BreakFormation(BreakFormation),
-    #[brw(magic = 0x19u8)]
+    #[br(pre_assert(command == 0x19))]
+    #[bw(magic = 0x19u8)]
     WheelFormation(WheelFormation),
-    #[brw(magic = 0x1au8)]
+    #[br(pre_assert(command == 0x1a))]
+    #[bw(magic = 0x1au8)]
     AboutFaceFormation(AboutFaceFormation),
-    #[brw(magic = 0x1bu8)]
+    #[br(pre_assert(command == 0x1b))]
+    #[bw(magic = 0x1bu8)]
     Save(Save),
-    #[brw(magic = 0x1cu8)]
+    #[br(pre_assert(command == 0x1c))]
+    #[bw(magic = 0x1cu8)]
     FormationParameters(FormationParameters),
-    #[brw(magic = 0x1du8)]
+    #[br(pre_assert(command == 0x1d))]
+    #[bw(magic = 0x1du8)]
     AutoFormations(AutoFormations),
-    #[brw(magic = 0x1eu8)]
+    #[br(pre_assert(command == 0x1e))]
+    #[bw(magic = 0x1eu8)]
     LockFormation(LockFormation),
-    #[brw(magic = 0x1fu8)]
+    #[br(pre_assert(command == 0x1f))]
+    #[bw(magic = 0x1fu8)]
     GroupMultiWaypoints(GroupMultiWaypoints),
-    #[brw(magic = 0x20u8)]
+    #[br(pre_assert(command == 0x20))]
+    #[bw(magic = 0x20u8)]
     Chapter(Chapter),
-    #[brw(magic = 0x21u8)]
+    #[br(pre_assert(command == 0x21))]
+    #[bw(magic = 0x21u8)]
     AttackMove(AttackMove),
-    #[brw(magic = 0x22u8)]
+    #[br(pre_assert(command == 0x22))]
+    #[bw(magic = 0x22u8)]
     AttackMoveTarget(AttackMoveTarget),
-    #[brw(magic = 0x23u8)]
+    #[br(pre_assert(command == 0x23))]
+    #[bw(magic = 0x23u8)]
     Retreat(Retreat),
-    #[brw(magic = 0x25u8)]
+    #[br(pre_assert(command == 0x25))]
+    #[bw(magic = 0x25u8)]
     UnitKindAiState(UnitKindAiState),
-    #[brw(magic = 0x26u8)]
+    #[br(pre_assert(command == 0x26))]
+    #[bw(magic = 0x26u8)]
     AutoScout(AutoScout),
-    #[brw(magic = 0x27u8)]
+    #[br(pre_assert(command == 0x27))]
+    #[bw(magic = 0x27u8)]
     StopAll(StopAll),
-    #[brw(magic = 0x29u8)]
+    #[br(pre_assert(command == 0x29))]
+    #[bw(magic = 0x29u8)]
     TransformObject(TransformObject),
-    #[brw(magic = 0x2au8)]
+    #[br(pre_assert(command == 0x2a))]
+    #[bw(magic = 0x2au8)]
     Trigger(Trigger),
-    #[brw(magic = 0x2bu8)]
+    #[br(pre_assert(command == 0x2b))]
+    #[bw(magic = 0x2bu8)]
     TransformObjects(#[br(args(major))] TransformObjects),
-    #[brw(magic = 0x2cu8)]
+    #[br(pre_assert(command == 0x2c))]
+    #[bw(magic = 0x2cu8)]
     SeekShelter(SeekShelter),
-    #[brw(magic = 0x2du8)]
+    #[br(pre_assert(command == 0x2d))]
+    #[bw(magic = 0x2du8)]
     BuildingCommandQueue(BuildingCommandQueue),
-    #[brw(magic = 0x2eu8)]
+    #[br(pre_assert(command == 0x2e))]
+    #[bw(magic = 0x2eu8)]
     FireActiveAbility(FireActiveAbility),
-    #[brw(magic = 0x35u8)]
+    #[br(pre_assert(command == 0x35))]
+    #[bw(magic = 0x35u8)]
     AiCommand(AiCommand),
-    #[brw(magic = 0x60u8)]
+    #[br(pre_assert(command == 0x60))]
+    #[bw(magic = 0x60u8)]
     RgeGiveAttributes(RgeGiveAttributes),
-    #[brw(magic = 0x64u8)]
+    #[br(pre_assert(command == 0x64))]
+    #[bw(magic = 0x64u8)]
     Make(Make),
-    #[brw(magic = 0x65u8)]
+    #[br(pre_assert(command == 0x65))]
+    #[bw(magic = 0x65u8)]
     Research(Research),
-    #[brw(magic = 0x66u8)]
+    #[br(pre_assert(command == 0x66))]
+    #[bw(magic = 0x66u8)]
     Build(Build),
-    #[brw(magic = 0x67u8)]
+    #[br(pre_assert(command == 0x67))]
+    #[bw(magic = 0x67u8)]
     Game(Game),
-    #[brw(magic = 0x68u8)]
+    #[br(pre_assert(command == 0x68))]
+    #[bw(magic = 0x68u8)]
     Explore(Explore),
-    #[brw(magic = 0x69u8)]
+    #[br(pre_assert(command == 0x69))]
+    #[bw(magic = 0x69u8)]
     BuildWall(BuildWall),
-    #[brw(magic = 0x6au8)]
+    #[br(pre_assert(command == 0x6a))]
+    #[bw(magic = 0x6au8)]
     CancelBuild(CancelBuild),
-    #[brw(magic = 0x6bu8)]
+    #[br(pre_assert(command == 0x6b))]
+    #[bw(magic = 0x6bu8)]
     AttackGround(AttackGround),
-    #[brw(magic = 0x6cu8)]
+    #[br(pre_assert(command == 0x6c))]
+    #[bw(magic = 0x6cu8)]
     TribeGiveAttribute(TribeGiveAttribute),
-    #[brw(magic = 0x6du8)]
+    #[br(pre_assert(command == 0x6d))]
+    #[bw(magic = 0x6du8)]
     TradeAttribute(TradeAttribute),
-    #[brw(magic = 0x6eu8)]
+    #[br(pre_assert(command == 0x6e))]
+    #[bw(magic = 0x6eu8)]
     Repair(Repair),
-    #[brw(magic = 0x6fu8)]
+    #[br(pre_assert(command == 0x6f))]
+    #[bw(magic = 0x6fu8)]
     Unload(#[br(args(major))] Unload),
-    #[brw(magic = 0x72u8)]
+    #[br(pre_assert(command == 0x72))]
+    #[bw(magic = 0x72u8)]
     Gate(Gate),
-    #[brw(magic = 0x73u8)]
+    #[br(pre_assert(command == 0x73))]
+    #[bw(magic = 0x73u8)]
     Flare(Flare),
-    #[brw(magic = 0x74u8)]
+    #[br(pre_assert(command == 0x74))]
+    #[bw(magic = 0x74u8)]
     Special(Special),
-    #[brw(magic = 0x75u8)]
+    #[br(pre_assert(command == 0x75))]
+    #[bw(magic = 0x75u8)]
     UnitOrder(UnitOrder),
-    #[brw(magic = 0x76u8)]
+    #[br(pre_assert(command == 0x76))]
+    #[bw(magic = 0x76u8)]
     Diplomacy(Diplomacy),
-    #[brw(magic = 0x77u8)]
+    #[br(pre_assert(command == 0x77))]
+    #[bw(magic = 0x77u8)]
     Queue(Queue),
-    #[brw(magic = 0x78u8)]
+    #[br(pre_assert(command == 0x78))]
+    #[bw(magic = 0x78u8)]
     SetGatherPoint(SetGatherPoint),
-    #[brw(magic = 0x79u8)]
+    #[br(pre_assert(command == 0x79))]
+    #[bw(magic = 0x79u8)]
     SetRetreatPoint(SetRetreatPoint),
-    #[brw(magic = 0x7au8)]
+    #[br(pre_assert(command == 0x7a))]
+    #[bw(magic = 0x7au8)]
     SellCommodity(SellCommodity),
-    #[brw(magic = 0x7bu8)]
+    #[br(pre_assert(command == 0x7b))]
+    #[bw(magic = 0x7bu8)]
     BuyCommodity(BuyCommodity),
-    #[brw(magic = 0x7cu8)]
+    #[br(pre_assert(command == 0x7c))]
+    #[bw(magic = 0x7cu8)]
     OffboardTrade(OffboardTrade),
-    #[brw(magic = 0x7du8)]
+    #[br(pre_assert(command == 0x7d))]
+    #[bw(magic = 0x7du8)]
     UnitTransform(UnitTransform),
-    #[brw(magic = 0x7eu8)]
+    #[br(pre_assert(command == 0x7e))]
+    #[bw(magic = 0x7eu8)]
     DropRelic(DropRelic),
-    #[brw(magic = 0x7fu8)]
+    #[br(pre_assert(command == 0x7f))]
+    #[bw(magic = 0x7fu8)]
     TownBell(TownBell),
-    #[brw(magic = 0x80u8)]
+    #[br(pre_assert(command == 0x80))]
+    #[bw(magic = 0x80u8)]
     GoBackToWork(GoBackToWork),
-    #[brw(magic = 0x81u8)]
+    #[br(pre_assert(command == 0x81))]
+    #[bw(magic = 0x81u8)]
     MultiQueue(#[br(args(major))] MultiQueue),
-    #[brw(magic = 0x82u8)]
+    #[br(pre_assert(command == 0x82))]
+    #[bw(magic = 0x82u8)]
     SetGatherState(SetGatherState),
-    #[brw(magic = 0x83u8)]
+    #[br(pre_assert(command == 0x83))]
+    #[bw(magic = 0x83u8)]
     DeleteObjects(DeleteObjects),
-    #[brw(magic = 0x84u8)]
+    #[br(pre_assert(command == 0x84))]
+    #[bw(magic = 0x84u8)]
     ResetBuildings(ResetBuildings),
-    #[brw(magic = 0x85u8)]
+    #[br(pre_assert(command == 0x85))]
+    #[bw(magic = 0x85u8)]
     MultiGate(MultiGate),
-    #[brw(magic = 0x86u8)]
+    #[br(pre_assert(command == 0x86))]
+    #[bw(magic = 0x86u8)]
     GoBackToWork2(GoBackToWork2),
-    #[brw(magic = 0x87u8)]
+    #[br(pre_assert(command == 0x87))]
+    #[bw(magic = 0x87u8)]
     ChangePlayerName(ChangePlayerName),
-    #[brw(magic = 0x88u8)]
+    #[br(pre_assert(command == 0x88))]
+    #[bw(magic = 0x88u8)]
     SendAiSignal(SendAiSignal),
-    #[brw(magic = 0x89u8)]
+    #[br(pre_assert(command == 0x89))]
+    #[bw(magic = 0x89u8)]
     AiEffectAmount(AiEffectAmount),
-    #[brw(magic = 0x8au8)]
+    #[br(pre_assert(command == 0x8a))]
+    #[bw(magic = 0x8au8)]
     AiEffectPercent(AiEffectPercent),
-    #[brw(magic = 0x8cu8)]
+    #[br(pre_assert(command == 0x8c))]
+    #[bw(magic = 0x8cu8)]
     AllBackToWork(AllBackToWork),
-    #[brw(magic = 0xc4u8)]
+    #[br(pre_assert(command == 0xc4))]
+    #[bw(magic = 0xc4u8)]
     TribeGiveAttributes(TribeGiveAttributes),
-    #[brw(magic = 0xffu8)]
+    #[br(pre_assert(command == 0xff))]
+    #[bw(magic = 0xffu8)]
     Achievements(Achievements),
     /// A command byte without a known layout, or a packet that does not fit its layout.
-    Unknown(UnknownCommand),
+    Unknown(#[br(args(command))] UnknownCommand),
 }
 
 impl Command {
@@ -285,7 +371,9 @@ impl Command {
 /// A packet kept as raw bytes.
 #[binrw]
 #[derive(Serialize, Debug, Clone, PartialEq)]
+#[br(import(command: u8))]
 pub struct UnknownCommand {
+    #[br(calc = command)]
     pub command: u8,
     pub commp_id: u8,
     #[br(temp)]
@@ -302,54 +390,102 @@ impl UnknownCommand {
     }
 }
 
-#[binrw]
 #[derive(Serialize, Debug, Clone, Copy, PartialEq)]
 pub enum GameSubcommand {
-    #[brw(magic = 0u16)]
     Diplomacy,
-    #[brw(magic = 1u16)]
     Speed,
-    #[brw(magic = 2u16)]
     InstantBuild,
-    #[brw(magic = 4u16)]
     QuickBuild,
-    #[brw(magic = 5u16)]
     AlliedVictory,
-    #[brw(magic = 6u16)]
     Cheat,
-    #[brw(magic = 10u16)]
     Spy,
-    #[brw(magic = 13u16)]
     FarmQueue,
-    #[brw(magic = 14u16)]
     FarmUnqueue,
-    #[brw(magic = 16u16)]
     FarmAutoqueue,
-    #[brw(magic = 17u16)]
     FishtrapQueue,
-    #[brw(magic = 18u16)]
     FishtrapUnqueue,
-    #[brw(magic = 19u16)]
     FishtrapAutoqueue,
-    #[brw(magic = 20u16)]
     DefaultStance,
     /// A value without a known name.
     Unknown(u16),
 }
 
-#[binrw]
+impl From<u16> for GameSubcommand {
+    fn from(value: u16) -> Self {
+        match value {
+            0 => Self::Diplomacy,
+            1 => Self::Speed,
+            2 => Self::InstantBuild,
+            4 => Self::QuickBuild,
+            5 => Self::AlliedVictory,
+            6 => Self::Cheat,
+            10 => Self::Spy,
+            13 => Self::FarmQueue,
+            14 => Self::FarmUnqueue,
+            16 => Self::FarmAutoqueue,
+            17 => Self::FishtrapQueue,
+            18 => Self::FishtrapUnqueue,
+            19 => Self::FishtrapAutoqueue,
+            20 => Self::DefaultStance,
+            value => Self::Unknown(value),
+        }
+    }
+}
+
+impl From<GameSubcommand> for u16 {
+    fn from(value: GameSubcommand) -> Self {
+        match value {
+            GameSubcommand::Diplomacy => 0,
+            GameSubcommand::Speed => 1,
+            GameSubcommand::InstantBuild => 2,
+            GameSubcommand::QuickBuild => 4,
+            GameSubcommand::AlliedVictory => 5,
+            GameSubcommand::Cheat => 6,
+            GameSubcommand::Spy => 10,
+            GameSubcommand::FarmQueue => 13,
+            GameSubcommand::FarmUnqueue => 14,
+            GameSubcommand::FarmAutoqueue => 16,
+            GameSubcommand::FishtrapQueue => 17,
+            GameSubcommand::FishtrapUnqueue => 18,
+            GameSubcommand::FishtrapAutoqueue => 19,
+            GameSubcommand::DefaultStance => 20,
+            GameSubcommand::Unknown(value) => value,
+        }
+    }
+}
+
 #[derive(Serialize, Debug, Clone, Copy, PartialEq)]
 pub enum OrderType {
-    #[brw(magic = 1u8)]
     Pack,
-    #[brw(magic = 2u8)]
     Unpack,
-    #[brw(magic = 4u8)]
     Unqueue,
-    #[brw(magic = 6u8)]
     Garrison,
     /// A value without a known name.
     Unknown(u8),
+}
+
+impl From<u8> for OrderType {
+    fn from(value: u8) -> Self {
+        match value {
+            1 => Self::Pack,
+            2 => Self::Unpack,
+            4 => Self::Unqueue,
+            6 => Self::Garrison,
+            value => Self::Unknown(value),
+        }
+    }
+}
+
+impl From<OrderType> for u8 {
+    fn from(value: OrderType) -> Self {
+        match value {
+            OrderType::Pack => 1,
+            OrderType::Unpack => 2,
+            OrderType::Unqueue => 4,
+            OrderType::Garrison => 6,
+            OrderType::Unknown(value) => value,
+        }
+    }
 }
 
 /// `0x00` `RGE_COMMAND_INTERACT`.
@@ -1590,6 +1726,8 @@ pub struct Game {
     #[br(temp, assert(usize::from(size) + 4 == Self::FIXED))]
     #[bw(try_calc = packet_size(Self::FIXED, 0))]
     size: u16,
+    #[br(map = |value: u16| GameSubcommand::from(value))]
+    #[bw(map = |value: &GameSubcommand| u16::from(*value))]
     pub subcommand: GameSubcommand,
     #[serde(skip_serializing)]
     pub gap_0x06: [u8; 2],
@@ -1935,6 +2073,8 @@ pub struct UnitOrder {
     pub y: f32,
     pub qid: i32,
     pub param: i32,
+    #[br(map = |value: u8| OrderType::from(value))]
+    #[bw(map = |value: &OrderType| u8::from(*value))]
     pub action: OrderType,
     pub field_0x1d: u8,
     pub field_0x1e: u8,
