@@ -4967,6 +4967,9 @@ pub struct RgeMasterStaticObject {
     /// game: `readTemp`
     /// read at 0x14113217a
     pub read_temp_5: i16,
+    /// Before 66, 4 bytes after read_temp_5 (80 3e 00 00 in the corpus).
+    #[br(if(ver < SAVE_66))]
+    pub unknown_before_66: Option<[u8; 4]>,
     /// game: `available`
     /// read at 0x141132afc
     pub available: u8,
@@ -5055,50 +5058,65 @@ pub struct RgeMasterStaticObject {
     /// read by 0x141120780
     #[br(args(ver))]
     pub override_description: OverrideDescription,
+    // Before 66 the name follows the override description: no sounds, levels or damage sprites.
     /// game: `&tempSoundNum`
     /// helper 0x140a90f60
-    pub temp_sound_num: i16,
+    #[br(if(ver >= SAVE_66))]
+    pub temp_sound_num: Option<i16>,
     /// game: `&tempSoundNum`
     /// helper 0x140a90f60
-    pub temp_sound_num_2: i16,
+    #[br(if(ver >= SAVE_66))]
+    pub temp_sound_num_2: Option<i16>,
     /// game: `&tempSoundNum`
     /// helper 0x140a90f60
-    pub temp_sound_num_3: i16,
+    #[br(if(ver >= SAVE_66))]
+    pub temp_sound_num_3: Option<i16>,
     /// game: `&tempSoundNum`
     /// helper 0x140a90f60
-    pub temp_sound_num_4: i16,
+    #[br(if(ver >= SAVE_66))]
+    pub temp_sound_num_4: Option<i16>,
     /// game: `&selected_sound_event.mEventId`
     /// helper 0x140b4b760
-    pub selected_sound_event_event_id: u32,
+    #[br(if(ver >= SAVE_66))]
+    pub selected_sound_event_event_id: Option<u32>,
     /// game: `&death_sound_event.mEventId`
     /// helper 0x140b4b760
-    pub death_sound_event_event_id: u32,
+    #[br(if(ver >= SAVE_66))]
+    pub death_sound_event_event_id: Option<u32>,
     /// game: `&created_sound_event.mEventId`
     /// helper 0x140b4b760
-    pub created_sound_event_event_id: u32,
+    #[br(if(ver >= SAVE_66))]
+    pub created_sound_event_event_id: Option<u32>,
     /// game: `&damage_sound_event.mEventId`
     /// helper 0x140b4b760
-    pub damage_sound_event_event_id: u32,
+    #[br(if(ver >= SAVE_66))]
+    pub damage_sound_event_event_id: Option<u32>,
     /// game: `&unit_level`
     /// helper 0x140c94e10
-    pub unit_level: u8,
+    #[br(if(ver >= SAVE_66))]
+    pub unit_level: Option<u8>,
     /// game: `&combat_level`
     /// helper 0x140c94e10
-    pub combat_level: u8,
+    #[br(if(ver >= SAVE_66))]
+    pub combat_level: Option<u8>,
     /// game: `&select_level`
     /// helper 0x140c94e10
-    pub select_level: u8,
+    #[br(if(ver >= SAVE_66))]
+    pub select_level: Option<u8>,
     /// game: `&map_draw_level`
     /// helper 0x140c94e10
-    pub map_draw_level: u8,
+    #[br(if(ver >= SAVE_66))]
+    pub map_draw_level: Option<u8>,
     /// game: `&mDamageSpriteEntryMod`
     /// helper 0x140c94e10
-    pub damage_sprite_entry_mod: u8,
+    #[br(if(ver >= SAVE_66))]
+    pub damage_sprite_entry_mod: Option<u8>,
     /// game: `&damageSpriteNum`
     /// helper 0x140c94e10
-    pub damage_sprite_num: u8,
+    #[br(if(ver >= SAVE_66))]
+    pub damage_sprite_num: Option<u8>,
     /// a loop of 3 reads; named after its count `damage_sprite_num`
-    #[br(count = damage_sprite_num as usize)]
+    #[br(count = damage_sprite_num.unwrap_or(0) as usize)]
     pub damage_sprite: Vec<RgeMasterStaticObjectEntry2>,
     /// game: `mName`
     /// helper 0x140932010
@@ -5116,6 +5134,7 @@ impl Default for RgeMasterStaticObject {
             read_temp_3: Default::default(),
             read_temp_4: Default::default(),
             read_temp_5: Default::default(),
+            unknown_before_66: Default::default(),
             available: Default::default(),
             hide_in_scenario_editor: Default::default(),
             read_temp_6: Default::default(),
@@ -5200,16 +5219,20 @@ pub struct RgeMasterMovingObject {
     pub run_sprite_id: i16,
     /// game: `&obj_trail_id`
     /// read at 0x1410e5ccd
-    pub obj_trail_id: u16,
+    /// Before 66 there are no trail fields.
+    #[br(if(ver >= SAVE_66))]
+    pub obj_trail_id: Option<u16>,
     /// game: `&obj_trail_options`
     /// read at 0x1410e5f26
-    pub obj_trail_options: u8,
+    #[br(if(ver >= SAVE_66))]
+    pub obj_trail_options: Option<u8>,
     /// From 67 a byte follows the trail options (zero in the corpus).
     #[br(if(ver >= SAVE_67))]
     pub unknown_67: Option<u8>,
     /// game: `&obj_trail_spacing`
     /// read at 0x1410e6190
-    pub obj_trail_spacing: u32,
+    #[br(if(ver >= SAVE_66))]
+    pub obj_trail_spacing: Option<u32>,
     /// From 68.9, 5 bytes follow the trail spacing (a zero byte and f32 1.0 in the corpus).
     #[br(if(ver >= SAVE_68_9))]
     pub unknown_68_9: Option<[u8; 5]>,
@@ -5371,17 +5394,21 @@ pub struct RgeMasterActionObject {
     pub tasks: Option<Box<TaskList>>,
     /// game: `&tempSoundNum`
     /// read at 0x1410a41e3
-    pub temp_sound_num: u16,
+    /// Before 66 there are no sounds or run pattern.
+    #[br(if(ver >= SAVE_66))]
+    pub temp_sound_num: Option<u16>,
     /// game: `&tempSoundNum`
     /// read at 0x1410a4470
-    pub temp_sound_num_2: u16,
+    #[br(if(ver >= SAVE_66))]
+    pub temp_sound_num_2: Option<u16>,
     /// game: `&soundEvent->mEventId`
     /// read at 0x1410a4721
-    #[br(count = 2)]
+    #[br(if(ver >= SAVE_66), count = 2)]
     pub sound_event_event_id: Vec<u32>,
     /// game: `&run_pattern`
     /// helper 0x140c94e10
-    pub run_pattern: u8,
+    #[br(if(ver >= SAVE_66))]
+    pub run_pattern: Option<u8>,
     /// From 68.9 a byte follows the run pattern (0 in the corpus).
     #[br(if(ver >= SAVE_68_9))]
     pub unknown_68_9: Option<u8>,
@@ -5499,13 +5526,17 @@ pub struct RgeMasterCombatObject {
     pub temp_fight_sprite: i16,
     /// game: `&weapon_offset_x`
     /// helper 0x140a91160
-    pub weapon_offset_x: f32,
+    /// Before 66 there are no weapon offsets.
+    #[br(if(ver >= SAVE_66))]
+    pub weapon_offset_x: Option<f32>,
     /// game: `&weapon_offset_y`
     /// helper 0x140a91160
-    pub weapon_offset_y: f32,
+    #[br(if(ver >= SAVE_66))]
+    pub weapon_offset_y: Option<f32>,
     /// game: `&weapon_offset_z`
     /// helper 0x140a91160
-    pub weapon_offset_z: f32,
+    #[br(if(ver >= SAVE_66))]
+    pub weapon_offset_z: Option<f32>,
 }
 
 #[binrw]
@@ -5541,11 +5572,16 @@ pub struct TribeMasterCombatObject {
     pub build_inventory: Vec<[u8; 6]>,
     /// game: `num_train_locations`
     /// read at 0x14126f78c
-    pub num_train_locations: i16,
+    /// Before 66 there is no train location list (see the unknown_before_66 fields).
+    #[br(if(ver >= SAVE_66))]
+    pub num_train_locations: Option<i16>,
     /// game: `trainLocation`
     /// a loop of 4 reads; named by the save's write in the same place (0x141273dc0)
-    #[br(count = num_train_locations.max(0) as usize)]
+    #[br(if(ver >= SAVE_66), count = num_train_locations.unwrap_or(0).max(0) as usize)]
     pub train_location: Vec<TribeMasterCombatObjectEntry1>,
+    /// Before 66, 2 bytes before volley_fire_amount (zero in the corpus).
+    #[br(if(ver < SAVE_66))]
+    pub unknown_before_66: Option<[u8; 2]>,
     /// game: `volley_fire_amount`
     /// read at 0x14127003f
     pub volley_fire_amount: f32,
@@ -5555,6 +5591,9 @@ pub struct TribeMasterCombatObject {
     /// game: `hero_flag`
     /// read at 0x141270306
     pub hero_flag: u8,
+    /// Before 66, 3 bytes after hero_flag (ff ff 00 in the corpus).
+    #[br(if(ver < SAVE_66))]
+    pub unknown_before_66_2: Option<[u8; 3]>,
     /// game: `orig_pierce_armor`
     /// read at 0x141270fa5
     pub orig_pierce_armor: i16,
@@ -5617,25 +5656,33 @@ pub struct TribeMasterCombatObject {
     pub special_sprite_id: i16,
     /// game: `&special_attack_flag`
     /// read at 0x141272aaf
-    pub special_attack_flag: u8,
+    /// Before 66 the definition ends after special_sprite_id.
+    #[br(if(ver >= SAVE_66))]
+    pub special_attack_flag: Option<u8>,
     /// game: `&tempId`
     /// helper 0x140a90f60
-    pub temp_id: i16,
+    #[br(if(ver >= SAVE_66))]
+    pub temp_id: Option<i16>,
     /// game: `&tempId`
     /// helper 0x140a90f60
-    pub temp_id_2: i16,
+    #[br(if(ver >= SAVE_66))]
+    pub temp_id_2: Option<i16>,
     /// game: `&tempId`
     /// helper 0x140a90f60
-    pub temp_id_3: i16,
+    #[br(if(ver >= SAVE_66))]
+    pub temp_id_3: Option<i16>,
     /// game: `&volley_x_spread`
     /// helper 0x140a91160
-    pub volley_xspread: f32,
+    #[br(if(ver >= SAVE_66))]
+    pub volley_xspread: Option<f32>,
     /// game: `&volley_y_spread`
     /// helper 0x140a91160
-    pub volley_yspread: f32,
+    #[br(if(ver >= SAVE_66))]
+    pub volley_yspread: Option<f32>,
     /// game: `&volley_start_spread_adjustment`
     /// helper 0x140a91160
-    pub volley_start_spread_adjustment: f32,
+    #[br(if(ver >= SAVE_66))]
+    pub volley_start_spread_adjustment: Option<f32>,
     /// game: `&mTrainLocationEntryMod`
     /// helper 0x140a90f60
     #[br(if(ver >= 0x426666))]
@@ -5652,9 +5699,11 @@ impl Default for TribeMasterCombatObject {
             build_inventory: vec![Default::default(); 3],
             num_train_locations: Default::default(),
             train_location: Default::default(),
+            unknown_before_66: Default::default(),
             volley_fire_amount: Default::default(),
             max_attacks_in_volley: Default::default(),
             hero_flag: Default::default(),
+            unknown_before_66_2: Default::default(),
             orig_pierce_armor: Default::default(),
             regeneration_rate: Default::default(),
             max_charge: Default::default(),
@@ -5766,34 +5815,45 @@ pub struct TribeMasterBuildingObject {
     pub on_build_make_tile: i16,
     /// game: `&tempId`
     /// read at 0x141244869
-    pub temp_id: u16,
+    /// Before 66 the definition ends after on_build_make_tile.
+    #[br(if(ver >= SAVE_66))]
+    pub temp_id: Option<u16>,
     /// game: `&tempId`
     /// read at 0x141244b06
-    pub temp_id_2: u16,
+    #[br(if(ver >= SAVE_66))]
+    pub temp_id_2: Option<u16>,
     /// game: `&tempId`
     /// read at 0x141244d92
-    pub temp_id_3: u16,
+    #[br(if(ver >= SAVE_66))]
+    pub temp_id_3: Option<u16>,
     /// game: `&tempId`
     /// read at 0x141245022
-    pub temp_id_4: u16,
+    #[br(if(ver >= SAVE_66))]
+    pub temp_id_4: Option<u16>,
     /// game: `&tempId`
     /// read at 0x1412452b2
-    pub temp_id_5: u16,
+    #[br(if(ver >= SAVE_66))]
+    pub temp_id_5: Option<u16>,
     /// game: `&tempId`
     /// read at 0x141245542
-    pub temp_id_6: u16,
+    #[br(if(ver >= SAVE_66))]
+    pub temp_id_6: Option<u16>,
     /// game: `&tempId`
     /// read at 0x1412457de
-    pub temp_id_7: u16,
+    #[br(if(ver >= SAVE_66))]
+    pub temp_id_7: Option<u16>,
     /// game: `&tempId`
     /// read at 0x141245a8f
-    pub temp_id_8: u16,
+    #[br(if(ver >= SAVE_66))]
+    pub temp_id_8: Option<u16>,
     /// game: `&construction_sound_event.mEventId`
     /// helper 0x140b4b760
-    pub construction_sound_event_event_id: u32,
+    #[br(if(ver >= SAVE_66))]
+    pub construction_sound_event_event_id: Option<u32>,
     /// game: `&open_close_sound_event.mEventId`
     /// helper 0x140b4b760
-    pub open_close_sound_event_event_id: u32,
+    #[br(if(ver >= SAVE_66))]
+    pub open_close_sound_event_event_id: Option<u32>,
     /// From 68.9, 52 bytes at the end (in the corpus: 00 84 00, sixteen 0xff, zeros, 01).
     #[br(if(ver >= SAVE_68_9))]
     pub unknown_68_9: Option<[u8; 52]>,

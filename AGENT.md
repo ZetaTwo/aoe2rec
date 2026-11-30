@@ -129,7 +129,11 @@ upstream (aoe2ct/aoe2rec); work happens on the `roundtrip` branch.
 - Before 66.6, `BaseScenarioEntry2` has u32 civilization and architecture instead of strings.
 - Before 66: no civilization lists at the end of `GameOptions`; `TechPlayerTree` has 5 more
   bytes before `allow_multiple_research` and no locations/research building; 63 also has no
-  `effect_override`.
+  `effect_override`. Unit definitions before 66: 4 bytes after
+  `RgeMasterStaticObject.read_temp_5`; no sounds/levels/damage sprites before the name; no
+  trail fields; no action sounds or run pattern; no weapon offsets; no train location list
+  (2 unknown bytes before `volley_fire_amount`, 3 after `hero_flag`); combat definitions end
+  after `special_sprite_id`, building definitions after `on_build_make_tile`.
 - 68.9 (unit definitions): 44 bytes after `RgeMasterStaticObject.name`, 5 after
   `RgeMasterMovingObject.obj_trail_spacing`, 1 after `RgeMasterActionObject.run_pattern`,
   19 at the end of `TribeMasterCombatObject`, 52 at the end of `TribeMasterBuildingObject`;
