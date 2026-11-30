@@ -27,9 +27,12 @@ upstream (aoe2ct/aoe2rec); work happens on the `roundtrip` branch.
 
 - Work in small steps; each step ends with the corpus fully parsing (and, once the
   round-trip check exists, not regressing in round-trip count).
-- `cargo test -p aoe2rec --test rec_test` must pass. The two `minimal_save_test`
-  failures predate this work.
-- `cargo clippy --workspace` must be clean.
+- CI (`.github/workflows/ci.yaml`, stable Rust, Linux) runs `cargo fmt --all --check`,
+  `cargo clippy --workspace --all-targets -- -D warnings`, `cargo build --workspace` and
+  `cargo test --workspace`. All must pass; run them before committing, ideally with
+  stable (`rustup run stable ...`), whose clippy may be newer than nightly's.
+- Stage files explicitly and check `git status` before committing; running the scripts
+  creates `__pycache__/` (ignored).
 
 ## Tools and scripts
 
