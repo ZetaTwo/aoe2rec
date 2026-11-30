@@ -114,6 +114,21 @@ pub struct Chapter {
     pub operations: Vec<Operation>,
 }
 
+/// Reads an action and checks that it used exactly `length` bytes.
+#[binrw::parser(reader, endian)]
+fn read_action_data(length: u32, major: u16) -> BinResult<actions::ActionData> {
+    let start = reader.stream_position()?;
+    let action = actions::ActionData::read_options(reader, endian, (length, major))?;
+    let consumed = reader.stream_position()? - start;
+    if consumed != u64::from(length) {
+        return Err(binrw::Error::AssertFail {
+            pos: start,
+            message: format!("action used {consumed} of its {length} bytes"),
+        });
+    }
+    Ok(action)
+}
+
 #[binrw]
 #[br(stream = s)]
 #[derive(Serialize, Debug)]
@@ -139,7 +154,7 @@ pub enum Operation {
     #[br(magic = 1u32)]
     Action {
         length: u32,
-        #[br(pad_size_to = length, args(length, major))]
+        #[br(parse_with = read_action_data, args(length, major))]
         action_data: actions::ActionData,
         world_time: u32,
     },
