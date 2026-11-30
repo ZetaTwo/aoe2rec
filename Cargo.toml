@@ -5,7 +5,9 @@ edition = "2021"
 
 [dependencies]
 aoe2rec = { version = "0.10.2", path = "crates/aoe2rec" }
+binrw = "0.15"
 clap = { version = "4.6.10", features = ["derive"] }
+flate2 = "1.1.11"
 zip = { version = "9.9.0", default-features = false, features = ["deflate"] }
 
 [workspace]

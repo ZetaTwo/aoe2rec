@@ -1,10 +1,12 @@
+use std::collections::BTreeMap;
 use std::io::Read;
 use std::panic::{self, AssertUnwindSafe};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
-use aoe2rec::Savegame;
+use aoe2rec::{Operation, Savegame};
+use binrw::BinWrite;
 use clap::{Parser, Subcommand};
 
 /// Every complete rec ends with this marker. Padded fake recs (e.g. from
@@ -28,6 +30,18 @@ enum Command {
         /// Number of worker threads
         #[arg(short, long, default_value_t = std::thread::available_parallelism().map_or(1, |n| n.get()))]
         jobs: usize,
+    },
+    /// Write parsed recs back and report the first byte that differs per section.
+    Roundtrip {
+        /// .aoe2record files, .zip archives, or directories containing either
+        #[arg(required = true)]
+        paths: Vec<PathBuf>,
+        /// Number of worker threads
+        #[arg(short, long, default_value_t = std::thread::available_parallelism().map_or(1, |n| n.get()))]
+        jobs: usize,
+        /// Print the result for every rec, not just the summary
+        #[arg(short, long)]
+        verbose: bool,
     },
     /// Extract the recs from .zip archives, skipping recs without an end marker.
     Unpack {
@@ -99,18 +113,59 @@ fn load(path: &Path) -> Result<Vec<Rec>, String> {
     }
 }
 
-fn parse(data: &[u8]) -> Result<(), String> {
-    match panic::catch_unwind(AssertUnwindSafe(|| {
-        Savegame::from_bytes(data.to_vec().into())
-    })) {
-        Ok(Ok(_)) => Ok(()),
-        Ok(Err(err)) => Err(err.to_string()),
-        Err(payload) => Err(payload
-            .downcast_ref::<String>()
-            .cloned()
-            .or_else(|| payload.downcast_ref::<&str>().map(|s| s.to_string()))
-            .map_or("panic".to_string(), |s| format!("panic: {s}"))),
-    }
+fn panic_message(payload: Box<dyn std::any::Any + Send>) -> String {
+    payload
+        .downcast_ref::<String>()
+        .cloned()
+        .or_else(|| payload.downcast_ref::<&str>().map(|s| s.to_string()))
+        .map_or("panic".to_string(), |s| format!("panic: {s}"))
+}
+
+/// The outcome for one rec: `None` if it was skipped for lacking the end marker.
+type Outcome<T> = Option<Result<T, String>>;
+
+/// Runs `f` on every complete rec under `paths` on `jobs` threads, catching panics.
+fn for_each_rec<T: Send>(
+    paths: &[PathBuf],
+    jobs: usize,
+    f: impl Fn(&[u8]) -> Result<T, String> + Sync,
+) -> std::io::Result<Vec<(String, Outcome<T>)>> {
+    let inputs = collect_inputs(paths)?;
+    let next = AtomicUsize::new(0);
+    let default_hook = panic::take_hook();
+    panic::set_hook(Box::new(|_| {}));
+    let results = std::thread::scope(|scope| {
+        let workers: Vec<_> = (0..jobs.max(1))
+            .map(|_| {
+                scope.spawn(|| {
+                    let mut results = Vec::new();
+                    while let Some(input) = inputs.get(next.fetch_add(1, Ordering::Relaxed)) {
+                        let recs = match load(input) {
+                            Ok(recs) => recs,
+                            Err(err) => {
+                                results.push((input.display().to_string(), Some(Err(err))));
+                                continue;
+                            }
+                        };
+                        for rec in recs {
+                            let outcome = rec.data.ends_with(END_MARKER).then(|| {
+                                panic::catch_unwind(AssertUnwindSafe(|| f(&rec.data)))
+                                    .unwrap_or_else(|payload| Err(panic_message(payload)))
+                            });
+                            results.push((rec.name, outcome));
+                        }
+                    }
+                    results
+                })
+            })
+            .collect();
+        workers
+            .into_iter()
+            .flat_map(|w| w.join().unwrap())
+            .collect()
+    });
+    panic::set_hook(default_hook);
+    Ok(results)
 }
 
 /// The first line of a binrw error that is not decoration, without ANSI escapes.
@@ -135,46 +190,12 @@ fn summary_line(message: &str) -> String {
 }
 
 fn check(paths: &[PathBuf], jobs: usize) -> Result<bool, Box<dyn std::error::Error>> {
-    let inputs = collect_inputs(paths)?;
-    let next = AtomicUsize::new(0);
-    let default_hook = panic::take_hook();
-    panic::set_hook(Box::new(|_| {}));
     let start = Instant::now();
-    let results: Vec<(String, Option<Result<Duration, String>>)> = std::thread::scope(|scope| {
-        let workers: Vec<_> = (0..jobs.max(1))
-            .map(|_| {
-                scope.spawn(|| {
-                    let mut results = Vec::new();
-                    loop {
-                        let index = next.fetch_add(1, Ordering::Relaxed);
-                        let Some(input) = inputs.get(index) else {
-                            break;
-                        };
-                        match load(input) {
-                            Ok(recs) => {
-                                for rec in recs {
-                                    if !rec.data.ends_with(END_MARKER) {
-                                        results.push((rec.name, None));
-                                        continue;
-                                    }
-                                    let started = Instant::now();
-                                    let result = parse(&rec.data).map(|_| started.elapsed());
-                                    results.push((rec.name, Some(result)));
-                                }
-                            }
-                            Err(err) => results.push((input.display().to_string(), Some(Err(err)))),
-                        }
-                    }
-                    results
-                })
-            })
-            .collect();
-        workers
-            .into_iter()
-            .flat_map(|w| w.join().unwrap())
-            .collect()
-    });
-    panic::set_hook(default_hook);
+    let results = for_each_rec(paths, jobs, |data| {
+        let started = Instant::now();
+        Savegame::from_slice(data).map_err(|e| e.to_string())?;
+        Ok(started.elapsed())
+    })?;
 
     let (mut ok, mut failed, mut skipped) = (0, 0, 0);
     let mut parse_time = Duration::ZERO;
@@ -197,6 +218,140 @@ fn check(paths: &[PathBuf], jobs: usize) -> Result<bool, Box<dyn std::error::Err
         start.elapsed()
     );
     Ok(failed == 0)
+}
+
+/// Where a section first differs after writing it back.
+#[derive(Default)]
+struct RoundTrip {
+    chapters: usize,
+    /// First chapter whose inflated header differs: (chapter, offset, original len, written len).
+    header: Option<(usize, usize, usize, usize)>,
+    /// First operation whose bytes differ: (chapter, op index, kind, offset in file).
+    operation: Option<(usize, usize, String, usize)>,
+}
+
+/// A short name for an operation; actions include the command byte.
+fn operation_kind(operation: &Operation, original: &[u8]) -> String {
+    let debug = format!("{operation:?}");
+    let name: String = debug.chars().take_while(|c| c.is_alphanumeric()).collect();
+    match (operation, original.get(8)) {
+        (Operation::Action { .. }, Some(command)) => format!("{name}(0x{command:02x})"),
+        _ => name,
+    }
+}
+
+fn roundtrip_rec(data: &[u8]) -> Result<RoundTrip, String> {
+    let savegame = Savegame::from_slice(data).map_err(|e| e.to_string())?;
+    let mut result = RoundTrip {
+        chapters: savegame.chapters.len(),
+        ..Default::default()
+    };
+    let mut chapter_start = 0usize;
+    for (index, chapter) in savegame.chapters.iter().enumerate() {
+        let header_end = chapter.header_end as usize;
+        let chapter_end = match chapter.next_chapter_address {
+            0 => data.len(),
+            next => next as usize,
+        };
+
+        if result.header.is_none() {
+            let mut inflated = Vec::new();
+            flate2::read::DeflateDecoder::new(&data[chapter_start + 8..header_end])
+                .read_to_end(&mut inflated)
+                .map_err(|e| e.to_string())?;
+            // A write error still leaves the bytes written so far, which locate the problem.
+            let mut written = binrw::io::Cursor::new(Vec::new());
+            let _ = chapter.zheader.write_le(&mut written);
+            let written = written.into_inner();
+            if written != inflated {
+                let at = inflated
+                    .iter()
+                    .zip(&written)
+                    .position(|(a, b)| a != b)
+                    .unwrap_or(inflated.len().min(written.len()));
+                result.header = Some((index, at, inflated.len(), written.len()));
+            }
+        }
+
+        if result.operation.is_none() {
+            let mut pos = header_end;
+            for (op_index, operation) in chapter.operations.iter().enumerate() {
+                let mut written = binrw::io::Cursor::new(Vec::new());
+                let ok = operation.write_le(&mut written).is_ok();
+                let written = written.into_inner();
+                let original = &data[pos..chapter_end];
+                if !ok || !original.starts_with(&written) || written.is_empty() {
+                    result.operation =
+                        Some((index, op_index, operation_kind(operation, original), pos));
+                    break;
+                }
+                pos += written.len();
+            }
+            if result.operation.is_none() && pos != chapter_end {
+                result.operation =
+                    Some((index, chapter.operations.len(), "<trailing>".into(), pos));
+            }
+        }
+        chapter_start = chapter_end;
+    }
+    Ok(result)
+}
+
+fn roundtrip(
+    paths: &[PathBuf],
+    jobs: usize,
+    verbose: bool,
+) -> Result<bool, Box<dyn std::error::Error>> {
+    let results = for_each_rec(paths, jobs, roundtrip_rec)?;
+    let (mut total, mut failed, mut headers_ok, mut operations_ok, mut both_ok) = (0, 0, 0, 0, 0);
+    let mut first_operation: BTreeMap<String, usize> = BTreeMap::new();
+    let mut header_offsets: BTreeMap<usize, usize> = BTreeMap::new();
+    for (name, outcome) in &results {
+        let Some(outcome) = outcome else { continue };
+        total += 1;
+        let report = match outcome {
+            Ok(report) => report,
+            Err(err) => {
+                failed += 1;
+                println!("FAIL {name}: {}", summary_line(err));
+                continue;
+            }
+        };
+        headers_ok += usize::from(report.header.is_none());
+        operations_ok += usize::from(report.operation.is_none());
+        both_ok += usize::from(report.header.is_none() && report.operation.is_none());
+        if let Some((_, at, _, _)) = report.header {
+            *header_offsets.entry(at).or_default() += 1;
+        }
+        if let Some((_, _, kind, _)) = &report.operation {
+            *first_operation.entry(kind.clone()).or_default() += 1;
+        }
+        if verbose {
+            let header = report
+                .header
+                .map_or("ok".to_string(), |(chapter, at, len, written)| {
+                    format!("chapter {chapter} differs at {at:#x} (len {len}, written {written})")
+                });
+            let operations = report.operation.as_ref().map_or(
+                "ok".to_string(),
+                |(chapter, index, kind, pos)| {
+                    format!("chapter {chapter} op #{index} {kind} at {pos:#x}")
+                },
+            );
+            println!(
+                "{name}: {} chapters; header {header}; operations {operations}",
+                report.chapters
+            );
+        }
+    }
+    println!("{total} recs: {both_ok} round-trip, {headers_ok} headers ok, {operations_ok} operations ok, {failed} failed to parse");
+    if !header_offsets.is_empty() {
+        println!("first header difference (offset: recs): {header_offsets:x?}");
+    }
+    if !first_operation.is_empty() {
+        println!("first differing operation (kind: recs): {first_operation:?}");
+    }
+    Ok(both_ok == total)
 }
 
 fn unpack(input: &Path, output: &Path) -> Result<(), Box<dyn std::error::Error>> {
@@ -222,6 +377,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     match Args::parse().command {
         Command::Check { paths, jobs } => {
             if !check(&paths, jobs)? {
+                std::process::exit(1);
+            }
+        }
+        Command::Roundtrip {
+            paths,
+            jobs,
+            verbose,
+        } => {
+            if !roundtrip(&paths, jobs, verbose)? {
                 std::process::exit(1);
             }
         }

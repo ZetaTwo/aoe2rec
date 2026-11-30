@@ -89,4 +89,6 @@ upstream (aoe2ct/aoe2rec); work happens on the `roundtrip` branch.
 
 - Done: forward operation parsing, Checksum op, exact-length actions, magics → unknown
   fields in `GameSettings`/`PlayerInit`/`DeString`, `aoe2rec-tools check`.
-- Next: step 1.
+- Done: step 1 (`aoe2rec-tools roundtrip`). Baseline: 0/395 round-trip; operations fail at
+  the first op (Pregame) in every rec, headers mostly at offset 0xc.
+- Next: step 2.
