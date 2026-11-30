@@ -7385,6 +7385,9 @@ pub struct RgeMovingObject {
     /// game: `orientationRightValue`
     /// read at 0x14115fedb
     pub orientation_right_value: [u8; 12],
+    /// From 68.9, 4 bytes before last_move_time_value (zero in the corpus).
+    #[br(if(ver >= SAVE_68_9))]
+    pub unknown_68_9: Option<[u8; 4]>,
     /// game: `lastMoveTimeValue`
     /// read at 0x14116002d
     pub last_move_time_value: u32,
@@ -8326,6 +8329,9 @@ pub struct RgeCombatObject {
     /// game: `&mProcessedKill`
     /// helper 0x140ccd170
     pub processed_kill: u8,
+    /// From 68.9, 8 bytes after processed_kill (an i32 -1 and zeros in the corpus).
+    #[br(if(ver >= SAVE_68_9))]
+    pub unknown_68_9: Option<[u8; 8]>,
 }
 
 impl Default for RgeCombatObject {
@@ -8351,6 +8357,7 @@ impl Default for RgeCombatObject {
             special_ability_duration_ms: Default::default(),
             ability_activated_time_ms: Default::default(),
             processed_kill: Default::default(),
+            unknown_68_9: Default::default(),
         }
     }
 }
