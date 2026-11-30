@@ -5336,7 +5336,9 @@ pub struct Task {
     pub deposit_sound_event_event_id: u32,
     /// game: `enablementResourceID`
     /// read at 0x1410651d5
-    pub enablement_resource_id: i16,
+    /// Not before 66.
+    #[br(if(ver >= SAVE_66))]
+    pub enablement_resource_id: Option<i16>,
 }
 
 #[binrw]
