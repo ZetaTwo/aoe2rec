@@ -8429,7 +8429,10 @@ pub struct RgeCombatObject {
     pub attack_count: i32,
     /// game: `mHitSomethingValidForChargeAttack`
     /// read at 0x14108a997
-    pub hit_something_valid_for_charge_attack: u8,
+    /// Not in 63: missiles have only one u8 between attack_count and max_range, and no
+    /// is_charge_projectile, so the charge attack fields are assumed to be missing.
+    #[br(if(ver >= SAVE_64))]
+    pub hit_something_valid_for_charge_attack: Option<u8>,
     /// game: `numKillRewards`
     /// read at 0x14108ab72
     pub num_kill_rewards: i32,
@@ -8439,7 +8442,7 @@ pub struct RgeCombatObject {
     pub kill_reward: Vec<RgeCombatObjectEntry1>,
     /// game: `mObjectTriggerFlags.m_bits`
     /// read at 0x14108af38
-    /// Not in 63: 19 bytes (all zero, no previous master id) are missing between attack_count and decay_timer; which fields is assumed.
+    /// Not in 63 (no previous master id; the other fields are zero in the corpus, so which ones are missing is assumed).
     #[br(if(ver >= SAVE_64))]
     pub object_trigger_flags_bits: Option<u32>,
     /// game: `&previousMasterId`
@@ -8785,9 +8788,7 @@ pub struct TribeCombatObject {
     pub next_volley: u8,
     /// game: `using_special_attack_animation`
     /// read at 0x14121f10a
-    /// Not in 63: 19 bytes (all zero, no previous master id) are missing between attack_count and decay_timer; which fields is assumed.
-    #[br(if(ver >= SAVE_64))]
-    pub using_special_attack_animation: Option<u8>,
+    pub using_special_attack_animation: u8,
     /// game: `attr_amt[i]`
     /// read at 0x14121fcbd
     #[br(count = 6)]
@@ -9339,7 +9340,9 @@ pub struct RgeMissileObject {
     pub fired_from_id: i32,
     /// game: `mIsChargeProjectile`
     /// read at 0x141141207
-    pub is_charge_projectile: u8,
+    /// Not in 63.
+    #[br(if(ver >= SAVE_64))]
+    pub is_charge_projectile: Option<u8>,
 }
 
 /// Read by `FUN_141165e30` of the build.

@@ -141,6 +141,18 @@ upstream (aoe2ct/aoe2rec); work happens on the `roundtrip` branch.
   the train location list. Tasks have no `enablement_resource_id`; production queue entries
   and make-object actions have no `train_time`/`button_location_id`; the static object's
   `attributes_size` u16 is not followed by entries.
+- 63 (trigger version 3.9), compared with 64.3. Several placements are inside zero runs and
+  marked "assumed" in the doc comments:
+  - Unit definitions: no override description, no `object_task_flags` (assumed), no
+    `friendly_fire_damage`/`interrupt_frame`/`temp_fight_sprite` (8 bytes, assumed; the same
+    in own definitions), one fewer -1 sprite id in own tribe combat definitions (assumed).
+  - Objects: one of the four flags before the pasture ids is missing; `select_object_flag`
+    assumed (the third flag is 0 in 2318 of 2319 objects, like `temp_unit_group_removal`).
+    No trigger flags, previous master, transform/ability timers; no charge attack fields
+    (`hit_something_valid_for_charge_attack`, `is_charge_projectile`; missiles show only one
+    u8 between `attack_count` and `max_range`). No `skip_volley_attack`; buildings have no
+    available units list; attack actions end after `last_target_position`.
+  - Trigger system: no decisions or attacked objects lists.
 - 68.9 (unit definitions): 44 bytes after `RgeMasterStaticObject.name`, 5 after
   `RgeMasterMovingObject.obj_trail_spacing`, 1 after `RgeMasterActionObject.run_pattern`,
   19 at the end of `TribeMasterCombatObject`, 52 at the end of `TribeMasterBuildingObject`;
@@ -222,7 +234,7 @@ upstream (aoe2ct/aoe2rec); work happens on the `roundtrip` branch.
   command packets (`patterns/aoe2commands.bt`, `VERSION_MAJOR` selects version-gated
   fields). Not yet tested in 010 Editor itself.
 - In progress: step 4 via the world layout port (see "World layout"). Chapter headers
-  read and written back: every 64.3–68.9 header (345, including mid-game chapters); 63.0
-  reaches the unit definitions.
+  read and written back: every corpus header, 63.0–68.9 (406, including mid-game
+  chapters).
 - Next: extend the world layout to every version, then replace `RecHeader` with it (remaining players' `PlayerInit`,
   map, objects), then step 6 (`minimal.rs`).
