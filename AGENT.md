@@ -38,7 +38,8 @@ upstream (aoe2ct/aoe2rec); work happens on the `roundtrip` branch.
   that fell back to `Command::Unknown`, by command byte and build).
 - `scripts/gen_commands.py <genie generated.rs>` regenerates `crates/aoe2rec/src/commands.rs`.
   Never edit `commands.rs` by hand: change the genie input, `OVERRIDES` (layouts the
-  corpus contradicts) or `GATES` (fields missing in older save versions) instead.
+  corpus contradicts), `GATES` (fields missing in older save versions), `RENAMES`,
+  `FIELD_ENUMS`/`ENUMS` or `EXTRA_COMMANDS` instead.
   Fetch the input with
   `gh api -H 'Accept: application/vnd.github.raw' repos/librematch/genie/contents/crates/formats/genie-rec/src/de/command/generated.rs`.
 - `scripts/recwalk.py`: Python operation/packet walker for ad-hoc diagnostics.
@@ -113,7 +114,7 @@ upstream (aoe2ct/aoe2rec); work happens on the `roundtrip` branch.
   round-trip in all 395 recs. Version gates: `Unload.field_0x18`,
   `MultiQueue.button_location_id` (both from 66), `TransformObjects.field_0x08` (from 64).
   Open: `Patrol.num` is 1–2 below the id count in ~20 of 8000 packets, in all versions
-  (data, not a layout shift?). Names from the old hand-written actions that genie lacks
-  (Game subcommands, `OrderType`, `Research.field_0x08`, commands 0x0f/0x35/0xff) are
-  not carried over yet.
+  (data, not a layout shift?). Names from the old hand-written actions replace genie
+  placeholders only (`RENAMES`, `FIELD_ENUMS`/`ENUMS` with an `Unknown(n)` fallback,
+  `EXTRA_COMMANDS` for 0x0f/0x35/0xff); genie's real names (`tid`, `num`, `ids`) stay.
 - Next: step 4.

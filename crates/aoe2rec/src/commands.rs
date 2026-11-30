@@ -42,6 +42,8 @@ pub enum Command {
     AddWaypoint(AddWaypoint),
     #[brw(magic = 0x0du8)]
     Pause(Pause),
+    #[brw(magic = 0x0fu8)]
+    Spec(Spec),
     #[brw(magic = 0x10u8)]
     GroupWaypoint(GroupWaypoint),
     #[brw(magic = 0x11u8)]
@@ -100,6 +102,8 @@ pub enum Command {
     BuildingCommandQueue(BuildingCommandQueue),
     #[brw(magic = 0x2eu8)]
     FireActiveAbility(FireActiveAbility),
+    #[brw(magic = 0x35u8)]
+    AiCommand(AiCommand),
     #[brw(magic = 0x60u8)]
     RgeGiveAttributes(RgeGiveAttributes),
     #[brw(magic = 0x64u8)]
@@ -180,6 +184,8 @@ pub enum Command {
     AllBackToWork(AllBackToWork),
     #[brw(magic = 0xc4u8)]
     TribeGiveAttributes(TribeGiveAttributes),
+    #[brw(magic = 0xffu8)]
+    Achievements(Achievements),
     /// A command byte without a known layout, or a packet that does not fit its layout.
     Unknown(UnknownCommand),
 }
@@ -199,6 +205,7 @@ impl Command {
             Self::Resign(command) => command.packet_len(),
             Self::AddWaypoint(command) => command.packet_len(),
             Self::Pause(command) => command.packet_len(),
+            Self::Spec(command) => command.packet_len(),
             Self::GroupWaypoint(command) => command.packet_len(),
             Self::GroupAiOrder(command) => command.packet_len(),
             Self::UnitAiState(command) => command.packet_len(),
@@ -228,6 +235,7 @@ impl Command {
             Self::SeekShelter(command) => command.packet_len(),
             Self::BuildingCommandQueue(command) => command.packet_len(),
             Self::FireActiveAbility(command) => command.packet_len(),
+            Self::AiCommand(command) => command.packet_len(),
             Self::RgeGiveAttributes(command) => command.packet_len(),
             Self::Make(command) => command.packet_len(),
             Self::Research(command) => command.packet_len(),
@@ -268,6 +276,7 @@ impl Command {
             Self::AiEffectPercent(command) => command.packet_len(),
             Self::AllBackToWork(command) => command.packet_len(),
             Self::TribeGiveAttributes(command) => command.packet_len(),
+            Self::Achievements(command) => command.packet_len(),
             Self::Unknown(command) => command.packet_len(),
         }
     }
@@ -291,6 +300,56 @@ impl UnknownCommand {
     pub fn packet_len(&self) -> usize {
         4 + self.data.len()
     }
+}
+
+#[binrw]
+#[derive(Serialize, Debug, Clone, Copy, PartialEq)]
+pub enum GameSubcommand {
+    #[brw(magic = 0u16)]
+    Diplomacy,
+    #[brw(magic = 1u16)]
+    Speed,
+    #[brw(magic = 2u16)]
+    InstantBuild,
+    #[brw(magic = 4u16)]
+    QuickBuild,
+    #[brw(magic = 5u16)]
+    AlliedVictory,
+    #[brw(magic = 6u16)]
+    Cheat,
+    #[brw(magic = 10u16)]
+    Spy,
+    #[brw(magic = 13u16)]
+    FarmQueue,
+    #[brw(magic = 14u16)]
+    FarmUnqueue,
+    #[brw(magic = 16u16)]
+    FarmAutoqueue,
+    #[brw(magic = 17u16)]
+    FishtrapQueue,
+    #[brw(magic = 18u16)]
+    FishtrapUnqueue,
+    #[brw(magic = 19u16)]
+    FishtrapAutoqueue,
+    #[brw(magic = 20u16)]
+    DefaultStance,
+    /// A value without a known name.
+    Unknown(u16),
+}
+
+#[binrw]
+#[derive(Serialize, Debug, Clone, Copy, PartialEq)]
+pub enum OrderType {
+    #[brw(magic = 1u8)]
+    Pack,
+    #[brw(magic = 2u8)]
+    Unpack,
+    #[brw(magic = 4u8)]
+    Unqueue,
+    #[brw(magic = 6u8)]
+    Garrison,
+    /// A value without a known name.
+    Unknown(u8),
 }
 
 /// `0x00` `RGE_COMMAND_INTERACT`.
@@ -590,6 +649,28 @@ impl Pause {
     /// The length of the whole packet.
     pub fn packet_len(&self) -> usize {
         Self::FIXED + self.ids.len() * 4
+    }
+}
+
+/// `0x0f`, not in genie; raw bytes after the packet header.
+#[binrw]
+#[derive(Serialize, Debug, Clone, PartialEq)]
+pub struct Spec {
+    pub commp_id: u8,
+    #[br(temp, assert(tail_len(size, Self::FIXED).is_some()))]
+    #[bw(try_calc = packet_size(Self::FIXED, data.len()))]
+    size: u16,
+    #[br(count = tail_len(size, Self::FIXED).unwrap_or(0))]
+    pub data: Vec<u8>,
+}
+
+impl Spec {
+    /// The length of the fixed part, including the 4-byte packet header.
+    pub const FIXED: usize = 0x04;
+
+    /// The length of the whole packet.
+    pub fn packet_len(&self) -> usize {
+        Self::FIXED + self.data.len()
     }
 }
 
@@ -1370,6 +1451,28 @@ impl FireActiveAbility {
     }
 }
 
+/// `0x35`, not in genie; raw bytes after the packet header.
+#[binrw]
+#[derive(Serialize, Debug, Clone, PartialEq)]
+pub struct AiCommand {
+    pub commp_id: u8,
+    #[br(temp, assert(tail_len(size, Self::FIXED).is_some()))]
+    #[bw(try_calc = packet_size(Self::FIXED, data.len()))]
+    size: u16,
+    #[br(count = tail_len(size, Self::FIXED).unwrap_or(0))]
+    pub data: Vec<u8>,
+}
+
+impl AiCommand {
+    /// The length of the fixed part, including the 4-byte packet header.
+    pub const FIXED: usize = 0x04;
+
+    /// The length of the whole packet.
+    pub fn packet_len(&self) -> usize {
+        Self::FIXED + self.data.len()
+    }
+}
+
 /// `0x60` `RGE_COMMAND_GIVE_ATTRIBUTES`.
 #[binrw]
 #[derive(Serialize, Debug, Clone, PartialEq)]
@@ -1426,7 +1529,7 @@ pub struct Research {
     #[bw(try_calc = packet_size(Self::FIXED, ids.len() * 4))]
     size: u16,
     pub uid: i32,
-    pub field_0x08: u16,
+    pub selected: u16,
     pub tid: i16,
     pub qid: i32,
     pub field_0x10: u8,
@@ -1487,7 +1590,7 @@ pub struct Game {
     #[br(temp, assert(usize::from(size) + 4 == Self::FIXED))]
     #[bw(try_calc = packet_size(Self::FIXED, 0))]
     size: u16,
-    pub field_0x04: u16,
+    pub subcommand: GameSubcommand,
     #[serde(skip_serializing)]
     pub gap_0x06: [u8; 2],
     pub field_0x08: i16,
@@ -1832,7 +1935,7 @@ pub struct UnitOrder {
     pub y: f32,
     pub qid: i32,
     pub param: i32,
-    pub action: u8,
+    pub action: OrderType,
     pub field_0x1d: u8,
     pub field_0x1e: u8,
     #[serde(skip_serializing)]
@@ -2422,5 +2525,27 @@ impl TribeGiveAttributes {
     /// The length of the whole packet.
     pub fn packet_len(&self) -> usize {
         Self::FIXED
+    }
+}
+
+/// `0xff`, not in genie; raw bytes after the packet header.
+#[binrw]
+#[derive(Serialize, Debug, Clone, PartialEq)]
+pub struct Achievements {
+    pub commp_id: u8,
+    #[br(temp, assert(tail_len(size, Self::FIXED).is_some()))]
+    #[bw(try_calc = packet_size(Self::FIXED, data.len()))]
+    size: u16,
+    #[br(count = tail_len(size, Self::FIXED).unwrap_or(0))]
+    pub data: Vec<u8>,
+}
+
+impl Achievements {
+    /// The length of the fixed part, including the 4-byte packet header.
+    pub const FIXED: usize = 0x04;
+
+    /// The length of the whole packet.
+    pub fn packet_len(&self) -> usize {
+        Self::FIXED + self.data.len()
     }
 }
