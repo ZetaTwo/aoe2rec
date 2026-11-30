@@ -12187,8 +12187,10 @@ pub struct TriggerSystemEntry5 {
 pub struct TriggerSystem {
     /// the trigger system's version, a double the load gates on (1.4 … 4.5), kept in DAT_143cd8990
     pub trigger_version: f64,
-    /// HD TRIBE_Trigger_System::objectives_updated, the uchar after the world pointer
-    pub objectives_updated: u8,
+    /// HD TRIBE_Trigger_System::objectives_updated, the uchar after the world pointer.
+    /// Not before 66 (64.3 has trigger version 4.1, 66.3 has 4.5).
+    #[br(if(ver >= SAVE_66))]
+    pub objectives_updated: Option<u8>,
     /// game: `trigger_num`
     /// read at 0x14156dea5; named by the save's write in the same place (0x141587990, write at 0x141587d48)
     pub trigger_num: i32,
@@ -12595,7 +12597,9 @@ pub struct World {
     pub tutorial_prompt: Vec<WorldEntry3>,
     /// game: `mWaterDefIndex`
     /// read at 0x1415d6115
-    pub water_def_index: i32,
+    /// Not before 66: the 64.3 header ends after the tutorial prompts.
+    #[br(if(ver >= SAVE_66))]
+    pub water_def_index: Option<i32>,
     /// From 67 a byte follows the water definition index at the end of the world (0 in the corpus).
     #[br(if(ver >= SAVE_67))]
     pub unknown_67: Option<u8>,

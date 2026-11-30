@@ -134,6 +134,9 @@ upstream (aoe2ct/aoe2rec); work happens on the `roundtrip` branch.
   trail fields; no action sounds or run pattern; no weapon offsets; no train location list
   (2 unknown bytes before `volley_fire_amount`, 3 after `hero_flag`); combat definitions end
   after `special_sprite_id`, building definitions after `on_build_make_tile`.
+  Objects before 66: no `curr_damage_percent`/`damaged_lately_timer`, no caption (ends after
+  `caption_id`), buildings have no researched techs list. The trigger system has no
+  `objectives_updated` (trigger version 4.1), and the world has no `water_def_index`.
 - 68.9 (unit definitions): 44 bytes after `RgeMasterStaticObject.name`, 5 after
   `RgeMasterMovingObject.obj_trail_spacing`, 1 after `RgeMasterActionObject.run_pattern`,
   19 at the end of `TribeMasterCombatObject`, 52 at the end of `TribeMasterBuildingObject`;
