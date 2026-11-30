@@ -33,6 +33,8 @@ use super::shapes::{LenString16, LenString32, LenVec32, Positioned, SigString};
 // added after the port, from aoe2rec's own header model and the corpus.
 const SAVE_64: u32 = 64 << 16;
 const SAVE_66: u32 = 66 << 16;
+/// 66.6: the fraction is stored as 39321 / 65536.
+const SAVE_66_6: u32 = (66 << 16) | 39321;
 const SAVE_67: u32 = 67 << 16;
 const SAVE_68: u32 = 68 << 16;
 /// 68.9: the fraction is stored as 58982 / 65536.
@@ -10512,6 +10514,7 @@ impl Default for BaseScenarioEntry1 {
 #[binrw]
 #[derive(Debug, Clone, Default, PartialEq)]
 #[brw(little)]
+#[br(import(ver: u32))]
 pub struct BaseScenarioEntry2 {
     /// game: `&mPlayerActiveArray[i]`
     /// read at 0x140ca758f
@@ -10521,10 +10524,18 @@ pub struct BaseScenarioEntry2 {
     pub player_kind: u32,
     /// game: `&mPlayerCivilization[i]`
     /// helper 0x140932010
-    pub player_civilization: SigString,
+    /// Before 66.6 the civilization is a u32 (`0x00010001` in the corpus).
+    #[br(if(ver < SAVE_66_6))]
+    pub player_civilization_old: Option<u32>,
+    #[br(if(ver >= SAVE_66_6))]
+    pub player_civilization: Option<SigString>,
     /// game: `&mPlayerArchitecture[i]`
     /// helper 0x140932010
-    pub player_architecture: SigString,
+    /// Before 66.6 the architecture is a u32 (`0x00010001` in the corpus).
+    #[br(if(ver < SAVE_66_6))]
+    pub player_architecture_old: Option<u32>,
+    #[br(if(ver >= SAVE_66_6))]
+    pub player_architecture: Option<SigString>,
     /// game: `&mPlayerPosture[i]`
     /// helper 0x140a91060
     pub player_posture: i32,
@@ -10580,7 +10591,7 @@ pub struct BaseScenario {
     #[br(count = max_players.max(0) as usize)]
     pub player_name_string_id: Vec<i32>,
     /// a loop of 5 reads; named by the words its entries' members share (`mPlayerActiveArray`, `mPlayerType`, `mPlayerCivilization`, `mPlayerArchitecture`, `mPlayerPosture`)
-    #[br(count = max_players.max(0) as usize)]
+    #[br(count = max_players.max(0) as usize, args { inner: (ver,) })]
     pub player: Vec<BaseScenarioEntry2>,
     /// game: `mPlayerCivLockArray.data()`
     /// helper 0x140c68f90

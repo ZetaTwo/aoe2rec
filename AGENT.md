@@ -126,6 +126,7 @@ upstream (aoe2ct/aoe2rec); work happens on the `roundtrip` branch.
 - 67 appends 15 bytes to `UnitAiModule` (a byte, two f32 that look like a position, six
   zero bytes in the corpus; position within the struct inferred from zero runs, so
   check field values once more data parses) and one byte at the end of `World`.
+- Before 66.6, `BaseScenarioEntry2` has u32 civilization and architecture instead of strings.
 - 68.9 (unit definitions): 44 bytes after `RgeMasterStaticObject.name`, 5 after
   `RgeMasterMovingObject.obj_trail_spacing`, 1 after `RgeMasterActionObject.run_pattern`,
   19 at the end of `TribeMasterCombatObject`, 52 at the end of `TribeMasterBuildingObject`;
@@ -204,7 +205,7 @@ upstream (aoe2ct/aoe2rec); work happens on the `roundtrip` branch.
   command packets (`patterns/aoe2commands.bt`, `VERSION_MAJOR` selects version-gated
   fields). Not yet tested in 010 Editor itself.
 - In progress: step 4 via the world layout port (see "World layout"). Chapter headers
-  read and written back: 66.6 77/77, 67.2 107/110, 68.0 88/89, 68.9 3/3; 66.3 to the
-  scenario, 63/64 to the end of the game options.
+  read and written back: 66.3 11/11, 66.6 77/77, 67.2 107/110, 68.0 88/89, 68.9 3/3; 63/64
+  to the end of the game options.
 - Next: extend the world layout to every version, then replace `RecHeader` with it (remaining players' `PlayerInit`,
   map, objects), then step 6 (`minimal.rs`).
