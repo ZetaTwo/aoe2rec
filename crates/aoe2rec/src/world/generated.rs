@@ -6156,6 +6156,9 @@ pub struct OwnRgeMasterStaticObject {
     /// game: `help_page_id`
     /// read at 0x14112fc8f
     pub help_page_id: i32,
+    /// Before 66, an i32 after help_page_id; a string id in the corpus (string_id + 11000, maybe a hotkey).
+    #[br(if(ver < SAVE_66))]
+    pub unknown_before_66: Option<i32>,
     /// game: `recyclable`
     /// read at 0x14112fdfb
     pub recyclable: u8,
@@ -6293,6 +6296,7 @@ impl Default for OwnRgeMasterStaticObject {
             map_color: Default::default(),
             string_id_2: Default::default(),
             help_page_id: Default::default(),
+            unknown_before_66: Default::default(),
             recyclable: Default::default(),
             track_as_resource: Default::default(),
             create_doppleganger_on_death: Default::default(),
