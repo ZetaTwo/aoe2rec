@@ -8524,6 +8524,9 @@ pub struct UnitAiModule {
     /// game: `mDisableRetargeting`
     /// read at 0x140c539d5
     pub disable_retargeting: u8,
+    /// From 67, 15 more bytes (in the corpus: a byte, then what looks like an f32 x and y, then zeros).
+    #[br(if(ver >= SAVE_67))]
+    pub unknown_67: Option<[u8; 15]>,
 }
 
 /// Read by `FUN_140c1d860` of the build.
@@ -12452,6 +12455,9 @@ pub struct World {
     /// game: `mWaterDefIndex`
     /// read at 0x1415d6115
     pub water_def_index: i32,
+    /// From 67 a byte follows the water definition index at the end of the world (0 in the corpus).
+    #[br(if(ver >= SAVE_67))]
+    pub unknown_67: Option<u8>,
 }
 
 impl Default for World {
@@ -12534,6 +12540,7 @@ impl Default for World {
             tutorial_prompt_count: Default::default(),
             tutorial_prompt: Default::default(),
             water_def_index: Default::default(),
+            unknown_67: Default::default(),
         }
     }
 }

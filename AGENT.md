@@ -123,6 +123,9 @@ upstream (aoe2ct/aoe2rec); work happens on the `roundtrip` branch.
 - Found so far: 67 adds a civ name string instead of `civ_id` (`WorldPlayerBase`) and two
   strings after the save name; 68 adds a byte per `WorldPlayerEntry1` and makes
   `TechTree.number_units` a u16; 68.9 adds a third string per `TechPlayerTree`.
+- 67 appends 15 bytes to `UnitAiModule` (a byte, two f32 that look like a position, six
+  zero bytes in the corpus; position within the struct inferred from zero runs, so
+  check field values once more data parses) and one byte at the end of `World`.
 - 67 adds a byte after `RgeMasterMovingObject.obj_trail_options` (found by byte-diffing the
   same unit definition, `string_id` 21090, in a 66.6 and a 67.2 header with difflib).
 - Not yet used by `Savegame`; `RecHeader` and its raw `rest` still do the parsing.
