@@ -253,11 +253,14 @@ struct RoundTrip {
     file: Option<String>,
 }
 
+/// A chapter's inflated header and its operation bytes.
+type ChapterSection<'a> = (Vec<u8>, &'a [u8]);
+
 /// Each chapter's inflated header and operation bytes, located by the file's own offsets.
 fn chapter_sections<'a>(
     data: &'a [u8],
     savegame: &Savegame,
-) -> Result<Vec<(Vec<u8>, &'a [u8])>, String> {
+) -> Result<Vec<ChapterSection<'a>>, String> {
     let mut sections = Vec::new();
     let mut start = 0usize;
     for chapter in &savegame.chapters {

@@ -75,6 +75,7 @@ fn read_chapters() -> BinResult<Vec<Chapter>> {
 /// header and its operations. binrw cannot express this without seeking back to patch
 /// the offsets, so both are serialized into buffers first.
 #[binrw::writer(writer, endian)]
+#[allow(clippy::ptr_arg)] // binrw's `write_with` passes the field's type, `&Vec<Chapter>`
 fn write_chapters(chapters: &Vec<Chapter>) -> BinResult<()> {
     let mut pos = writer.stream_position()?;
     for (index, chapter) in chapters.iter().enumerate() {
