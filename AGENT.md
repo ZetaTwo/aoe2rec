@@ -126,6 +126,8 @@ upstream (aoe2ct/aoe2rec); work happens on the `roundtrip` branch.
 - 67 appends 15 bytes to `UnitAiModule` (a byte, two f32 that look like a position, six
   zero bytes in the corpus; position within the struct inferred from zero runs, so
   check field values once more data parses) and one byte at the end of `World`.
+- 67 adds two bytes before the missile fields of `RgeMissileObject` (found from the true
+  end of a projectile object: the next list's separator and sizes follow it).
 - 67 adds a byte after `RgeMasterMovingObject.obj_trail_options` (found by byte-diffing the
   same unit definition, `string_id` 21090, in a 66.6 and a 67.2 header with difflib).
 - Not yet used by `Savegame`; `RecHeader` and its raw `rest` still do the parsing.

@@ -9147,6 +9147,9 @@ pub struct RgeMissileObject {
     /// read by 0x141089880
     #[br(args(ver, num_players))]
     pub rge_combat_object: RgeCombatObject,
+    /// From 67 two bytes precede the missile fields (zero in the corpus).
+    #[br(if(ver >= SAVE_67))]
+    pub unknown_67: Option<[u8; 2]>,
     /// game: `max_range`
     /// read at 0x141140835
     pub max_range: f32,
