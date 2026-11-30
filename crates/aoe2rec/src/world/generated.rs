@@ -330,7 +330,6 @@ pub struct GameOptions {
     /// game: `&mGameMode`
     /// read by 0x1412dde90, a routine of one read
     pub game_mode: i32,
-    #[br(assert(unknown_before_game_speed == *b"\xa3\x5f\x02\x00\xa3\x5f\x02\x00", "temporary separator check: game_speed"))]
     pub unknown_before_game_speed: [u8; 8],
     /// game: `&mGameSpeed`
     /// read by 0x140f4dea0, a routine of one read
@@ -353,7 +352,6 @@ pub struct GameOptions {
     /// game: `&mVictory.getAmount()`
     /// read by 0x140ee45b0, a routine of one read
     pub victory_get_amount: u32,
-    #[br(assert(unknown_before_trading_enabled == *b"\xa3\x5f\x02\x00", "temporary separator check: trading_enabled"))]
     pub unknown_before_trading_enabled: [u8; 4],
     /// game: `&mTradingEnabled`
     /// read by 0x140f4dc90, a routine of one read
@@ -414,7 +412,6 @@ pub struct GameOptions {
     pub walkable_farms: u8,
     /// unnamed in the binary
     /// a marker the game checks
-    #[br(assert(marker == *b"\xa3\x5f\x02\x00", "temporary separator check: marker"))]
     pub marker: [u8; 4],
     /// game: `&mPlayerInfo[i]`
     /// read by 0x1412dcf30
@@ -438,7 +435,6 @@ pub struct GameOptions {
     /// game: `&mColoredChatEnabled`
     /// read by 0x140ee46c0, a routine of one read
     pub colored_chat_enabled: u8,
-    #[br(assert(unknown_before_is_ranked == *b"\xa3\x5f\x02\x00", "temporary separator check: is_ranked"))]
     pub unknown_before_is_ranked: [u8; 4],
     /// game: `&mIsRanked`
     /// read by 0x1412dd820, a routine of one read
@@ -994,7 +990,6 @@ pub struct HistoryEvent {
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct History {
-    #[br(assert(unknown_before_number_of_entries == *b"\x0b", "temporary separator check: number_of_entries"))]
     pub unknown_before_number_of_entries: [u8; 1],
     /// game: `number_of_entries`
     /// read at 0x141561160
@@ -1005,7 +1000,6 @@ pub struct History {
     /// game: `max_number_of_entries`
     /// read at 0x141561480
     pub max_number_of_entries: i32,
-    #[br(assert(unknown_before_history == *b"\x16", "temporary separator check: history"))]
     pub unknown_before_history: [u8; 1],
     /// `(history[i].civilian_pop)`, `(history[i].military_pop)`
     #[br(count = number_of_entries.max(0) as usize)]
@@ -1095,7 +1089,6 @@ pub struct History {
     pub running_total_razings: u16,
     /// unnamed in the binary
     /// the routine's closing marker
-    #[br(assert(end_marker == *b"\x21", "temporary separator check: end_marker"))]
     pub end_marker: [u8; 1],
 }
 
@@ -1457,7 +1450,6 @@ pub struct TribeInformationAiModule {
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct MainDecisionAiModule {
-    #[br(assert(unknown_before_unnamed_at_0x140b43817 == *b"\x10\x0a", "temporary separator check: unnamed_at_0x140b43817"))]
     pub unknown_before_unnamed_at_0x140b43817: [u8; 2],
     /// unnamed in the binary
     /// read at 0x140b43817 into a local (local_50)
@@ -1468,7 +1460,6 @@ pub struct MainDecisionAiModule {
     pub unnamed_at_0x140b438cd: Vec<u32>,
     /// unnamed in the binary
     /// the routine's closing marker
-    #[br(assert(end_marker == *b"\x20\x0a", "temporary separator check: end_marker"))]
     pub end_marker: [u8; 2],
 }
 
@@ -1476,7 +1467,6 @@ pub struct MainDecisionAiModule {
 #[derive(Debug, Clone, Default, PartialEq)]
 #[brw(little)]
 pub struct BuildAiModuleEntry1 {
-    #[br(assert(unknown_before_unnamed_at_0x140b27ea5 == *b"\xa0\x0a", "temporary separator check: unnamed_at_0x140b27ea5"))]
     pub unknown_before_unnamed_at_0x140b27ea5: [u8; 2],
     /// unnamed in the binary
     /// read at 0x140b27ea5 into a local (local_220)
@@ -1574,7 +1564,6 @@ pub struct BuildAiModuleEntry1 {
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct BuildAiModule {
-    #[br(assert(unknown_before_unnamed_at_0x140b27738 == *b"\x10\x0a", "temporary separator check: unnamed_at_0x140b27738"))]
     pub unknown_before_unnamed_at_0x140b27738: [u8; 2],
     /// unnamed in the binary
     /// read into piVar3
@@ -1607,7 +1596,6 @@ pub struct BuildAiModule {
     /// read at 0x140b27b89
     #[br(count = unnamed_at_0x140b27b0d as usize)]
     pub unnamed_at_0x140b27b89: Vec<u8>,
-    #[br(assert(unknown_before_unnamed_0x578 == *b"\xa0\x0a", "temporary separator check: unnamed_0x578"))]
     pub unknown_before_unnamed_0x578: [u8; 2],
     /// unnamed in the binary
     /// read at 0x140b27c8e
@@ -1621,7 +1609,6 @@ pub struct BuildAiModule {
     pub unnamed_list_at_0x140b27df1: Vec<BuildAiModuleEntry1>,
     /// unnamed in the binary
     /// the routine's closing marker
-    #[br(assert(end_marker == *b"\x20\x0a", "temporary separator check: end_marker"))]
     pub end_marker: [u8; 2],
 }
 
@@ -1634,7 +1621,6 @@ pub struct TribeBuildAiModule {
     /// read by 0x140b275c0
     #[br(args(ver))]
     pub build_ai_module: BuildAiModule,
-    #[br(assert(unknown_before_unnamed_at_0x140b45a99 == *b"\x10\x0a", "temporary separator check: unnamed_at_0x140b45a99"))]
     pub unknown_before_unnamed_at_0x140b45a99: [u8; 2],
     /// unnamed in the binary
     /// read into (longlong)param_1+(longlong)iVar9*4+0x5c8
@@ -1652,7 +1638,6 @@ pub struct TribeBuildAiModule {
     pub unnamed_0x926c: u32,
     /// unnamed in the binary
     /// the routine's closing marker
-    #[br(assert(end_marker == *b"\x20\x0a", "temporary separator check: end_marker"))]
     pub end_marker: [u8; 2],
 }
 
@@ -1780,7 +1765,6 @@ pub struct ConstructionAiModuleEntry2 {
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct ConstructionAiModule {
-    #[br(assert(unknown_before_unnamed_0xb0 == *b"\x10\x0a", "temporary separator check: unnamed_0xb0"))]
     pub unknown_before_unnamed_0xb0: [u8; 2],
     /// unnamed in the binary
     /// read at 0x140b33d43
@@ -1809,13 +1793,11 @@ pub struct ConstructionAiModule {
     pub unnamed_0x208: u32,
     /// unnamed in the binary
     /// a marker the game checks
-    #[br(assert(marker == *b"\xa0\x0a", "temporary separator check: marker"))]
     pub marker: [u8; 2],
     /// unnamed in the binary
     /// a loop of 15 reads; unnamed in the binary
     #[br(count = unnamed_0xb0.max(0) as usize)]
     pub unnamed_list_at_0x140b3423c: Vec<ConstructionAiModuleEntry1>,
-    #[br(assert(unknown_before_unnamed_0x148 == *b"\xa0\x0a", "temporary separator check: unnamed_0x148"))]
     pub unknown_before_unnamed_0x148: [u8; 2],
     /// unnamed in the binary
     /// read at 0x140b34f08
@@ -1826,7 +1808,6 @@ pub struct ConstructionAiModule {
     pub unnamed_list_at_0x140b34fcc: Vec<ConstructionAiModuleEntry2>,
     /// unnamed in the binary
     /// the routine's closing marker
-    #[br(assert(end_marker == *b"\x20\x0a", "temporary separator check: end_marker"))]
     pub end_marker: [u8; 2],
 }
 
@@ -1851,14 +1832,12 @@ pub struct DiplomacyAiModuleEntry1 {
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct DiplomacyAiModule {
-    #[br(assert(unknown_before_ai_marker3 == *b"\x10\x0a", "temporary separator check: ai_marker3"))]
     pub unknown_before_ai_marker3: [u8; 2],
     /// a loop of 3 reads; named after its entries' only member (`AiMarker3`)
     #[br(count = 10)]
     pub ai_marker3: Vec<DiplomacyAiModuleEntry1>,
     /// unnamed in the binary
     /// the routine's closing marker
-    #[br(assert(end_marker == *b"\x20\x0a", "temporary separator check: end_marker"))]
     pub end_marker: [u8; 2],
 }
 
@@ -1878,7 +1857,6 @@ impl Default for DiplomacyAiModule {
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct EmotionalAiModule {
-    #[br(assert(unknown_before_unnamed_at_0x140b42ad1 == *b"\x10\x0a", "temporary separator check: unnamed_at_0x140b42ad1"))]
     pub unknown_before_unnamed_at_0x140b42ad1: [u8; 2],
     /// unnamed in the binary
     /// read into (longlong)param_1+((longlong)iVar7+0x2e)*4
@@ -1886,7 +1864,6 @@ pub struct EmotionalAiModule {
     pub unnamed_at_0x140b42ad1: Vec<u32>,
     /// unnamed in the binary
     /// the routine's closing marker
-    #[br(assert(end_marker == *b"\x20\x0a", "temporary separator check: end_marker"))]
     pub end_marker: [u8; 2],
 }
 
@@ -1906,7 +1883,6 @@ impl Default for EmotionalAiModule {
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct Unnamed140c6f9e0 {
-    #[br(assert(unknown_before_unnamed_0x8 == *b"\x10\x0a", "temporary separator check: unnamed_0x8"))]
     pub unknown_before_unnamed_0x8: [u8; 2],
     /// unnamed in the binary
     /// read at 0x140c6fad7
@@ -1955,7 +1931,6 @@ pub struct Unnamed140c6f9e0 {
     pub unnamed_0x3c: u32,
     /// unnamed in the binary
     /// the routine's closing marker
-    #[br(assert(end_marker == *b"\x20\x0a", "temporary separator check: end_marker"))]
     pub end_marker: [u8; 2],
 }
 
@@ -1965,7 +1940,6 @@ pub struct Unnamed140c6f9e0 {
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct Unnamed140c6d5d0 {
-    #[br(assert(unknown_before_unnamed_at_0x140c6d71c == *b"\x10\x0a", "temporary separator check: unnamed_at_0x140c6d71c"))]
     pub unknown_before_unnamed_at_0x140c6d71c: [u8; 2],
     /// unnamed in the binary
     /// read at 0x140c6d71c into a local (local_68)
@@ -1992,7 +1966,6 @@ pub struct Unnamed140c6d5d0 {
     pub unnamed140c6f9e0: Unnamed140c6f9e0,
     /// unnamed in the binary
     /// the routine's closing marker
-    #[br(assert(end_marker == *b"\x20\x0a", "temporary separator check: end_marker"))]
     pub end_marker: [u8; 2],
 }
 
@@ -2015,7 +1988,6 @@ pub struct Unnamed140c697e0Entry1 {
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct Unnamed140c697e0 {
-    #[br(assert(unknown_before_unnamed140c6f9e0 == *b"\x10\x0a", "temporary separator check: unnamed140c6f9e0"))]
     pub unknown_before_unnamed140c6f9e0: [u8; 2],
     /// unnamed in the binary
     /// read by 0x140c6f9e0
@@ -2034,7 +2006,6 @@ pub struct Unnamed140c697e0 {
     pub unnamed_0x3c8: u32,
     /// unnamed in the binary
     /// the routine's closing marker
-    #[br(assert(end_marker == *b"\x20\x0a", "temporary separator check: end_marker"))]
     pub end_marker: [u8; 2],
 }
 
@@ -2338,7 +2309,6 @@ pub struct TribeInformationAiStateEntry12 {
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
 pub struct TribeInformationAiState {
-    #[br(assert(unknown_before_unnamed_0x4e0 == *b"\x10\x0a", "temporary separator check: unnamed_0x4e0"))]
     pub unknown_before_unnamed_0x4e0: [u8; 2],
     /// unnamed in the binary
     /// read at 0x140b4d040
@@ -2357,7 +2327,6 @@ pub struct TribeInformationAiState {
     /// a loop of 1 reads; unnamed in the binary
     #[br(count = num_players)]
     pub unnamed_list_at_0x140b4d3e2: Vec<TribeInformationAiStateEntry2>,
-    #[br(assert(unknown_before_unnamed_list_at_0x140b4d74e == *b"\xa0\x0a", "temporary separator check: unnamed_list_at_0x140b4d74e"))]
     pub unknown_before_unnamed_list_at_0x140b4d74e: [u8; 2],
     /// unnamed in the binary
     /// a loop of 2 reads; unnamed in the binary
@@ -2375,13 +2344,11 @@ pub struct TribeInformationAiState {
     pub unnamed_at_0x140b4db06: u32,
     /// unnamed in the binary
     /// a marker the game checks
-    #[br(assert(marker == *b"\xa0\x0a", "temporary separator check: marker"))]
     pub marker: [u8; 2],
     /// unnamed in the binary
     /// a loop of 17 reads; unnamed in the binary
     #[br(count = unnamed_at_0x140b4db06 as usize)]
     pub unnamed_list_at_0x140b4dd9c: Vec<TribeInformationAiStateEntry4>,
-    #[br(assert(unknown_before_count_192fc == *b"\xa0\x0a", "temporary separator check: count_192fc"))]
     pub unknown_before_count_192fc: [u8; 2],
     /// the count read into +0x192fc of the information module: the records read next, 16 bytes each
     pub count_192fc: i32,
@@ -2389,13 +2356,11 @@ pub struct TribeInformationAiState {
     /// read into (longlong)local_3548*0x10+puVar23\[0x3260\]
     #[br(count = count_192fc.max(0) as usize)]
     pub unnamed_at_0x140b4e9d2: Vec<[u8; 16]>,
-    #[br(assert(unknown_before_unnamed_list_at_0x140b4ebdb == *b"\xa0\x0a", "temporary separator check: unnamed_list_at_0x140b4ebdb"))]
     pub unknown_before_unnamed_list_at_0x140b4ebdb: [u8; 2],
     /// unnamed in the binary
     /// a loop of 10 reads; unnamed in the binary
     #[br(count = 2)]
     pub unnamed_list_at_0x140b4ebdb: Vec<TribeInformationAiStateEntry6>,
-    #[br(assert(unknown_before_count_326e == *b"\xa0\x0a", "temporary separator check: count_326e"))]
     pub unknown_before_count_326e: [u8; 2],
     /// the count read into puVar23\[0x326e\]: the 40-byte records read next
     pub count_326e: i32,
@@ -2445,13 +2410,11 @@ pub struct TribeInformationAiState {
     /// read at 0x140b5001e into a local (local_3a8)
     #[br(count = unnamed_at_0x140b4ffc1 as usize)]
     pub unnamed_at_0x140b5001e: Vec<u32>,
-    #[br(assert(unknown_before_unnamed_at_0x140b5017a == *b"\xa0\x0a", "temporary separator check: unnamed_at_0x140b5017a"))]
     pub unknown_before_unnamed_at_0x140b5017a: [u8; 2],
     /// unnamed in the binary
     /// read into (longlong)local_3538+(longlong)iVar30*4+0x10648
     #[br(count = 9000)]
     pub unnamed_at_0x140b5017a: Vec<u32>,
-    #[br(assert(unknown_before_unnamed_at_0x140b5026b == *b"\xa0\x0a", "temporary separator check: unnamed_at_0x140b5026b"))]
     pub unknown_before_unnamed_at_0x140b5026b: [u8; 2],
     /// unnamed in the binary
     /// read at 0x140b5026b into a local (local_3448)
@@ -2478,7 +2441,6 @@ pub struct TribeInformationAiState {
     pub unnamed_at_0x140b5054c: Vec<u8>,
     /// 16 records of 3 words at +0x19484 of the information module (`FUN_140b71990`'s punt search scores record i by `a + draw % 100 + b * 25` over the map's 4 by 4 quadrants, i = 4 * column + row; the third word is not read)
     pub quadrant_scores: [[i32; 3]; 16],
-    #[br(assert(unknown_before_list_counts == *b"\xa0\x0a", "temporary separator check: list_counts"))]
     pub unknown_before_list_counts: [u8; 2],
     /// 16 bytes: the entry count of each of the four lists below (`*local_34e8`, advanced by one per list)
     pub list_counts: [i32; 4],
@@ -2487,7 +2449,6 @@ pub struct TribeInformationAiState {
     /// the four lists of `count` entries each
     #[br(parse_with = binrw::helpers::args_iter(list_counts.iter().copied().map(|value| (value as i32,)).collect::<Vec<_>>()))]
     pub lists: Vec<InformationList>,
-    #[br(assert(unknown_before_unnamed_at_0x140b510d4 == *b"\xa0\x0a", "temporary separator check: unnamed_at_0x140b510d4"))]
     pub unknown_before_unnamed_at_0x140b510d4: [u8; 2],
     /// unnamed in the binary
     /// read at 0x140b510d4 into a local (local_2b8)
@@ -2522,7 +2483,6 @@ pub struct TribeInformationAiState {
     /// unnamed in the binary
     /// read into puVar23+0x32e8
     pub unnamed_at_0x140b514cb: u32,
-    #[br(assert(unknown_before_last_player_count_refresh_time == *b"\xa0\x0a", "temporary separator check: last_player_count_refresh_time"))]
     pub unknown_before_last_player_count_refresh_time: [u8; 2],
     /// game: `&mLastPlayerCountRefreshTime`
     /// helper 0x140b4b760
@@ -2549,7 +2509,6 @@ pub struct TribeInformationAiState {
     /// unnamed in the binary
     /// read into (longlong)puVar23+0x197ac
     pub unnamed_at_0x140b51a6f: u32,
-    #[br(assert(unknown_before_unnamed_at_0x140b51b9f == *b"\xa0\x0a", "temporary separator check: unnamed_at_0x140b51b9f"))]
     pub unknown_before_unnamed_at_0x140b51b9f: [u8; 2],
     /// unnamed in the binary
     /// read at 0x140b51b9f into a local (local_388)
@@ -2582,7 +2541,6 @@ pub struct TribeInformationAiState {
     pub unnamed_list_at_0x140b520bc: Vec<TribeInformationAiStateEntry12>,
     /// unnamed in the binary
     /// the routine's closing marker
-    #[br(assert(end_marker == *b"\x20\x0a", "temporary separator check: end_marker"))]
     pub end_marker: [u8; 2],
 }
 
@@ -2679,14 +2637,12 @@ impl Default for TribeInformationAiState {
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct TribeResourceAiModule {
-    #[br(assert(unknown_before_unnamed_0xb8 == *b"\x10\x0a", "temporary separator check: unnamed_0xb8"))]
     pub unknown_before_unnamed_0xb8: [u8; 2],
     /// unnamed in the binary
     /// read at 0x140ba5b48
     pub unnamed_0xb8: u32,
     /// unnamed in the binary
     /// the routine's closing marker
-    #[br(assert(end_marker == *b"\x20\x0a", "temporary separator check: end_marker"))]
     pub end_marker: [u8; 2],
 }
 
@@ -2710,7 +2666,6 @@ pub struct AiStdString {
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct TribeStrategyAiState {
-    #[br(assert(unknown_before_unnamed_0xb8 == *b"\x10\x0a", "temporary separator check: unnamed_0xb8"))]
     pub unknown_before_unnamed_0xb8: [u8; 2],
     /// unnamed in the binary
     /// read at 0x140ba6b75
@@ -2742,7 +2697,6 @@ pub struct TribeStrategyAiState {
     /// unnamed in the binary
     /// read at 0x140ba6fd2
     pub unnamed_0x968: u32,
-    #[br(assert(unknown_before_ai_std_string == *b"\xa0\x0a", "temporary separator check: ai_std_string"))]
     pub unknown_before_ai_std_string: [u8; 2],
     /// read by 0x1409327a0
     #[br(args(ver))]
@@ -2773,7 +2727,6 @@ pub struct TribeStrategyAiState {
     pub unnamed_0x978: u32,
     /// unnamed in the binary
     /// the routine's closing marker
-    #[br(assert(end_marker == *b"\x20\x0a", "temporary separator check: end_marker"))]
     pub end_marker: [u8; 2],
 }
 
@@ -2966,7 +2919,6 @@ pub struct TribeTacticalAiStateEntry1 {
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
 pub struct TribeTacticalAiState {
-    #[br(assert(unknown_before_unnamed_at_0x140bb15be == *b"\x10\x0a", "temporary separator check: unnamed_at_0x140bb15be"))]
     pub unknown_before_unnamed_at_0x140bb15be: [u8; 2],
     /// unnamed in the binary
     /// read at 0x140bb15be into a local (local_234)
@@ -2991,7 +2943,6 @@ pub struct TribeTacticalAiState {
     /// 250 records of 0x18 bytes at +0x9f4 (`lVar13 * 0x18`; the oracle reads 6000 bytes)
     #[br(count = 6000)]
     pub records: Vec<u8>,
-    #[br(assert(unknown_before_unnamed_at_0x140bb2042 == *b"\xa0\x0a", "temporary separator check: unnamed_at_0x140bb2042"))]
     pub unknown_before_unnamed_at_0x140bb2042: [u8; 2],
     /// unnamed in the binary
     /// read at 0x140bb2042 into a local (local_234)
@@ -3056,14 +3007,12 @@ pub struct TribeTacticalAiState {
     /// read at 0x140bb2d5a into a local (local_230)
     #[br(count = unnamed_at_0x140bb2ced as usize)]
     pub unnamed_at_0x140bb2d5a: Vec<u32>,
-    #[br(assert(unknown_before_slot_times_count == *b"\xa0\x0a", "temporary separator check: slot_times_count"))]
     pub unknown_before_slot_times_count: [u8; 2],
     /// the count of the words read into +0x1f8 of the tactical module (`(iVar29 + 0x7e) * 4`)
     pub slot_times_count: u32,
     /// the words at +0x1f8 of the tactical module: FUN_140c09de0 gives slot i of them (-1 past 0x1ff); the hear logic's explore case reads slot 0x100 in seconds
     #[br(count = slot_times_count as usize)]
     pub slot_times: Vec<i32>,
-    #[br(assert(unknown_before_unnamed_at_0x140bb2fb5 == *b"\xa0\x0a", "temporary separator check: unnamed_at_0x140bb2fb5"))]
     pub unknown_before_unnamed_at_0x140bb2fb5: [u8; 2],
     /// unnamed in the binary
     /// read at 0x140bb2fb5 into a local (local_234)
@@ -3093,7 +3042,6 @@ pub struct TribeTacticalAiState {
     /// read at 0x140bb33ca into a local (local_1f8)
     #[br(count = unnamed_at_0x140bb32ac as usize)]
     pub unnamed_at_0x140bb33ca: Vec<[u8; 24]>,
-    #[br(assert(unknown_before_unnamed_at_0x140bb34b4 == *b"\xa0\x0a", "temporary separator check: unnamed_at_0x140bb34b4"))]
     pub unknown_before_unnamed_at_0x140bb34b4: [u8; 2],
     /// unnamed in the binary
     /// read into (longlong)param_1+((longlong)iVar29+0xab2)*4
@@ -3115,7 +3063,6 @@ pub struct TribeTacticalAiState {
     /// read into (longlong)param_1+((longlong)iVar29+0xac0)*4
     #[br(count = 4)]
     pub unnamed_at_0x140bb37d4: Vec<u32>,
-    #[br(assert(unknown_before_unnamed_0x2990 == *b"\xa0\x0a", "temporary separator check: unnamed_0x2990"))]
     pub unknown_before_unnamed_0x2990: [u8; 2],
     /// unnamed in the binary
     /// read at 0x140bb3948
@@ -3158,7 +3105,6 @@ pub struct TribeTacticalAiState {
     /// unnamed in the binary
     /// read at 0x140bb3da0
     pub unnamed_0x2b14: u32,
-    #[br(assert(unknown_before_unnamed_0x2c88 == *b"\xa0\x0a", "temporary separator check: unnamed_0x2c88"))]
     pub unknown_before_unnamed_0x2c88: [u8; 2],
     /// unnamed in the binary
     /// read at 0x140bb3ec9
@@ -3196,7 +3142,6 @@ pub struct TribeTacticalAiState {
     /// unnamed in the binary
     /// read at 0x140bb426a
     pub unnamed_0x2cb4: u32,
-    #[br(assert(unknown_before_unnamed_0x2cb8 == *b"\xa0\x0a", "temporary separator check: unnamed_0x2cb8"))]
     pub unknown_before_unnamed_0x2cb8: [u8; 2],
     /// unnamed in the binary
     /// read at 0x140bb4309
@@ -3265,7 +3210,6 @@ pub struct TribeTacticalAiState {
     pub unnamed_at_0x140bb4bed: Option<u32>,
     /// unnamed in the binary
     /// the routine's closing marker
-    #[br(assert(end_marker == *b"\x20\x0a", "temporary separator check: end_marker"))]
     pub end_marker: [u8; 2],
 }
 
@@ -3379,7 +3323,6 @@ impl Default for TribeTacticalAiState {
 pub struct TradeAiModule {
     /// unnamed in the binary
     /// the routine's closing marker
-    #[br(assert(end_marker == *b"\x10\x0a\x20\x0a", "temporary separator check: end_marker"))]
     pub end_marker: [u8; 4],
 }
 
@@ -3419,7 +3362,6 @@ pub struct TribeMainDecisionAi {
     /// read by 0x140b452e0
     #[br(args(ver))]
     pub trade_ai_module: TradeAiModule,
-    #[br(assert(unknown_before_unnamed_0x28f48 == *b"\x10\x0a", "temporary separator check: unnamed_0x28f48"))]
     pub unknown_before_unnamed_0x28f48: [u8; 2],
     /// unnamed in the binary
     /// read at 0x140b9cf3d
@@ -3457,7 +3399,6 @@ pub struct TribeMainDecisionAi {
     /// one word per player (`local_3f0 * 4` bytes, local_3f0 = the player count)
     #[br(count = num_players)]
     pub player_words: Vec<u32>,
-    #[br(assert(unknown_before_unnamed_at_0x140b9d6b4 == *b"\xa0\x0a", "temporary separator check: unnamed_at_0x140b9d6b4"))]
     pub unknown_before_unnamed_at_0x140b9d6b4: [u8; 2],
     /// unnamed in the binary
     /// read into (longlong)param_1+((longlong)(int)uVar11+0xa3e4)*4
@@ -3465,7 +3406,6 @@ pub struct TribeMainDecisionAi {
     pub unnamed_at_0x140b9d6b4: Vec<u32>,
     /// unnamed in the binary
     /// the routine's closing marker
-    #[br(assert(end_marker == *b"\x20\x0a", "temporary separator check: end_marker"))]
     pub end_marker: [u8; 2],
 }
 
@@ -4593,7 +4533,6 @@ pub struct WorldPlayer {
     /// the base player load FUN_14163e970 (WorldPlayerBase.cpp)
     #[br(args(ver, num_players))]
     pub base: WorldPlayerBase,
-    #[br(assert(unknown_before_kind == *b"\x0b", "temporary separator check: kind"))]
     pub unknown_before_kind: [u8; 1],
     /// game: `&type`
     /// helper 0x1415073f0
@@ -4652,7 +4591,6 @@ pub struct WorldPlayer {
     /// game: `artifact_held_time`
     /// read at 0x1415f204a; named by the save's write of this member at 0x141633126
     pub artifact_held_time: f32,
-    #[br(assert(unknown_before_per_player == *b"\x0b", "temporary separator check: per_player"))]
     pub unknown_before_per_player: [u8; 1],
     /// a loop of 18 reads; one entry per player slot (`diplomacy[i]`, `trade[i]`, `offer[i]` for i < 9: arrays of 9 bytes at +0xe12, +0xe1b, +0xe24)
     #[br(count = 9, args { inner: (ver,) })]
@@ -4660,7 +4598,6 @@ pub struct WorldPlayer {
     /// game: `fealty`
     /// read at 0x1415f2c69; named by the save's write in the same place (0x141631420, write at 0x1416339c0)
     pub fealty: u16,
-    #[br(assert(unknown_before_offboard_trade_route_explored == *b"\x0b", "temporary separator check: offboard_trade_route_explored"))]
     pub unknown_before_offboard_trade_route_explored: [u8; 1],
     /// game: `offboard_trade_route_explored`
     /// read at 0x1415f2d4f; named by the save's write in the same place (0x141631420, write at 0x141633bd1)
@@ -4668,7 +4605,6 @@ pub struct WorldPlayer {
     /// game: `offboard_trade_route_being_explored`
     /// read at 0x1415f2dbd; named by the save's write in the same place (0x141631420, write at 0x141633d16)
     pub offboard_trade_route_being_explored: [u8; 20],
-    #[br(assert(unknown_before_max_trade_amount == *b"\x0b", "temporary separator check: max_trade_amount"))]
     pub unknown_before_max_trade_amount: [u8; 1],
     /// game: `max_trade_amount`
     /// read at 0x1415f2e76; named by the save's write of this member at 0x141633ed6
@@ -4730,7 +4666,6 @@ pub struct WorldPlayer {
     /// game: `cp_nomad_tc_build_lock`
     /// read at 0x1415f3441; named by the save's write of this member at 0x141634d04
     pub cp_nomad_tc_build_lock: u32,
-    #[br(assert(unknown_before_sudden_death_can_be_eliminated == *b"\x0b", "temporary separator check: sudden_death_can_be_eliminated"))]
     pub unknown_before_sudden_death_can_be_eliminated: [u8; 1],
     /// game: `mSuddenDeathCanBeEliminated`
     /// read at 0x1415f34e1; named by the save's write of this member at 0x141634e22
@@ -4791,7 +4726,6 @@ pub struct WorldPlayer {
     pub d3_kt_military_unit_built: u8,
     /// unnamed in the binary
     /// a marker the game checks
-    #[br(assert(marker == *b"\x0b", "temporary separator check: marker"))]
     pub marker: [u8; 1],
     /// game: `temp`
     /// read at 0x1415f3df2; named by the save's write in the same place (0x141631420, write at 0x141635b45)
@@ -4813,7 +4747,6 @@ pub struct WorldPlayer {
     /// From 68.9, 8 bytes before the end marker (zero in the corpus).
     #[br(if(ver >= SAVE_68_9))]
     pub unknown_68_9: Option<[u8; 8]>,
-    #[br(assert(end_marker == *b"\x0b", "temporary separator check: end_marker"))]
     pub end_marker: [u8; 1],
     /// From 68.9, 4 bytes after the end marker (zero in the corpus).
     #[br(if(ver >= SAVE_68_9))]
@@ -9438,7 +9371,6 @@ impl Default for ObjectList {
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct PlayerMaster {
-    #[br(assert(unknown_before_master_kind == *b"\x16", "temporary separator check: master_kind"))]
     pub unknown_before_master_kind: [u8; 1],
     /// game: `obj_type`
     /// the type the master factory (param_5) switches on
@@ -9449,7 +9381,6 @@ pub struct PlayerMaster {
     pub master: Master,
     /// unnamed in the binary
     /// the entry's closing marker
-    #[br(assert(end_marker == *b"\x21", "temporary separator check: end_marker"))]
     pub end_marker: [u8; 1],
 }
 
@@ -9459,7 +9390,6 @@ pub struct PlayerMaster {
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
 pub struct PlayerObjects {
-    #[br(assert(unknown_before_master_object_num == *b"\x0b", "temporary separator check: master_object_num"))]
     pub unknown_before_master_object_num: [u8; 1],
     /// game: `master_object_num`
     /// read at 0x1416269ed
@@ -9470,12 +9400,10 @@ pub struct PlayerObjects {
     /// unnamed in the binary
     /// a marker the game checks
     #[br(if(!(master_object_num < 1)))]
-    #[br(assert(marker.is_none_or(|bytes| bytes == *b"\x0b"), "temporary separator check: marker"))]
     pub marker: Option<[u8; 1]>,
     /// an enabled master: marker, type, the master, marker
     #[br(if(!(master_object_num < 1) && master_object_num > 0), count = enabled.iter().filter(|&&flag| flag != 0).count() as usize, args { inner: (ver,) })]
     pub masters: Option<Vec<PlayerMaster>>,
-    #[br(assert(unknown_before_rge_visible_map == *b"\x0b", "temporary separator check: rge_visible_map"))]
     pub unknown_before_rge_visible_map: [u8; 1],
     /// unnamed in the binary
     /// read by 0x141282780
@@ -9485,22 +9413,18 @@ pub struct PlayerObjects {
     /// read by 0x141287720
     #[br(args(ver))]
     pub visible_resource_manager: VisibleResourceManager,
-    #[br(assert(unknown_before_objects == *b"\x0b", "temporary separator check: objects"))]
     pub unknown_before_objects: [u8; 1],
     /// HD RGE_Player::objects, the live objects
     #[br(args(ver, num_players))]
     pub objects: ObjectList,
-    #[br(assert(unknown_before_sleeping_objects == *b"\x0b", "temporary separator check: sleeping_objects"))]
     pub unknown_before_sleeping_objects: [u8; 1],
     /// HD RGE_Player::sleeping_objects
     #[br(args(ver, num_players))]
     pub sleeping_objects: ObjectList,
-    #[br(assert(unknown_before_doppleganger_objects == *b"\x0b", "temporary separator check: doppleganger_objects"))]
     pub unknown_before_doppleganger_objects: [u8; 1],
     /// HD RGE_Player::doppleganger_objects
     #[br(args(ver, num_players))]
     pub doppleganger_objects: ObjectList,
-    #[br(assert(unknown_before_have_stat_modifiers == *b"\x0b", "temporary separator check: have_stat_modifiers"))]
     pub unknown_before_have_stat_modifiers: [u8; 1],
     /// game: `&haveStatModifiers`
     /// helper 0x140ccd170
@@ -9545,7 +9469,6 @@ pub struct PlayerObjects {
     /// helper 0x140a91160
     #[br(if(!(have_stat_modifiers == 0)))]
     pub stat_modifiers_monk_convert_rate: Option<f32>,
-    #[br(assert(unknown_before_preset_mask == *b"\x0b", "temporary separator check: preset_mask"))]
     pub unknown_before_preset_mask: [u8; 1],
     /// game: `&presetMask`
     /// helper 0x140b4b760
@@ -9570,7 +9493,6 @@ pub struct PlayerObjects {
     pub stone: i32,
     /// unnamed in the binary
     /// the routine's closing marker
-    #[br(assert(end_marker == *b"\x0b", "temporary separator check: end_marker"))]
     pub end_marker: [u8; 1],
 }
 
@@ -9776,7 +9698,6 @@ pub struct SavedView {
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
 pub struct WorldPlayerBase {
-    #[br(assert(unknown_before_relation == *b"\x0b", "temporary separator check: relation"))]
     pub unknown_before_relation: [u8; 1],
     /// game: `&relation`
     /// read at 0x14163f09e
@@ -9793,13 +9714,11 @@ pub struct WorldPlayerBase {
     pub allied_victory: u8,
     /// HD RGE_Player::name (char*)
     pub name: LenString16,
-    #[br(assert(unknown_before_attribute_num == *b"\x16", "temporary separator check: attribute_num"))]
     pub unknown_before_attribute_num: [u8; 1],
     /// HD RGE_Player::attribute_num (int32), counts the attributes
     pub attribute_num: i32,
     /// unnamed in the binary
     /// a marker the game checks
-    #[br(assert(marker == *b"\x21", "temporary separator check: marker"))]
     pub marker: [u8; 1],
     /// HD RGE_Player::attributes (float*)
     #[br(count = attribute_num.max(0) as usize)]
@@ -9807,7 +9726,6 @@ pub struct WorldPlayerBase {
     /// a second attribute array of DE (save > 0x140f5b), unnamed
     #[br(count = attribute_num.max(0) as usize)]
     pub attributes_2: Vec<u32>,
-    #[br(assert(unknown_before_view_x == *b"\x0b", "temporary separator check: view_x"))]
     pub unknown_before_view_x: [u8; 1],
     /// game: `view_x`
     /// read at 0x1416406ee; named by the save's write of this member at 0x14166cd1e
@@ -9845,12 +9763,10 @@ pub struct WorldPlayerBase {
     pub game_status: u8,
     /// HD RGE_Player::resigned (uchar), culture + 3
     pub resigned: u8,
-    #[br(assert(unknown_before_color_table_id == *b"\x0b", "temporary separator check: color_table_id"))]
     pub unknown_before_color_table_id: [u8; 1],
     /// game: `&colorTableId`
     /// helper 0x140c94e10
     pub color_table_id: u8,
-    #[br(assert(unknown_before_pathing_attempt_cap_value == *b"\x0b", "temporary separator check: pathing_attempt_cap_value"))]
     pub unknown_before_pathing_attempt_cap_value: [u8; 1],
     /// game: `pathingAttemptCapValue`
     /// read at 0x141640c43; named by the save's write of this member at 0x14166e040
@@ -10002,7 +9918,6 @@ pub struct WorldPlayerBase {
     pub allow_capturing_gaia_units: u8,
     /// unnamed in the binary
     /// the routine's closing marker
-    #[br(assert(end_marker == *b"\x0b", "temporary separator check: end_marker"))]
     pub end_marker: [u8; 1],
 }
 
@@ -11412,7 +11327,6 @@ pub struct PointLine {
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct UnitKindStatistic {
-    #[br(assert(unknown_before_formation_category == *b"\xd2\x04\x00\x00", "temporary separator check: formation_category"))]
     pub unknown_before_formation_category: [u8; 4],
     /// game: `mFormationCategory`
     /// read at 0x1410237bb
@@ -11444,7 +11358,6 @@ pub struct UnitKindStatistic {
     pub unit_kind_counts: [u8; 200],
     /// unnamed in the binary
     /// the routine's closing marker
-    #[br(assert(end_marker == *b"\xd2\x04\x00\x00", "temporary separator check: end_marker"))]
     pub end_marker: [u8; 4],
 }
 
@@ -11600,7 +11513,6 @@ pub struct UnitGroupEntry3 {
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct UnitGroup {
-    #[br(assert(unknown_before_motion == *b"\xd2\x04\x00\x00", "temporary separator check: motion"))]
     pub unknown_before_motion: [u8; 4],
     /// unnamed in the binary
     /// read by 0x141046660
@@ -11744,7 +11656,6 @@ pub struct UnitGroup {
     pub non_retarget_units: Vec<u32>,
     /// unnamed in the binary
     /// the routine's closing marker
-    #[br(assert(end_marker == *b"\xd2\x04\x00\x00", "temporary separator check: end_marker"))]
     pub end_marker: [u8; 4],
 }
 

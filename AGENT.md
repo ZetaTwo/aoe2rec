@@ -107,9 +107,9 @@ upstream (aoe2ct/aoe2rec); work happens on the `roundtrip` branch.
     aoe2rec's own header model, which already parses the start of every version, and by
     dumping bytes (see the civ name in `WorldPlayerBase`).
   - Its 89 `#[brw(magic)]` fields are explicit byte fields (`unknown_before_<field>`, or
-    the `()` marker itself as `[u8; N]`), each with a TEMPORARY assert whose message starts
-    with "temporary separator check" so failures name the field. Remove those asserts
-    once every version reads (goal 4).
+    the `()` marker itself as `[u8; N]`). They had temporary asserts while the layout was
+    adapted; those were removed once every corpus version read (goal 4). Their values are
+    kept as data, so a new version that misaligns now fails later than at the marker.
   - Its manual `Default` impls encode 158041's constants; keep them in sync when adding
     fields (`scripts/add_field.py` does).
 - Workflow: `aoe2rec-tools world <recs> | scripts/world_summary.py` lists, per save
