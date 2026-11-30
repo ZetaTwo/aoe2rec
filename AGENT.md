@@ -1,0 +1,92 @@
+# AGENT.md
+
+Notes for agents working on this repository. This fork deliberately diverges from
+upstream (aoe2ct/aoe2rec); work happens on the `roundtrip` branch.
+
+## Goals
+
+1. **Full round trip.** Every rec parses and writes back byte for byte (see
+   [Round trip](#round-trip) for what that means for the compressed headers).
+2. **Command reference.** Action (command) layouts follow genie:
+   <https://github.com/librematch/genie/blob/main/crates/formats/genie-rec/src/de/command/generated.rs>
+   (generated from build 158041's own command formatters). Use its names and offsets.
+3. **No seeking.** No `seek_before`, `restore_position`, `pad_*`, `align_*`, `SeekFrom`
+   or peeking ahead. If the parser needs to seek, the model of the format is wrong.
+4. **No magic constants.** A "magic" inside a struct is an unidentified value: read it as
+   a field (`unknown*`, `#[serde(skip_serializing)]` is fine). Enum discriminants
+   (operation type, command byte, subcommand) are not magics.
+5. **API breaks are fine.** Do not go to lengths to keep compatibility with upstream.
+6. **Prefer binrw features** (`count`, `temp` + `calc`/`try_calc`, `args`, `if`,
+   `map`/`try_map`, `parse_with = until(..)`, enum `magic`) over hand-written
+   parser/writer functions. Write a custom function only when binrw cannot express it.
+7. **Keep `patterns/aoe2record.bt` (010 Editor) in sync** with every format change.
+8. **Diagnostics are welcome.** Build scripts and `aoe2rec-tools` subcommands to check
+   the corpus.
+
+## Workflow
+
+- Work in small steps; each step ends with the corpus fully parsing (and, once the
+  round-trip check exists, not regressing in round-trip count).
+- `cargo test -p aoe2rec --test rec_test` must pass. The two `minimal_save_test`
+  failures predate this work.
+- `cargo clippy --workspace` must be clean.
+
+## Corpus
+
+- Real recs: `gs://aoe2-tournament-replays/<tournament>/*.zip` (13 folders, ~4600
+  archives, builds from 2024-11 to 2026-11). Fetch a spread, e.g. 10 per folder.
+- Fake recs (from aoe2-replay-packer) lack the end marker `CE A4 59 B1 05 DB 7B 43`:
+  some end in `DUMMYREC`, some are zero-padded. Skip them. G1a/G1b may be duplicates.
+- Also test the two recs in `crates/aoe2rec/` (64.3 single chapter; 9 chapters).
+- `cargo run --release --bin aoe2rec-tools -- check <dirs|zips|files>` parses in
+  parallel and reports failures; it skips recs without the end marker.
+
+## Format
+
+- File: chapters. Each chapter: `u32 header_end` (absolute), `u32 next_chapter`
+  (absolute, 0 for the last), raw-deflate header up to `header_end`, then operations up
+  to `next_chapter`; the last chapter's operations end with the end marker.
+- Operation: `u32 type`, then
+  - 0 Checksum: 356 bytes (`u32`, 8 × `[u32; 11]`)
+  - 1 Action: `u32 length`, command packet (`length` bytes), `u32 world_time`
+  - 2 Sync: `u32 time_increment`
+  - 3 Viewlock: `f32 x, f32 y, u32 player_id`
+  - 4 Chat: `u32` (0xFFFFFFFF), `u32 length`, JSON text
+  - 5 PreGame: 7 × `u32`
+  - 6 PostGame: `u32 game_length, u32, u32, u32 count`, `count` leaderboards
+    (`u32 id, [u8; 2], u32 n, n × (i32 player, i32 rank, i32 elo)`), `[u32; 4]`
+  - end marker: 8 bytes, no type word.
+- Command packet (genie): `u8 command`, `u8 player`, `u16 size` (= packet length − 4),
+  a fixed part, then a tail: nothing, `i32` words, or raw bytes. Game (0x67) packets are
+  20 bytes with a subcommand byte at offset 4.
+- More notes: `../aoe2-replay-compressor/AGENT.md` ("Replay format").
+
+## Round trip
+
+- Operations and the *inflated* chapter header must round-trip byte for byte.
+- The deflate stream itself cannot be reproduced byte for byte by re-compressing (the
+  compressor project needs preflate for that). Writing re-compresses the header and
+  recomputes `header_end` / `next_chapter`. The file stays valid; the check compares
+  inflated headers and operation bytes.
+
+## Plan
+
+1. Round-trip diagnostic: `aoe2rec-tools roundtrip` writes each parsed rec back and
+   reports, per section (each chapter header, operations), whether it matches and the
+   first differing offset, plus a corpus summary.
+2. Operations: make every operation writable (magics on both read and write, computed
+   lengths with `temp` + `calc`), reaching a full operation round trip.
+3. Commands: replace `ActionData` with genie's layouts (consider generating the binrw
+   enum from `generated.rs` with a script); every packet decodes into fixed fields +
+   tail and writes back exactly.
+4. Header: make `RecHeader` writable section by section until inflated headers round
+   trip; remove remaining magics/padding and `read_strings_of_length`-style loops.
+5. Chapter framing on write: compress headers, compute `header_end`/`next_chapter`.
+6. Decide what to do with `minimal.rs` (a second partial header model).
+7. Throughout: update `patterns/aoe2record.bt`, bindings (JS, Python) and tests.
+
+## Status
+
+- Done: forward operation parsing, Checksum op, exact-length actions, magics → unknown
+  fields in `GameSettings`/`PlayerInit`/`DeString`, `aoe2rec-tools check`.
+- Next: step 1.
