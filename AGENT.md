@@ -127,6 +127,9 @@ upstream (aoe2ct/aoe2rec); work happens on the `roundtrip` branch.
   zero bytes in the corpus; position within the struct inferred from zero runs, so
   check field values once more data parses) and one byte at the end of `World`.
 - Before 66.6, `BaseScenarioEntry2` has u32 civilization and architecture instead of strings.
+- Before 66: no civilization lists at the end of `GameOptions`; `TechPlayerTree` has 5 more
+  bytes before `allow_multiple_research` and no locations/research building; 63 also has no
+  `effect_override`.
 - 68.9 (unit definitions): 44 bytes after `RgeMasterStaticObject.name`, 5 after
   `RgeMasterMovingObject.obj_trail_spacing`, 1 after `RgeMasterActionObject.run_pattern`,
   19 at the end of `TribeMasterCombatObject`, 52 at the end of `TribeMasterBuildingObject`;

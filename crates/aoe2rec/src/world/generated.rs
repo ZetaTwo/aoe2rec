@@ -595,17 +595,20 @@ pub struct GameOptions {
     pub antiquity_mode: u8,
     /// game: `&size`
     /// read by 0x1412dd700, a routine of one read
-    pub size: u64,
+    /// Before 66 the game options end before the civilization lists.
+    #[br(if(ver >= SAVE_66))]
+    pub size: Option<u64>,
     /// game: `&civ`
     /// read by 0x1412dd230, a routine of one read
-    #[br(count = size as usize)]
+    #[br(count = size.unwrap_or(0) as usize)]
     pub civ: Vec<u32>,
     /// game: `&size_pompeii`
     /// read by 0x1412dd700, a routine of one read
-    pub size_pompeii: u64,
+    #[br(if(ver >= SAVE_66))]
+    pub size_pompeii: Option<u64>,
     /// game: `&civ`
     /// read by 0x1412dd230, a routine of one read
-    #[br(count = size_pompeii as usize)]
+    #[br(count = size_pompeii.unwrap_or(0) as usize)]
     pub civ_2: Vec<u32>,
 }
 
@@ -855,6 +858,9 @@ pub struct TechPlayerTree {
     /// game: `(tech_player_tree[index].mTimesResearched)`
     /// read at 0x1413c340b; named by the save's write in the same place (0x1413d1a60, write at 0x1413d1e88)
     pub tech_player_tree_times_researched: u16,
+    /// Before 66, 5 bytes before allow_multiple_research (zero in the corpus).
+    #[br(if(ver < SAVE_66))]
+    pub unknown_before_66: Option<[u8; 5]>,
     /// game: `(tech_player_tree[index].mAllowMultipleResearch)`
     /// read at 0x1413c34d9; named by the save's write in the same place (0x1413d1a60, write at 0x1413d1f1e)
     pub tech_player_tree_allow_multiple_research: u8,
@@ -888,17 +894,22 @@ pub struct TechPlayerTree {
     pub tech_player_tree_enabled_tech: u8,
     /// game: `(tech_player_tree[index].mEffectOverride)`
     /// read at 0x1413c3c38; named by the save's write in the same place (0x1413d1a60, write at 0x1413d25bc)
-    pub tech_player_tree_effect_override: u16,
+    /// Not in 63.
+    #[br(if(ver >= SAVE_64))]
+    pub tech_player_tree_effect_override: Option<u16>,
     /// game: `numLocations`
     /// read at 0x1413c3cde; named by the save's write in the same place (0x1413d1a60, write at 0x1413d265a)
-    pub num_locations: u16,
+    /// Before 66 the entry ends after the effect override: no locations or building.
+    #[br(if(ver >= SAVE_66))]
+    pub num_locations: Option<u16>,
     /// game: `location`
     /// a loop of 5 reads; named by the save's write in the same place (0x1413d1a60)
-    #[br(if(num_locations > 0), count = num_locations as usize)]
+    #[br(if(num_locations.unwrap_or(0) > 0), count = num_locations.unwrap_or(0) as usize)]
     pub location: Option<Vec<TribePlayerTechEntry2>>,
     /// game: `tech_player_tree[index].mResearchBuildingMasterId`
     /// read at 0x1413c3ff5; named by the save's write in the same place (0x1413d1a60, write at 0x1413d293e)
-    pub tech_player_tree_research_building_master_id: u16,
+    #[br(if(ver >= SAVE_66))]
+    pub tech_player_tree_research_building_master_id: Option<u16>,
 }
 
 impl Default for TechPlayerTree {
@@ -908,6 +919,7 @@ impl Default for TechPlayerTree {
             state: Default::default(),
             cost_adj: vec![Default::default(); 3],
             tech_player_tree_times_researched: Default::default(),
+            unknown_before_66: Default::default(),
             tech_player_tree_allow_multiple_research: Default::default(),
             name_override: Default::default(),
             description_override: Default::default(),
