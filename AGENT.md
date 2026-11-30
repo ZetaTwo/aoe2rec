@@ -129,7 +129,7 @@ upstream (aoe2ct/aoe2rec); work happens on the `roundtrip` branch.
 - 68.9 (unit definitions): 44 bytes after `RgeMasterStaticObject.name`, 5 after
   `RgeMasterMovingObject.obj_trail_spacing`, 1 after `RgeMasterActionObject.run_pattern`,
   19 at the end of `TribeMasterCombatObject`, 52 at the end of `TribeMasterBuildingObject`;
-  8 before `WorldPlayer.end_marker`, 4 in `WorldPlayerGaia` before `update_nature`, 1 after
+  8 before and 4 after `WorldPlayer.end_marker`, 1 after
   the `ActiveSpriteList` entries (not in `RgeStaticObject`: kind-10 objects without a sprite
   list do not have it), 4 before `RgeMovingObject.last_move_time_value`, 8 after
   `RgeCombatObject.processed_kill`.
@@ -204,7 +204,7 @@ upstream (aoe2ct/aoe2rec); work happens on the `roundtrip` branch.
   command packets (`patterns/aoe2commands.bt`, `VERSION_MAJOR` selects version-gated
   fields). Not yet tested in 010 Editor itself.
 - In progress: step 4 via the world layout port (see "World layout"). Chapter headers
-  read and written back: 66.6 77/77, 67.2 107/110, 68.0 88/89; 68.9 to the end of Gaia's
-  `WorldPlayer`, 66.3 to the scenario, 63/64 to the end of the game options.
+  read and written back: 66.6 77/77, 67.2 107/110, 68.0 88/89, 68.9 3/3; 66.3 to the
+  scenario, 63/64 to the end of the game options.
 - Next: extend the world layout to every version, then replace `RecHeader` with it (remaining players' `PlayerInit`,
   map, objects), then step 6 (`minimal.rs`).

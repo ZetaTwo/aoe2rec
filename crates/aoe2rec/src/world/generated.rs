@@ -4801,6 +4801,9 @@ pub struct WorldPlayer {
     pub unknown_68_9: Option<[u8; 8]>,
     #[br(assert(end_marker == *b"\x0b", "temporary separator check: end_marker"))]
     pub end_marker: [u8; 1],
+    /// From 68.9, 4 bytes after the end marker (zero in the corpus).
+    #[br(if(ver >= SAVE_68_9))]
+    pub unknown_68_9_end: Option<[u8; 4]>,
 }
 
 impl Default for WorldPlayer {
@@ -4880,6 +4883,7 @@ impl Default for WorldPlayer {
             bxs_runtime: Default::default(),
             unknown_68_9: Default::default(),
             end_marker: *b"\x0b",
+            unknown_68_9_end: Default::default(),
         }
     }
 }
@@ -9488,9 +9492,6 @@ pub struct WorldPlayerGaia {
     /// game: `update_time`
     /// read at 0x14167c082; named by the save's write of this member at 0x14167fe2e
     pub update_time: f32,
-    /// From 68.9, 4 bytes before update_nature (zero in the corpus; could also precede update_time).
-    #[br(if(ver >= SAVE_68_9))]
-    pub unknown_68_9: Option<[u8; 4]>,
     /// game: `update_nature`
     /// read at 0x14167c117; named by the save's write of this member at 0x14167ffbd
     pub update_nature: i32,
@@ -9544,7 +9545,6 @@ impl Default for WorldPlayerGaia {
         Self {
             world_player: Default::default(),
             update_time: Default::default(),
-            unknown_68_9: Default::default(),
             update_nature: Default::default(),
             creatures: vec![Default::default(); 5],
             next_wolf_attack_update_time: Default::default(),
