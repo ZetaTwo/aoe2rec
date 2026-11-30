@@ -10,7 +10,7 @@ pub use primitives::{
 };
 
 use binrw::io::{BufReader, Cursor};
-use binrw::{binread, binrw, BinRead, BinReaderExt, BinResult, BinWrite};
+use binrw::{binread, binrw, BinRead, BinResult, BinWrite};
 use chrono::{DateTime, Utc};
 use header::{compress, decompress, RecHeader};
 use serde::Serialize;
@@ -233,7 +233,7 @@ impl Savegame {
     pub fn from_reader<R: std::io::Read + std::io::Seek>(
         mut reader: R,
     ) -> Result<Savegame, Box<dyn Error>> {
-        Ok(reader.read_le()?)
+        Ok(Savegame::read_le(&mut reader)?)
     }
     pub fn from_slice(data: &[u8]) -> Result<Savegame, Box<dyn Error>> {
         Self::from_reader(Cursor::new(data))

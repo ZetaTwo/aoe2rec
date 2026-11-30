@@ -1,3 +1,6 @@
+// `#[wasm_bindgen(getter_with_clone)]` generates `.clone()` for every field, Copy ones too.
+#![allow(clippy::clone_on_copy)]
+
 mod utils;
 
 use aoe2rec::Savegame;

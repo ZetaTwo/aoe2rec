@@ -4,14 +4,14 @@ mod map;
 use crate::{Bool, DeString, LenString16, MyNullString, StringList};
 use ai::{AIFile, AIInfo};
 use binrw::io::{BufReader, NoSeek};
-use binrw::{binrw, helpers::until_eof, BinReaderExt, BinWrite};
+use binrw::{binrw, helpers::until_eof, BinRead, BinWrite};
 use map::MapInfo;
 use serde::Serialize;
 
 /// Parses a raw-deflate compressed chapter header.
 pub fn decompress(header_data: Vec<u8>) -> binrw::BinResult<RecHeader> {
     let reader = flate2::read::DeflateDecoder::new(&header_data[..]);
-    BufReader::new(NoSeek::new(reader)).read_le()
+    RecHeader::read_le(&mut BufReader::new(NoSeek::new(reader)))
 }
 
 /// Serializes and raw-deflate compresses a chapter header.

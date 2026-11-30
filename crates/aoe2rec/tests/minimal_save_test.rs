@@ -1,4 +1,4 @@
-use binrw::{BinReaderExt, BinWrite};
+use binrw::{BinRead, BinWrite};
 use std::{io::Cursor, path::Path};
 
 use aoe2rec::minimal::MinimalSave;
@@ -18,7 +18,7 @@ fn rewrite(save: &MinimalSave) -> MinimalSave {
     let mut output = Cursor::new(Vec::new());
     save.write(&mut output).unwrap();
     output.set_position(0);
-    output.read_le().unwrap()
+    MinimalSave::read_le(&mut output).unwrap()
 }
 
 fn rename_players(save: &mut MinimalSave) {

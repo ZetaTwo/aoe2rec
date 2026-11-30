@@ -1,6 +1,6 @@
 use std::{error::Error, fs::File, io::Cursor};
 
-use binrw::{binrw, helpers::until_eof, io::BufReader, BinReaderExt, BinWrite};
+use binrw::{binrw, helpers::until_eof, io::BufReader, BinRead, BinWrite};
 
 use crate::{
     header::{EmptySlot, Player},
@@ -10,8 +10,7 @@ use crate::{
 pub fn decompress(header_data: Vec<u8>) -> MinimalHeader {
     let (header, _) = yazi::decompress(&header_data, yazi::Format::Raw).unwrap();
     let mut hreader = BufReader::new(Cursor::new(header));
-    let parsed_header: MinimalHeader = hreader.read_le().unwrap();
-    parsed_header
+    MinimalHeader::read_le(&mut hreader).unwrap()
 }
 
 pub fn compress(header_data: &MinimalHeader) -> Vec<u8> {
@@ -221,13 +220,13 @@ impl MinimalSave {
     pub fn from_file(path: &std::path::Path) -> Result<MinimalSave, Box<dyn Error>> {
         let file = File::open(path)?;
         let mut reader = BufReader::new(file);
-        let savegame: MinimalSave = reader.read_le()?;
+        let savegame = MinimalSave::read_le(&mut reader)?;
         Ok(savegame)
     }
 
     pub fn from_bytes(data: bytes::Bytes) -> Result<MinimalSave, Box<dyn Error>> {
         let mut breader = BufReader::new(Cursor::new(data));
-        let savegame: MinimalSave = breader.read_le()?;
+        let savegame = MinimalSave::read_le(&mut breader)?;
         Ok(savegame)
     }
 }
