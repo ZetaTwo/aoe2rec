@@ -7164,10 +7164,13 @@ pub struct RgeStaticObject {
     pub worker_num: i32,
     /// game: `curr_damage_percent`
     /// read at 0x1411a0958
-    pub curr_damage_percent: i8,
+    /// Not before 66.
+    #[br(if(ver >= SAVE_66))]
+    pub curr_damage_percent: Option<i8>,
     /// game: `damaged_lately_timer`
     /// read at 0x1411a0abb
-    pub damaged_lately_timer: i8,
+    #[br(if(ver >= SAVE_66))]
+    pub damaged_lately_timer: Option<i8>,
     /// game: `short_val`
     /// read at 0x1411a0c2e
     pub short_val: i16,
@@ -7327,10 +7330,12 @@ pub struct RgeStaticObject {
     pub caption_id: u32,
     /// game: `captionLength`
     /// read at 0x1411a40ad
-    pub caption_length: i32,
+    /// Before 66 the object ends after caption_id.
+    #[br(if(ver >= SAVE_66))]
+    pub caption_length: Option<i32>,
     /// game: `mCaption.c_str()`
     /// read at 0x1411a417a; named by the save's write in the same place (0x1411985d0, write at 0x14119cff1)
-    #[br(count = caption_length.max(0) as usize)]
+    #[br(count = caption_length.unwrap_or(0).max(0) as usize)]
     pub caption: Vec<u8>,
 }
 
