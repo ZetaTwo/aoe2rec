@@ -498,18 +498,17 @@ namespace aoe2op {
     return std::format("Action: {}", a.action_type);
   };
 
+  struct PlayerChecksum {
+    u32 values[11];
+  };
+
+  struct Checksum {
+    u32 unknown;
+    PlayerChecksum players[8];
+  };
+
   struct Sync {
     u32 time_increment;
-    if(std::mem::read_unsigned($, 4) == 0) {
-      u8 unknown1[8];
-      u32 sync;
-      u32 unknown2;
-      u32 sequence;
-      if (sequence > 0) {
-        u8 unknown3[332];
-      }
-      u8 unknown4[8];
-    }
   };
 
   struct Viewlock {
@@ -521,15 +520,6 @@ namespace aoe2op {
   struct Chat {
     u8 unknown1[4];
     std::string::SizedString<u32> text;
-  };
-
-  enum PostgameBlockType: u32 {
-    WorldTime = 1,
-    Leaderboards = 2
-  };
-
-  struct WorldTime {
-    u32 world_time;
   };
 
   struct Pregame {
@@ -544,28 +534,30 @@ namespace aoe2op {
     u32 aok_or_de;
   };
 
-  //struct PostgameBlock {
-  //    PostgameBlockType identifier;
-  //    match (identifier) {
-  //    (PostgameBlockType::WorldTime): WorldTime [[inline]];
-  //            (_): std::error(std::format("Unknown postgame block type: {} at 0x{:X}", u32(identifier), $));
-  //    }
-  //};
+  struct LeaderboardPlayer {
+    s32 player_number;
+    s32 rank;
+    s32 elo;
+  };
 
-  struct PostgameBlock {
-    u32 world_time;
-    u32 length;
-    u32 work_time;
+  struct Leaderboard {
+    u32 id;
+    u8 unknown[2];
+    u32 num_players;
+    LeaderboardPlayer players[num_players];
   };
 
   struct Postgame {
-    u32 version @ std::mem::size() - 12;
-    u32 num_blocks @ std::mem::size() - 16;
-    PostgameBlock blocks[num_blocks];
-    u8 unparsed[while(std::mem::read_unsigned($,1) != 0xCE)];
+    u32 game_length;
+    u32 unknown1;
+    u32 unknown2;
+    u32 num_leaderboards;
+    Leaderboard leaderboards[num_leaderboards];
+    u32 unknown3[4];
   };
 
   enum OperationType: u32 {
+    Checksum = 0,
     Action = 1,
     Sync = 2,
     Viewlock = 3,
@@ -578,6 +570,7 @@ namespace aoe2op {
   struct Operation {
     OperationType type;
     match (type) {
+      (OperationType::Checksum): Checksum [[inline]];
       (OperationType::Sync): Sync [[inline]];
       (OperationType::Viewlock): Viewlock [[inline]];
       (OperationType::Chat): Chat [[inline]];
