@@ -117,4 +117,12 @@ upstream (aoe2ct/aoe2rec); work happens on the `roundtrip` branch.
   (data, not a layout shift?). Names from the old hand-written actions replace genie
   placeholders only (`RENAMES`, `FIELD_ENUMS`/`ENUMS` with an `Unknown(n)` fallback,
   `EXTRA_COMMANDS` for 0x0f/0x35/0xff); genie's real names (`tid`, `num`, `ids`) stay.
-- Next: step 4.
+- Step 4 (partial): all 395 corpus recs round-trip, inflated headers and operations.
+  Fixes: raw minor version (`version_minor` is computed, not written), version-gated
+  header fields are `Option`, `Bool` keeps its raw byte, `StringList` keeps each
+  string's `u32` prefix and the terminating entry, `AIConfig` tag is written.
+  `RecHeader` models only the start of the header (one `PlayerInit`); the rest is
+  `RecHeader::rest`, raw bytes read with `until_eof`. That costs ~12% parse time and
+  makes debug-build tests slow; it shrinks as more of the header is modeled.
+- Next: step 5 (write whole files: compress headers, compute chapter offsets), then
+  continue step 4 by modeling `rest`.

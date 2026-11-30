@@ -4,7 +4,7 @@ mod map;
 use crate::{Bool, DeString, LenString16, MyNullString, StringList};
 use ai::{AIFile, AIInfo};
 use binrw::io::{BufReader, NoSeek};
-use binrw::{binrw, BinReaderExt};
+use binrw::{binrw, helpers::until_eof, BinReaderExt};
 use map::MapInfo;
 use serde::Serialize;
 
@@ -42,6 +42,10 @@ pub struct RecHeader {
     pub map_info: MapInfo,
     #[br(args(replay.num_players, version_major, version_minor))]
     pub initial: Initial,
+    /// The rest of the header, not modeled yet, kept as raw bytes.
+    #[br(parse_with = until_eof)]
+    #[serde(skip_serializing)]
+    pub rest: Vec<u8>,
 }
 
 impl RecHeader {

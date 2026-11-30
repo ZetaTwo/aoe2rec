@@ -1,3 +1,6 @@
+// binrw's expansion of `until` in `parse_with` passes `()` args to a function.
+#![allow(clippy::unit_arg)]
+
 use binrw::{binrw, helpers::until};
 use serde::Serialize;
 
