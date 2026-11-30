@@ -94,6 +94,25 @@ upstream (aoe2ct/aoe2rec); work happens on the `roundtrip` branch.
   20 bytes with a subcommand byte at offset 4.
 - More notes: `../aoe2-replay-compressor/AGENT.md` ("Replay format").
 
+## World layout (`crates/aoe2rec/src/world/`)
+
+- `generated.rs` and `shapes.rs` are a one-time port (2026-11-30) of genie-save's
+  `src/generated/world.rs` and `src/layout_shapes.rs` (genie commit `c3672cd`, GPL-3.0):
+  the whole chapter header (file header, world, map, players, objects) as binrw structs,
+  generated from build 158041's load code. It is edited here since; genie is not tracked.
+- As ported it reads every 66.6 header in the corpus (genie's own build). Changes so far:
+  - Build-specific `assert`s (sub-structure versions such as `1122.0`) removed (goal 4).
+  - Version gates for other saves, as `#[br(if(ver >= SAVE_xx))] field: Option<T>`, with
+    `SAVE_xx` constants (16.16, the `ver` genie's gates compare). Found by comparing with
+    aoe2rec's own header model, which already parses the start of every version, and by
+    dumping bytes (see the civ name in `WorldPlayerBase`).
+  - Still to do: its `#[brw(magic)]` fields (goal 4), its manual `Default` impls (they
+    encode 158041's constants; keep them in sync when adding fields).
+- Workflow: `aoe2rec-tools world <recs> | scripts/world_summary.py` lists, per save
+  version, how many chapter headers parse and write back, and the innermost field where
+  the rest fail. `scripts/add_field.py` inserts a gated field (and its `Default` entry).
+- Not yet used by `Savegame`; `RecHeader` and its raw `rest` still do the parsing.
+
 ## Round trip
 
 - Operations and the *inflated* chapter header must round-trip byte for byte.
@@ -153,5 +172,8 @@ upstream (aoe2ct/aoe2rec); work happens on the `roundtrip` branch.
 - Done: the 010 template matches the Rust operation model and includes the generated
   command packets (`patterns/aoe2commands.bt`, `VERSION_MAJOR` selects version-gated
   fields). Not yet tested in 010 Editor itself.
-- Next: continue step 4 by modeling `RecHeader::rest` (remaining players' `PlayerInit`,
+- In progress: step 4 via the world layout port (see "World layout"). Chapter headers
+  read and written back: 66.6 all; 67.2 to the objects, 68.0/68.9 into Gaia's techs,
+  66.3 to the scenario, 63/64 to the end of the game options.
+- Next: extend the world layout to every version, then replace `RecHeader` with it (remaining players' `PlayerInit`,
   map, objects), then step 6 (`minimal.rs`).

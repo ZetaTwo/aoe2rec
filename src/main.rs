@@ -53,6 +53,18 @@ enum Subcmd {
         #[arg(short, long, default_value_t = std::thread::available_parallelism().map_or(1, |n| n.get()))]
         jobs: usize,
     },
+    /// Parse every chapter header with the full world layout and write it back.
+    World {
+        /// .aoe2record files, .zip archives, or directories containing either
+        #[arg(required = true)]
+        paths: Vec<PathBuf>,
+        /// Number of worker threads
+        #[arg(short, long, default_value_t = std::thread::available_parallelism().map_or(1, |n| n.get()))]
+        jobs: usize,
+        /// Print the outcome for every rec
+        #[arg(short, long)]
+        verbose: bool,
+    },
     /// Extract the recs from .zip archives, skipping recs without an end marker.
     Unpack {
         /// Directory containing .zip archives
@@ -521,6 +533,112 @@ fn command_stats(paths: &[PathBuf], jobs: usize) -> Result<(), Box<dyn std::erro
     Ok(())
 }
 
+/// The innermost error and the field path to it.
+fn deepest_error(error: &binrw::Error) -> String {
+    let mut fields = Vec::new();
+    let mut current = error;
+    while let binrw::Error::Backtrace(backtrace) = current {
+        for frame in &backtrace.frames {
+            let (message, line) = match frame {
+                binrw::error::BacktraceFrame::Full { message, line, .. } => (message, Some(*line)),
+                binrw::error::BacktraceFrame::Message(message) => (message, None),
+                _ => continue,
+            };
+            // "While parsing field 'x' in Y"
+            if let Some(rest) = message.strip_prefix("While parsing field '") {
+                let (field, rest) = rest.split_once("' in ").unwrap_or((rest, ""));
+                let line = line.map_or(String::new(), |line| format!(":{line}"));
+                fields.push(format!("{rest}.{field}{line}"));
+            }
+        }
+        current = &backtrace.error;
+    }
+    let root = summary_line(&current.to_string());
+    fields.reverse();
+    format!("{} in {}", root, fields.join(" < "))
+}
+
+/// How the world layout fares on one chapter header.
+fn world_header(inflated: &[u8]) -> String {
+    use binrw::BinRead;
+    use std::io::Seek;
+    let mut reader = binrw::io::NoSeek::new(inflated);
+    let save = match aoe2rec::world::Save::read(&mut reader) {
+        Ok(save) => save,
+        Err(err) => {
+            // A failed read makes binrw rewind, which NoSeek refuses; read again from a
+            // seekable reader to see the error underneath.
+            let seekable = aoe2rec::world::Save::read(&mut binrw::io::Cursor::new(inflated));
+            let detail = match seekable {
+                Ok(_) => "parses only with seeking".to_string(),
+                Err(err) => deepest_error(&err),
+            };
+            return format!("read error: {} ({detail})", summary_line(&err.to_string()));
+        }
+    };
+    let consumed = reader.stream_position().unwrap_or(0) as usize;
+    if consumed != inflated.len() {
+        return format!("{} bytes left after the world", inflated.len() - consumed);
+    }
+    let mut written = binrw::io::Cursor::new(Vec::new());
+    if let Err(err) = save.write(&mut written) {
+        return format!("write error: {}", summary_line(&err.to_string()));
+    }
+    let written = written.into_inner();
+    if written != inflated {
+        let at = inflated
+            .iter()
+            .zip(&written)
+            .position(|(a, b)| a != b)
+            .unwrap_or(0);
+        return format!("written back differs at {at:#x}");
+    }
+    "ok".to_string()
+}
+
+fn world(
+    paths: &[PathBuf],
+    jobs: usize,
+    verbose: bool,
+) -> Result<bool, Box<dyn std::error::Error>> {
+    let results = for_each_rec(paths, jobs, |data| {
+        let savegame = Savegame::from_slice(data).map_err(|e| e.to_string())?;
+        let header = &savegame.chapters[0].zheader;
+        let version = format!("{}.{}", header.version_major, header.version_minor);
+        let outcomes: Vec<String> = chapter_sections(data, &savegame)?
+            .iter()
+            .map(|(inflated, _)| world_header(inflated))
+            .collect();
+        Ok((version, outcomes))
+    })?;
+    let mut by_version: BTreeMap<(String, String), usize> = BTreeMap::new();
+    let mut all_ok = true;
+    for (name, outcome) in results {
+        match outcome {
+            Some(Ok((version, outcomes))) => {
+                for (chapter, outcome) in outcomes.iter().enumerate() {
+                    all_ok &= outcome == "ok";
+                    if verbose {
+                        println!("{name} chapter {chapter} ({version}): {outcome}");
+                    }
+                    *by_version
+                        .entry((version.clone(), outcome.clone()))
+                        .or_default() += 1;
+                }
+            }
+            Some(Err(err)) => {
+                all_ok = false;
+                println!("FAIL {name}: {}", summary_line(&err));
+            }
+            None => {}
+        }
+    }
+    for ((version, outcome), count) in by_version {
+        println!("{version}: {count} chapter headers: {outcome}");
+    }
+    Ok(all_ok)
+}
+
 fn unpack(input: &Path, output: &Path) -> Result<(), Box<dyn std::error::Error>> {
     std::fs::create_dir_all(output)?;
     for path in collect_inputs(&[input.to_path_buf()])? {
@@ -557,6 +675,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
         }
         Subcmd::Commands { paths, jobs } => command_stats(&paths, jobs)?,
+        Subcmd::World {
+            paths,
+            jobs,
+            verbose,
+        } => {
+            if !world(&paths, jobs, verbose)? {
+                std::process::exit(1);
+            }
+        }
         Subcmd::Unpack { input, output } => unpack(&input, &output)?,
     }
     Ok(())

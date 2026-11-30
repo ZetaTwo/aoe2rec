@@ -3,6 +3,7 @@ pub mod header;
 pub mod minimal;
 mod primitives;
 pub mod summary;
+pub mod world;
 
 pub use primitives::{
     Bool, DeString, LenPrefixedString, LenString, LenString16, LengthPrefix, MyNullString,
