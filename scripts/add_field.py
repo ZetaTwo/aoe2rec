@@ -18,7 +18,7 @@ def main():
     doc = sys.argv[6] if len(sys.argv) > 6 else f"aoe2rec: present when {gate}."
     s = PATH.read_text()
     start = s.index(f"pub struct {struct} {{")
-    end = s.index("\n}\n", start)
+    end = s.index("\n}\n", start) + 1  # keep the last field's newline
     body = s[start:end]
     m = re.search(rf"^    pub {after}: [^\n]*\n", body, re.MULTILINE)
     if not m:
@@ -31,7 +31,7 @@ def main():
     impl = f"impl Default for {struct} {{"
     if impl in s:
         start = s.index(impl)
-        end = s.index("\n}\n", start)
+        end = s.index("\n}\n", start) + 1  # keep the last field's newline
         block = s[start:end]
         m = re.search(rf"^            {after}: [^\n]*\n", block, re.MULTILINE)
         block = (

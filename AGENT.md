@@ -106,11 +106,23 @@ upstream (aoe2ct/aoe2rec); work happens on the `roundtrip` branch.
     `SAVE_xx` constants (16.16, the `ver` genie's gates compare). Found by comparing with
     aoe2rec's own header model, which already parses the start of every version, and by
     dumping bytes (see the civ name in `WorldPlayerBase`).
-  - Still to do: its `#[brw(magic)]` fields (goal 4), its manual `Default` impls (they
-    encode 158041's constants; keep them in sync when adding fields).
+  - Its 89 `#[brw(magic)]` fields are explicit byte fields (`unknown_before_<field>`, or
+    the `()` marker itself as `[u8; N]`), each with a TEMPORARY assert whose message starts
+    with "temporary separator check" so failures name the field. Remove those asserts
+    once every version reads (goal 4).
+  - Its manual `Default` impls encode 158041's constants; keep them in sync when adding
+    fields (`scripts/add_field.py` does).
 - Workflow: `aoe2rec-tools world <recs> | scripts/world_summary.py` lists, per save
   version, how many chapter headers parse and write back, and the innermost field where
   the rest fail. `scripts/add_field.py` inserts a gated field (and its `Default` entry).
+- Finding a version difference: with `-v`, take a failing rec and the error's offset (binrw
+  reports the position after the failing read); dump the inflated header's bytes there
+  and compare with a 66.6 rec at the same structure. To see where each field starts,
+  temporarily add `#[br(dbg)]` to the fields in question and parse one header from a
+  scratch example (prints `offset 0x… field = value`); remove it again.
+- Found so far: 67 adds a civ name string instead of `civ_id` (`WorldPlayerBase`) and two
+  strings after the save name; 68 adds a byte per `WorldPlayerEntry1` and makes
+  `TechTree.number_units` a u16; 68.9 adds a third string per `TechPlayerTree`.
 - Not yet used by `Savegame`; `RecHeader` and its raw `rest` still do the parsing.
 
 ## Round trip
@@ -173,7 +185,8 @@ upstream (aoe2ct/aoe2rec); work happens on the `roundtrip` branch.
   command packets (`patterns/aoe2commands.bt`, `VERSION_MAJOR` selects version-gated
   fields). Not yet tested in 010 Editor itself.
 - In progress: step 4 via the world layout port (see "World layout"). Chapter headers
-  read and written back: 66.6 all; 67.2 to the objects, 68.0/68.9 into Gaia's techs,
-  66.3 to the scenario, 63/64 to the end of the game options.
+  read and written back: 66.6 all; 67.2 and 68.0 to the objects (`PlayerObjects`), 68.9
+  to the end of Gaia's `WorldPlayer`, 66.3 to the scenario, 63/64 to the end of the game
+  options.
 - Next: extend the world layout to every version, then replace `RecHeader` with it (remaining players' `PlayerInit`,
   map, objects), then step 6 (`minimal.rs`).
