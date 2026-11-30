@@ -24,7 +24,7 @@ use crate::header::Player;
 #[derive(Serialize)]
 #[br(stream = s)]
 pub struct Savegame {
-    #[br(parse_with=until_eof)]
+    #[br(parse_with = read_chapters)]
     pub chapters: Vec<Chapter>,
 }
 
@@ -57,11 +57,45 @@ impl Savegame {
     }
 }
 
-fn chapter_size(current_offset: u64, next_offset: u64) -> u64 {
-    if next_offset == 0 {
-        return u32::MAX as u64;
+/// Reads chapters by following `next_chapter_address` until the last one (address 0).
+#[binrw::parser(reader, endian)]
+fn read_chapters() -> BinResult<Vec<Chapter>> {
+    let mut chapters = Vec::new();
+    loop {
+        let chapter = Chapter::read_options(reader, endian, ())?;
+        let last = chapter.next_chapter_address == 0;
+        chapters.push(chapter);
+        if last {
+            return Ok(chapters);
+        }
     }
-    next_offset.saturating_sub(current_offset)
+}
+
+/// Reads operations until the end of the chapter: `chapter_end` for all but the
+/// last chapter, the end-of-replay marker for the last one.
+#[binrw::parser(reader, endian)]
+fn read_operations(chapter_end: u32, major: u16) -> BinResult<Vec<Operation>> {
+    let mut operations = Vec::new();
+    loop {
+        if chapter_end != 0 {
+            let pos = reader.stream_position()?;
+            if pos == u64::from(chapter_end) {
+                return Ok(operations);
+            }
+            if pos > u64::from(chapter_end) {
+                return Err(binrw::Error::AssertFail {
+                    pos,
+                    message: format!("operation overran chapter end {chapter_end:#x}"),
+                });
+            }
+        }
+        let operation = Operation::read_options(reader, endian, (major,))?;
+        let end_of_replay = matches!(operation, Operation::EndOfReplay);
+        operations.push(operation);
+        if end_of_replay {
+            return Ok(operations);
+        }
+    }
 }
 
 #[binrw]
@@ -76,11 +110,7 @@ pub struct Chapter {
     // pub next_chapter: Option<Box<Savegame>>,
     #[br(count = header_len - 4, map = decompress)]
     pub zheader: RecHeader,
-    #[br(temp, try_calc= s.stream_position())]
-    #[bw(ignore)]
-    current_address: u64,
-    #[br(map_stream = |r| r.take_seek(chapter_size(current_address, next_chapter_address as u64)))]
-    #[br(parse_with = until_eof, args(zheader.version_major))]
+    #[br(parse_with = read_operations, args(next_chapter_address, zheader.version_major))]
     pub operations: Vec<Operation>,
 }
 
@@ -101,6 +131,11 @@ pub struct ChapterData {
 #[br(import(major: u16))]
 #[allow(clippy::large_enum_variant)]
 pub enum Operation {
+    #[br(magic = 0u32)]
+    Checksum {
+        unknown: u32,
+        players: [PlayerChecksum; 8],
+    },
     #[br(magic = 1u32)]
     Action {
         length: u32,
@@ -109,13 +144,7 @@ pub enum Operation {
         world_time: u32,
     },
     #[br(magic = 2u32)]
-    Sync {
-        time_increment: u32,
-        #[br(restore_position)]
-        next: u32,
-        #[br(if (next == 0))]
-        checksum: Option<SyncChecksum>,
-    },
+    Sync { time_increment: u32 },
     #[br(magic = 3u32)]
     Viewlock { x: f32, y: f32, player_id: u32 },
     #[br(magic = 4u32)]
@@ -132,47 +161,34 @@ pub enum Operation {
     },
     #[br(magic = 6u32)]
     PostGame {
-        #[br(seek_before = SeekFrom::End(-12))]
-        version: u32,
-        #[br(seek_before = SeekFrom::Current(-8))]
-        num_blocks: u32,
-        #[br(count = num_blocks, seek_before = SeekFrom::Current(-8), restore_position)]
-        blocks: Vec<PostGameBlock>,
-        version_repeat: u32,
-        #[br(magic = b"\xce\xa4\x59\xb1\x05\xdb\x7b\x43")]
-        end_bit: (),
+        game_length: u32,
+        unknown1: u32,
+        unknown2: u32,
+        #[br(temp)]
+        #[bw(try_calc = leaderboards.len().try_into())]
+        num_leaderboards: u32,
+        #[br(count = num_leaderboards)]
+        leaderboards: Vec<Leaderboard>,
+        unknown3: [u32; 4],
     },
+    #[br(magic = b"\xce\xa4\x59\xb1\x05\xdb\x7b\x43")]
+    EndOfReplay,
 }
 
 #[binrw]
 #[derive(Serialize, Debug)]
-pub enum PostGameBlock {
-    #[br(magic = 1u32)]
-    WorldTime {
-        #[br(seek_before=SeekFrom::Current(-8))]
-        length: u32,
-        #[br(seek_before=SeekFrom::Current(-(length as i64) - 4))]
-        world_time: u32,
-    },
-    #[br(magic = 2u32)]
-    Leaderboards {
-        #[br(seek_before = SeekFrom::Current(-8))]
-        length: u32,
-        #[br(seek_before = SeekFrom::Current(-(length as i64) - 4))]
-        num_leaderboards: u32,
-        #[br(count = num_leaderboards)]
-        leaderboards: Vec<Leaderboard>,
-        #[br(seek_before = SeekFrom::Current(-(length as i64) - 4))]
-        realignment_field: (),
-    },
+pub struct PlayerChecksum {
+    pub values: [u32; 11],
 }
 
 #[binrw]
 #[derive(Serialize, Debug)]
 pub struct Leaderboard {
     pub id: u32,
-    pub unknown1: u16,
-    pub num_players: u32,
+    pub unknown1: [u8; 2],
+    #[br(temp)]
+    #[bw(try_calc = players.len().try_into())]
+    num_players: u32,
     #[br(count = num_players)]
     pub players: Vec<LeaderboardPlayer>,
 }
@@ -183,19 +199,6 @@ pub struct LeaderboardPlayer {
     pub player_number: i32,
     pub rank: i32,
     pub elo: i32,
-}
-
-#[binrw]
-#[derive(Serialize, Debug)]
-pub struct SyncChecksum {
-    pub unknown1: [u8; 8],
-    pub sync: u32,
-    pub unknown2: [u8; 4],
-    pub sequence: u32,
-    #[serde(skip_serializing)]
-    #[br(if (sequence > 0))]
-    pub unknown3: Option<[u8; 332]>,
-    pub unknown4: [u8; 8],
 }
 
 #[binrw]

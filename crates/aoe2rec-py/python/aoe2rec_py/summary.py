@@ -76,18 +76,10 @@ class RecSummary:
                         eapm_counter[action_data["player_id"]] += 1
                         if action_type == "Resign":
                             self.players[action_data["player_id"]]["resigned"] = True
-            if "PostGame" in event:
-                for block in event["PostGame"]["blocks"]:
-                    if (
-                        "Leaderboards" not in block
-                        or block["Leaderboards"]["num_leaderboards"] < 1
-                    ):
-                        continue
-                    for player in block["Leaderboards"]["leaderboards"][0]["players"]:
-                        if (player["player_number"] + 1) in self.players:
-                            self.players[player["player_number"] + 1]["elo"] = player[
-                                "elo"
-                            ]
+            if "PostGame" in event and event["PostGame"]["leaderboards"]:
+                for player in event["PostGame"]["leaderboards"][0]["players"]:
+                    if (player["player_number"] + 1) in self.players:
+                        self.players[player["player_number"] + 1]["elo"] = player["elo"]
         total_minutes = self.get_duration().total_seconds() / 60
         for player_id, action_count in eapm_counter.items():
             self.players[player_id]["eapm"] = int(round(action_count / total_minutes))
