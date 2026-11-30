@@ -31,6 +31,21 @@ upstream (aoe2ct/aoe2rec); work happens on the `roundtrip` branch.
   failures predate this work.
 - `cargo clippy --workspace` must be clean.
 
+## Tools and scripts
+
+- `aoe2rec-tools check|roundtrip|commands <dirs|zips|files>`: parse, round-trip report
+  (first differing header offset / operation per rec), and command decode stats (packets
+  that fell back to `Command::Unknown`, by command byte and build).
+- `scripts/gen_commands.py <genie generated.rs>` regenerates `crates/aoe2rec/src/commands.rs`.
+  Never edit `commands.rs` by hand: change the genie input, `OVERRIDES` (layouts the
+  corpus contradicts) or `GATES` (fields missing in older save versions) instead.
+  Fetch the input with
+  `gh api -H 'Accept: application/vnd.github.raw' repos/librematch/genie/contents/crates/formats/genie-rec/src/de/command/generated.rs`.
+- `scripts/recwalk.py`: Python operation/packet walker for ad-hoc diagnostics.
+- `scripts/check_counts.py <genie generated.rs> <rec dirs>`: per command and save
+  version, whether `num` matches the id count. A word tail absorbs 4-byte layout
+  shifts, so this is how version differences show up.
+
 ## Corpus
 
 - Real recs: `gs://aoe2-tournament-replays/<tournament>/*.zip` (13 folders, ~4600
@@ -93,4 +108,12 @@ upstream (aoe2ct/aoe2rec); work happens on the `roundtrip` branch.
   the first op (Pregame) in every rec, headers mostly at offset 0xc.
 - Done: step 2. All 395 corpus recs round-trip their operations. Pregame flags are u32
   (`reveal_map` is 2 in a third of the corpus); version-gated fields are `Option`.
-- Next: step 3.
+- Done: step 3. Commands are generated from genie (`Command` enum, one struct per command,
+  `Unknown` fallback). No packet in the corpus falls back to `Unknown`; operations still
+  round-trip in all 395 recs. Version gates: `Unload.field_0x18`,
+  `MultiQueue.button_location_id` (both from 66), `TransformObjects.field_0x08` (from 64).
+  Open: `Patrol.num` is 1–2 below the id count in ~20 of 8000 packets, in all versions
+  (data, not a layout shift?). Names from the old hand-written actions that genie lacks
+  (Game subcommands, `OrderType`, `Research.field_0x08`, commands 0x0f/0x35/0xff) are
+  not carried over yet.
+- Next: step 4.

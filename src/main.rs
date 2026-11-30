@@ -5,6 +5,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
+use aoe2rec::commands::Command;
 use aoe2rec::{Operation, Savegame};
 use binrw::BinWrite;
 use clap::{Parser, Subcommand};
@@ -17,11 +18,11 @@ const END_MARKER: &[u8] = b"\xCE\xA4\x59\xB1\x05\xDB\x7B\x43";
 #[command(name = "aoe2rec-tools", version)]
 struct Args {
     #[command(subcommand)]
-    command: Command,
+    command: Subcmd,
 }
 
 #[derive(Subcommand)]
-enum Command {
+enum Subcmd {
     /// Parse recs and report the ones that fail.
     Check {
         /// .aoe2record files, .zip archives, or directories containing either
@@ -42,6 +43,15 @@ enum Command {
         /// Print the result for every rec, not just the summary
         #[arg(short, long)]
         verbose: bool,
+    },
+    /// Count decoded commands, and the packets that fell back to raw bytes by command byte.
+    Commands {
+        /// .aoe2record files, .zip archives, or directories containing either
+        #[arg(required = true)]
+        paths: Vec<PathBuf>,
+        /// Number of worker threads
+        #[arg(short, long, default_value_t = std::thread::available_parallelism().map_or(1, |n| n.get()))]
+        jobs: usize,
     },
     /// Extract the recs from .zip archives, skipping recs without an end marker.
     Unpack {
@@ -354,6 +364,52 @@ fn roundtrip(
     Ok(both_ok == total)
 }
 
+fn command_stats(paths: &[PathBuf], jobs: usize) -> Result<(), Box<dyn std::error::Error>> {
+    let results = for_each_rec(paths, jobs, |data| {
+        let savegame = Savegame::from_slice(data).map_err(|e| e.to_string())?;
+        let build = savegame.chapters[0].zheader.build;
+        let mut decoded: BTreeMap<String, usize> = BTreeMap::new();
+        let mut unknown: BTreeMap<u8, usize> = BTreeMap::new();
+        for operation in savegame.operations() {
+            if let Operation::Action { command, .. } = operation {
+                match command {
+                    Command::Unknown(packet) => *unknown.entry(packet.command).or_default() += 1,
+                    _ => {
+                        let debug = format!("{command:?}");
+                        let name: String =
+                            debug.chars().take_while(|c| c.is_alphanumeric()).collect();
+                        *decoded.entry(name).or_default() += 1;
+                    }
+                }
+            }
+        }
+        Ok((build, decoded, unknown))
+    })?;
+    let mut decoded: BTreeMap<String, usize> = BTreeMap::new();
+    let mut unknown: BTreeMap<u8, (usize, std::collections::BTreeSet<u32>)> = BTreeMap::new();
+    for (name, outcome) in results {
+        match outcome {
+            Some(Ok((build, d, u))) => {
+                for (k, n) in d {
+                    *decoded.entry(k).or_default() += n;
+                }
+                for (k, n) in u {
+                    let entry = unknown.entry(k).or_default();
+                    entry.0 += n;
+                    entry.1.insert(build);
+                }
+            }
+            Some(Err(err)) => println!("FAIL {name}: {}", summary_line(&err)),
+            None => {}
+        }
+    }
+    println!("decoded: {decoded:?}");
+    for (byte, (count, builds)) in unknown {
+        println!("unknown 0x{byte:02x}: {count} packets, builds {builds:?}");
+    }
+    Ok(())
+}
+
 fn unpack(input: &Path, output: &Path) -> Result<(), Box<dyn std::error::Error>> {
     std::fs::create_dir_all(output)?;
     for path in collect_inputs(&[input.to_path_buf()])? {
@@ -375,12 +431,12 @@ fn unpack(input: &Path, output: &Path) -> Result<(), Box<dyn std::error::Error>>
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     match Args::parse().command {
-        Command::Check { paths, jobs } => {
+        Subcmd::Check { paths, jobs } => {
             if !check(&paths, jobs)? {
                 std::process::exit(1);
             }
         }
-        Command::Roundtrip {
+        Subcmd::Roundtrip {
             paths,
             jobs,
             verbose,
@@ -389,7 +445,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 std::process::exit(1);
             }
         }
-        Command::Unpack { input, output } => unpack(&input, &output)?,
+        Subcmd::Commands { paths, jobs } => command_stats(&paths, jobs)?,
+        Subcmd::Unpack { input, output } => unpack(&input, &output)?,
     }
     Ok(())
 }

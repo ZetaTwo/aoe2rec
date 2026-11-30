@@ -70,12 +70,10 @@ class RecSummary:
                     )
                 )
             if "Action" in event:
-                actions = event["Action"]["action_data"]
-                for action_type, action_data in actions.items():
-                    if "player_id" in action_data:
-                        eapm_counter[action_data["player_id"]] += 1
-                        if action_type == "Resign":
-                            self.players[action_data["player_id"]]["resigned"] = True
+                for command_type, command in event["Action"]["command"].items():
+                    eapm_counter[command["commp_id"]] += 1
+                    if command_type == "Resign":
+                        self.players[command["commp_id"]]["resigned"] = True
             if "PostGame" in event and event["PostGame"]["leaderboards"]:
                 for player in event["PostGame"]["leaderboards"][0]["players"]:
                     if (player["player_number"] + 1) in self.players:

@@ -1,4 +1,4 @@
-pub mod actions;
+pub mod commands;
 pub mod header;
 pub mod minimal;
 mod primitives;
@@ -113,21 +113,6 @@ pub struct Chapter {
     pub operations: Vec<Operation>,
 }
 
-/// Reads an action and checks that it used exactly `length` bytes.
-#[binrw::parser(reader, endian)]
-fn read_action_data(length: u32, major: u16) -> BinResult<actions::ActionData> {
-    let start = reader.stream_position()?;
-    let action = actions::ActionData::read_options(reader, endian, (length, major))?;
-    let consumed = reader.stream_position()? - start;
-    if consumed != u64::from(length) {
-        return Err(binrw::Error::AssertFail {
-            pos: start,
-            message: format!("action used {consumed} of its {length} bytes"),
-        });
-    }
-    Ok(action)
-}
-
 #[binrw]
 #[derive(Serialize, Debug)]
 #[br(import(major: u16))]
@@ -140,9 +125,11 @@ pub enum Operation {
     },
     #[brw(magic = 1u32)]
     Action {
+        #[br(temp)]
+        #[bw(try_calc = u32::try_from(command.packet_len()))]
         length: u32,
-        #[br(parse_with = read_action_data, args(length, major))]
-        action_data: actions::ActionData,
+        #[br(args(major), assert(command.packet_len() == length as usize, "command packet is {} bytes, action is {length}", command.packet_len()))]
+        command: commands::Command,
         world_time: u32,
     },
     #[brw(magic = 2u32)]
@@ -235,9 +222,9 @@ impl Savegame {
             .flat_map(|chapter| {
                 chapter.operations.iter().map(|operation| match operation {
                     Operation::Action {
-                        action_data: actions::ActionData::Resign { player_id, .. },
+                        command: commands::Command::Resign(commands::Resign { commp_id, .. }),
                         ..
-                    } => *player_id,
+                    } => *commp_id,
                     _ => 100,
                 })
             })
