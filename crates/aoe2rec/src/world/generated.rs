@@ -6547,16 +6547,20 @@ pub struct OwnRgeMasterCombatObject {
     pub damage_reflection: f32,
     /// game: `mFriendlyFireDamage`
     /// read at 0x1410c7fdb
-    pub friendly_fire_damage: f32,
+    /// Not in 63 (as in RgeMasterCombatObject; placement assumed).
+    #[br(if(ver >= SAVE_64))]
+    pub friendly_fire_damage: Option<f32>,
     /// game: `mInterruptFrame`
     /// read at 0x1410c814f
-    pub interrupt_frame: i16,
+    #[br(if(ver >= SAVE_64))]
+    pub interrupt_frame: Option<i16>,
     /// game: `mGarrisonFirepower`
     /// read at 0x1410c828b
     pub garrison_firepower: f32,
     /// game: `temp_fight_sprite`
     /// read at 0x1410c83d9
-    pub temp_fight_sprite_2: i16,
+    #[br(if(ver >= SAVE_64))]
+    pub temp_fight_sprite_2: Option<i16>,
 }
 
 /// Read by `FUN_1410d6760` of the build.
@@ -6657,7 +6661,9 @@ pub struct OwnTribeMasterCombatObject {
     pub temp_sprite_id_4: i16,
     /// game: `tempSpriteId`
     /// read at 0x14126cfd0
-    pub temp_sprite_id_5: i16,
+    /// Not in 63 (one of the -1 sprite ids is missing; this one assumed).
+    #[br(if(ver >= SAVE_64))]
+    pub temp_sprite_id_5: Option<i16>,
     /// game: `mMaxCharge`
     /// read at 0x14126d14f
     pub max_charge: f32,
