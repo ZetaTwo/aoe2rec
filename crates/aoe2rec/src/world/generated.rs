@@ -12278,15 +12278,19 @@ pub struct TriggerSystem {
     pub goal: Vec<TriggerSystemEntry2>,
     /// game: `decisionsCount`
     /// read at 0x14156f0e8; named by the save's write in the same place (0x141587990, write at 0x1415895ce)
-    pub decisions_count: u64,
+    /// Not in 63 (trigger version 3.9).
+    #[br(if(ver >= SAVE_64))]
+    pub decisions_count: Option<u64>,
     /// a loop of 2 reads; named after its count `decisions_count`
-    #[br(count = decisions_count as usize)]
+    #[br(count = decisions_count.unwrap_or(0) as usize)]
     pub decisions: Vec<TriggerSystemEntry3>,
     /// game: `attackedObjectSize`
     /// read at 0x14156f34d; named by the save's write in the same place (0x141587990, write at 0x141589adb)
-    pub attacked_object_size: u64,
+    /// Not in 63 (trigger version 3.9).
+    #[br(if(ver >= SAVE_64))]
+    pub attacked_object_size: Option<u64>,
     /// a loop of 3 reads; named after its count `attacked_object_size`
-    #[br(count = attacked_object_size as usize)]
+    #[br(count = attacked_object_size.unwrap_or(0) as usize)]
     pub attacked_object: Vec<TriggerSystemEntry5>,
     /// game: `m_isLegacyExecutionOrder`
     /// read at 0x14156fa3b; named by the save's write in the same place (0x141587990, write at 0x14158a237)
