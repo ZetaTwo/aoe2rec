@@ -2,6 +2,7 @@
 """Generate crates/aoe2rec/src/commands.rs from genie's command layouts.
 
 Usage: scripts/gen_commands.py <genie generated.rs> > crates/aoe2rec/src/commands.rs
+       scripts/gen_commands.py <genie generated.rs> --bt > patterns/aoe2commands.bt
 
 The input is genie-rec's `src/de/command/generated.rs`
 (https://github.com/librematch/genie/blob/main/crates/formats/genie-rec/src/de/command/generated.rs).
@@ -12,6 +13,7 @@ follows from the size.
 
 import re
 import sys
+from pathlib import Path
 
 # Layouts the corpus contradicts, replacing genie's: name -> (fixed, tail, fields).
 # Field docs use genie's format: (offset, name, type); the tail field's offset ends in "..".
@@ -20,7 +22,7 @@ OVERRIDES = {
     # packet is a u32 count at 0x04, from 64 a u32 (0x99/0x9a in the corpus, likely the
     # unit kind), then `num` object ids.
     "TransformObjects": (
-        0x0c,
+        0x0C,
         "Words",
         [
             ("0x01", "commp_id", "u8"),
@@ -62,10 +64,20 @@ ENUMS = {
     "GameSubcommand": (
         "u16",
         [
-            (0, "Diplomacy"), (1, "Speed"), (2, "InstantBuild"), (4, "QuickBuild"),
-            (5, "AlliedVictory"), (6, "Cheat"), (10, "Spy"), (13, "FarmQueue"),
-            (14, "FarmUnqueue"), (16, "FarmAutoqueue"), (17, "FishtrapQueue"),
-            (18, "FishtrapUnqueue"), (19, "FishtrapAutoqueue"), (20, "DefaultStance"),
+            (0, "Diplomacy"),
+            (1, "Speed"),
+            (2, "InstantBuild"),
+            (4, "QuickBuild"),
+            (5, "AlliedVictory"),
+            (6, "Cheat"),
+            (10, "Spy"),
+            (13, "FarmQueue"),
+            (14, "FarmUnqueue"),
+            (16, "FarmAutoqueue"),
+            (17, "FishtrapQueue"),
+            (18, "FishtrapUnqueue"),
+            (19, "FishtrapAutoqueue"),
+            (20, "DefaultStance"),
         ],
     ),
     "OrderType": ("u8", [(1, "Pack"), (2, "Unpack"), (4, "Unqueue"), (6, "Garrison")]),
@@ -99,7 +111,7 @@ def parse(source):
         name = re.search(r"pub struct (\w+)", block).group(1)
         fixed = int(re.search(r"FIXED: usize = (0x[0-9a-f]+)", block).group(1), 16)
         tail = re.search(r"Tail::(\w+)", block).group(1)
-        body = re.search(r"pub struct \w+ \{\n(.*?)\n\}", block, re.S).group(1)
+        body = re.search(r"pub struct \w+ \{\n(.*?)\n\}", block, re.DOTALL).group(1)
         fields = []
         for doc, field, rust_type in re.findall(
             r"    /// `\+(0x[0-9a-f]+(?:\.\.)?)`[^\n]*\n    pub (\w+): ([^,]+),", body
@@ -108,7 +120,11 @@ def parse(source):
         if name in OVERRIDES:
             fixed, tail, fields = OVERRIDES[name]
         fields = [
-            (doc, RENAMES.get((name, field), field), FIELD_ENUMS.get((name, field), rust_type))
+            (
+                doc,
+                RENAMES.get((name, field), field),
+                FIELD_ENUMS.get((name, field), rust_type),
+            )
             for doc, field, rust_type in fields
         ]
         commands.append(
@@ -126,12 +142,16 @@ def parse(source):
 
 
 def emit_command(c):
-    gates = [(f, GATES[(c["name"], f[1])]) for f in c["fields"] if (c["name"], f[1]) in GATES]
+    gates = [
+        (f, GATES[(c["name"], f[1])]) for f in c["fields"] if (c["name"], f[1]) in GATES
+    ]
     out = []
     if c["symbol"]:
         out.append(f"/// `{c['byte']:#04x}` `{c['symbol']}`.")
     else:
-        out.append(f"/// `{c['byte']:#04x}`, not in genie; raw bytes after the packet header.")
+        out.append(
+            f"/// `{c['byte']:#04x}`, not in genie; raw bytes after the packet header."
+        )
     out.append("#[binrw]")
     out.append("#[derive(Serialize, Debug, Clone, PartialEq)]")
     if gates:
@@ -172,15 +192,21 @@ def emit_command(c):
     for doc, field, rust_type in fields[1:]:
         at = int(doc, 16)
         if at != offset:
-            raise ValueError(f"{c['name']}.{field}: expected offset {offset:#x}, got {at:#x}")
+            raise ValueError(
+                f"{c['name']}.{field}: expected offset {offset:#x}, got {at:#x}"
+            )
         if field.startswith("gap_"):
             # Bytes no game code reads; kept for the round trip, left out of JSON.
             out.append("    #[serde(skip_serializing)]")
         gate = GATES.get((c["name"], field))
         if rust_type in ENUMS:
             repr_type = ENUMS[rust_type][0]
-            out.append(f"    #[br(map = |value: {repr_type}| {rust_type}::from(value))]")
-            out.append(f"    #[bw(map = |value: &{rust_type}| {repr_type}::from(*value))]")
+            out.append(
+                f"    #[br(map = |value: {repr_type}| {rust_type}::from(value))]"
+            )
+            out.append(
+                f"    #[bw(map = |value: &{rust_type}| {repr_type}::from(*value))]"
+            )
         if gate:
             out.append(f"    #[br(if({gate}))]")
             out.append(f"    pub {field}: Option<{rust_type}>,")
@@ -188,30 +214,42 @@ def emit_command(c):
             out.append(f"    pub {field}: {rust_type},")
         offset += type_size(rust_type)
     if offset != c["fixed"]:
-        raise ValueError(f"{c['name']}: fields end at {offset:#x}, fixed part is {c['fixed']:#x}")
+        raise ValueError(
+            f"{c['name']}: fields end at {offset:#x}, fixed part is {c['fixed']:#x}"
+        )
 
     if tail_field:
         _, field, rust_type = tail_field
         per_item = " / 4" if c["tail"] == "Words" else ""
-        out.append(f"    #[br(count = tail_len(size, {fixed_read}).unwrap_or(0){per_item})]")
+        out.append(
+            f"    #[br(count = tail_len(size, {fixed_read}).unwrap_or(0){per_item})]"
+        )
         out.append(f"    pub {field}: {rust_type},")
     out.append("}")
     out.append("")
     out.append(f"impl {c['name']} {{")
-    out.append(f"    /// The length of the fixed part, including the 4-byte packet header.")
+    out.append(
+        "    /// The length of the fixed part, including the 4-byte packet header."
+    )
     out.append(f"    pub const FIXED: usize = {c['fixed']:#04x};")
     if gates:
         out.append("")
         out.append("    /// The length of the fixed part in save version `major`.")
         out.append("    pub fn fixed(major: u16) -> usize {")
-        out.append("        Self::FIXED" + "".join(
-            f" - if {cond} {{ 0 }} else {{ {type_size(f[2])} }}" for f, cond in gates))
+        out.append(
+            "        Self::FIXED"
+            + "".join(
+                f" - if {cond} {{ 0 }} else {{ {type_size(f[2])} }}"
+                for f, cond in gates
+            )
+        )
         out.append("    }")
     out.append("")
     out.append("    /// The length of the whole packet.")
     out.append("    pub fn packet_len(&self) -> usize {")
     fixed_self = "Self::FIXED" + "".join(
-        f" - self.{f[1]}.map_or({type_size(f[2])}, |_| 0)" for f, _ in gates)
+        f" - self.{f[1]}.map_or({type_size(f[2])}, |_| 0)" for f, _ in gates
+    )
     if c["tail"] == "None":
         out.append(f"        {fixed_self}")
     elif c["tail"] == "Words":
@@ -255,8 +293,9 @@ def emit_enum(name):
     return "\n".join(out)
 
 
-def main():
-    commands = parse(open(sys.argv[1]).read())
+def all_commands(source):
+    """genie's layouts with overrides applied, plus EXTRA_COMMANDS, by command byte."""
+    commands = parse(source)
     for byte, name in EXTRA_COMMANDS:
         assert all(c["byte"] != byte for c in commands), name
         commands.append(
@@ -271,19 +310,126 @@ def main():
             }
         )
     commands.sort(key=lambda c: c["byte"])
-    print("// Generated by scripts/gen_commands.py from genie-rec's de/command/generated.rs")
+    return commands
+
+
+BT_TYPES = {
+    "u8": "ubyte",
+    "i8": "byte",
+    "u16": "uint16",
+    "i16": "int16",
+    "u32": "uint32",
+    "i32": "int32",
+    "f32": "float",
+}
+
+
+def bt_field(rust_type, name):
+    """A 010 Editor declaration for a fixed-part field."""
+    m = re.fullmatch(r"\[u8; (\d+)\]", rust_type)
+    if m:
+        return f"ubyte {name}[{m.group(1)}];"
+    if rust_type in ENUMS:
+        return f"{rust_type} {name};"
+    return f"{BT_TYPES[rust_type]} {name};"
+
+
+def emit_bt(commands):
+    """The command packets as an 010 Editor template include (patterns/aoe2commands.bt)."""
+    out = [
+        "// Generated by scripts/gen_commands.py --bt from genie-rec's de/command/generated.rs",
+        "// (https://github.com/librematch/genie). Do not edit by hand.",
+        "//",
+        "// Fields that older save versions lack depend on VERSION_MAJOR, which the including",
+        "// template defines (the chapter header holding the version is compressed).",
+        "",
+    ]
+    for name, (repr_type, variants) in ENUMS.items():
+        out.append(f"enum <{BT_TYPES[repr_type]}> {name} {{")
+        out.extend(f"    {variant} = {value}," for value, variant in variants)
+        out.append("};")
+        out.append("")
+    for c in commands:
+        fields = c["fields"][1:]  # commp_id is in the packet header
+        tail = None
+        if c["tail"] != "None":
+            tail, fields = fields[-1], fields[:-1]
+        gates = [
+            (f, GATES[(c["name"], f[1])]) for f in fields if (c["name"], f[1]) in GATES
+        ]
+        if not fields and not tail:
+            continue
+        out.append(f"// {c['byte']:#04x}")
+        out.append(f"struct {c['name']} (uint16 size) {{")
+        if tail:
+            out.append(f"    local int fixed = {c['fixed']:#04x};")
+            for f, cond in gates:
+                out.append(
+                    f"    if (!({cond.replace('major', 'VERSION_MAJOR')})) fixed -= {type_size(f[2])};"
+                )
+        for _, field, rust_type in fields:
+            gate = GATES.get((c["name"], field))
+            if gate:
+                out.append(
+                    f"    if ({gate.replace('major', 'VERSION_MAJOR')}) {bt_field(rust_type, field)}"
+                )
+            else:
+                out.append(f"    {bt_field(rust_type, field)}")
+        if tail:
+            _, field, _ = tail
+            if c["tail"] == "Words":
+                out.append(
+                    f"    if (size + 4 > fixed) int32 {field}[(size + 4 - fixed) / 4];"
+                )
+            else:
+                out.append(
+                    f"    if (size + 4 > fixed) ubyte {field}[size + 4 - fixed];"
+                )
+        out.append("};")
+        out.append("")
+    out.append("struct Command {")
+    out.append("    ubyte command <format=hex>;")
+    out.append("    ubyte commp_id;")
+    out.append("    uint16 size;")
+    out.append("    switch (command) {")
+    for c in commands:
+        fields = c["fields"][1:]
+        if fields:
+            out.append(
+                f"        case {c['byte']:#04x}: {c['name']} {c['name'].lower()}(size); break;"
+            )
+        else:
+            out.append(f"        case {c['byte']:#04x}: break; // {c['name']}")
+    out.append("        default: if (size > 0) ubyte data[size]; break;")
+    out.append("    }")
+    out.append("};")
+    return "\n".join(out)
+
+
+def main():
+    commands = all_commands(Path(sys.argv[1]).read_text())
+    if sys.argv[2:] == ["--bt"]:
+        print(emit_bt(commands))
+        return
+    print(
+        "// Generated by scripts/gen_commands.py from genie-rec's de/command/generated.rs"
+    )
     print("// (https://github.com/librematch/genie). Do not edit by hand.")
     print()
     print("use binrw::binrw;")
     print("use serde::Serialize;")
     print()
-    print("/// Bytes after the fixed part of a packet whose size field is `size`, if it fits.")
+    print(
+        "/// Bytes after the fixed part of a packet whose size field is `size`, if it fits."
+    )
     print("fn tail_len(size: u16, fixed: usize) -> Option<usize> {")
     print("    (usize::from(size) + 4).checked_sub(fixed)")
     print("}")
     print()
     print("/// The size field of a packet with `tail` bytes after the fixed part.")
-    print("fn packet_size(fixed: usize, tail: usize) -> Result<u16, std::num::TryFromIntError> {")
+    print(
+        "fn packet_size(fixed: usize, tail: usize) -> Result<u16, std::num::TryFromIntError> {"
+    )
     print("    u16::try_from(fixed + tail - 4)")
     print("}")
     print()
@@ -291,7 +437,9 @@ def main():
     print("#[binrw]")
     print("#[derive(Serialize, Debug, Clone, PartialEq)]")
     print("///")
-    print("/// Read with the command byte already consumed (`command`), so choosing a variant")
+    print(
+        "/// Read with the command byte already consumed (`command`), so choosing a variant"
+    )
     print("/// never needs to rewind the reader.")
     print("#[br(import(command: u8, major: u16))]")
     print("#[allow(clippy::large_enum_variant)]")
@@ -303,7 +451,9 @@ def main():
             print(f"    {c['name']}(#[br(args(major))] {c['name']}),")
         else:
             print(f"    {c['name']}({c['name']}),")
-    print("    /// A command byte without a known layout, or a packet that does not fit its layout.")
+    print(
+        "    /// A command byte without a known layout, or a packet that does not fit its layout."
+    )
     print("    Unknown(#[br(args(command))] UnknownCommand),")
     print("}")
     print()

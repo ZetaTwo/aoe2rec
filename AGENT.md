@@ -39,8 +39,8 @@ upstream (aoe2ct/aoe2rec); work happens on the `roundtrip` branch.
   - rust: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets --locked --
     -D warnings`, `cargo build --workspace --locked`, `cargo test --workspace --locked`
   - wasm: `cargo build -p aoe2rec-js --target wasm32-unknown-unknown --locked`
-  - python (in `crates/aoe2rec-py`): `uvx ruff format --check python tests`,
-    `uvx ruff check python tests`, `uv run --locked pytest`
+  - python (in `crates/aoe2rec-py`): `uvx ruff format --check python tests ../../scripts`,
+    `uvx ruff check python tests ../../scripts`, `uv run --locked pytest`
   - dependencies: `cargo machete`, `cargo audit` (`chrono` is flagged unmaintained, a
     warning only)
 - Stage files explicitly and check `git status` before committing; running the scripts
@@ -55,8 +55,10 @@ upstream (aoe2ct/aoe2rec); work happens on the `roundtrip` branch.
   Never edit `commands.rs` by hand: change the genie input, `OVERRIDES` (layouts the
   corpus contradicts), `GATES` (fields missing in older save versions), `RENAMES`,
   `FIELD_ENUMS`/`ENUMS` or `EXTRA_COMMANDS` instead.
-  Fetch the input with
-  `gh api -H 'Accept: application/vnd.github.raw' repos/librematch/genie/contents/crates/formats/genie-rec/src/de/command/generated.rs`.
+  `--bt` writes `patterns/aoe2commands.bt` (the 010 template's command packets) from the
+  same tables; regenerate both together. Fetch the input (genie commit `c3672cd`) with
+  `gh api -H 'Accept: application/vnd.github.raw' 'repos/librematch/genie/contents/crates/formats/genie-rec/src/de/command/generated.rs?ref=c3672cd9c911f5f89ba089c46d12129979926c6c'`.
+  genie is AGPL-3.0 (this repo is MIT): do not vendor its files here.
 - `scripts/recwalk.py`: Python operation/packet walker for ad-hoc diagnostics.
 - `scripts/check_counts.py <genie generated.rs> <rec dirs>`: per command and save
   version, whether `num` matches the id count. A word tail absorbs 4-byte layout
@@ -148,6 +150,8 @@ upstream (aoe2ct/aoe2rec); work happens on the `roundtrip` branch.
 - Done: no seeking, enforced with `NoSeek` (see goal 3). `AIConfig` is a flag plus
   `Option<AIInfo>`; operations and commands dispatch on a pre-read tag; all 395 recs
   still round-trip.
-- Next: generate command structs into the 010 template, then continue step 4 by modeling
-  `RecHeader::rest` (remaining players' `PlayerInit`,
+- Done: the 010 template matches the Rust operation model and includes the generated
+  command packets (`patterns/aoe2commands.bt`, `VERSION_MAJOR` selects version-gated
+  fields). Not yet tested in 010 Editor itself.
+- Next: continue step 4 by modeling `RecHeader::rest` (remaining players' `PlayerInit`,
   map, objects), then step 6 (`minimal.rs`).
