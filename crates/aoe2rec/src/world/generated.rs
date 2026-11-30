@@ -4796,6 +4796,9 @@ pub struct WorldPlayer {
     pub bxs_runtime: Option<Box<BxsRuntime>>,
     /// unnamed in the binary
     /// the routine's closing marker
+    /// From 68.9, 8 bytes before the end marker (zero in the corpus).
+    #[br(if(ver >= SAVE_68_9))]
+    pub unknown_68_9: Option<[u8; 8]>,
     #[br(assert(end_marker == *b"\x0b", "temporary separator check: end_marker"))]
     pub end_marker: [u8; 1],
 }
@@ -4875,6 +4878,7 @@ impl Default for WorldPlayer {
             tribe_main_decision_ai_module: Default::default(),
             using_xs: Default::default(),
             bxs_runtime: Default::default(),
+            unknown_68_9: Default::default(),
             end_marker: *b"\x0b",
         }
     }
@@ -5081,6 +5085,9 @@ pub struct RgeMasterStaticObject {
     /// game: `mName`
     /// helper 0x140932010
     pub name: SigString,
+    /// From 68.9, 44 bytes after the name (16-bit -1s, zeros, f32 0.5s in the corpus).
+    #[br(if(ver >= SAVE_68_9))]
+    pub unknown_68_9: Option<[u8; 44]>,
 }
 
 impl Default for RgeMasterStaticObject {
@@ -5136,6 +5143,7 @@ impl Default for RgeMasterStaticObject {
             damage_sprite_num: Default::default(),
             damage_sprite: Default::default(),
             name: Default::default(),
+            unknown_68_9: Default::default(),
         }
     }
 }
@@ -5184,6 +5192,9 @@ pub struct RgeMasterMovingObject {
     /// game: `&obj_trail_spacing`
     /// read at 0x1410e6190
     pub obj_trail_spacing: u32,
+    /// From 68.9, 5 bytes follow the trail spacing (a zero byte and f32 1.0 in the corpus).
+    #[br(if(ver >= SAVE_68_9))]
+    pub unknown_68_9: Option<[u8; 5]>,
 }
 
 /// Read by `FUN_141062470` of the build.
@@ -5353,6 +5364,9 @@ pub struct RgeMasterActionObject {
     /// game: `&run_pattern`
     /// helper 0x140c94e10
     pub run_pattern: u8,
+    /// From 68.9 a byte follows the run pattern (0 in the corpus).
+    #[br(if(ver >= SAVE_68_9))]
+    pub unknown_68_9: Option<u8>,
 }
 
 impl Default for RgeMasterActionObject {
@@ -5368,6 +5382,7 @@ impl Default for RgeMasterActionObject {
             temp_sound_num_2: Default::default(),
             sound_event_event_id: vec![Default::default(); 2],
             run_pattern: Default::default(),
+            unknown_68_9: Default::default(),
         }
     }
 }
@@ -5607,6 +5622,9 @@ pub struct TribeMasterCombatObject {
     /// helper 0x140a90f60
     #[br(if(ver >= 0x426666))]
     pub train_location_entry_mod: Option<i16>,
+    /// From 68.9, 19 bytes at the end (zeros and -1s in the corpus).
+    #[br(if(ver >= SAVE_68_9))]
+    pub unknown_68_9: Option<[u8; 19]>,
 }
 
 impl Default for TribeMasterCombatObject {
@@ -5647,6 +5665,7 @@ impl Default for TribeMasterCombatObject {
             volley_yspread: Default::default(),
             volley_start_spread_adjustment: Default::default(),
             train_location_entry_mod: Some(Default::default()),
+            unknown_68_9: Default::default(),
         }
     }
 }
@@ -5757,6 +5776,9 @@ pub struct TribeMasterBuildingObject {
     /// game: `&open_close_sound_event.mEventId`
     /// helper 0x140b4b760
     pub open_close_sound_event_event_id: u32,
+    /// From 68.9, 52 bytes at the end (in the corpus: 00 84 00, sixteen 0xff, zeros, 01).
+    #[br(if(ver >= SAVE_68_9))]
+    pub unknown_68_9: Option<[u8; 52]>,
 }
 
 /// Read by `FUN_14162bef0` of the build.
@@ -9455,6 +9477,9 @@ pub struct WorldPlayerGaia {
     /// game: `update_time`
     /// read at 0x14167c082; named by the save's write of this member at 0x14167fe2e
     pub update_time: f32,
+    /// From 68.9, 4 bytes before update_nature (zero in the corpus; could also precede update_time).
+    #[br(if(ver >= SAVE_68_9))]
+    pub unknown_68_9: Option<[u8; 4]>,
     /// game: `update_nature`
     /// read at 0x14167c117; named by the save's write of this member at 0x14167ffbd
     pub update_nature: i32,
@@ -9508,6 +9533,7 @@ impl Default for WorldPlayerGaia {
         Self {
             world_player: Default::default(),
             update_time: Default::default(),
+            unknown_68_9: Default::default(),
             update_nature: Default::default(),
             creatures: vec![Default::default(); 5],
             next_wolf_attack_update_time: Default::default(),

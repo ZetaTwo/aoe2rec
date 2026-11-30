@@ -126,6 +126,12 @@ upstream (aoe2ct/aoe2rec); work happens on the `roundtrip` branch.
 - 67 appends 15 bytes to `UnitAiModule` (a byte, two f32 that look like a position, six
   zero bytes in the corpus; position within the struct inferred from zero runs, so
   check field values once more data parses) and one byte at the end of `World`.
+- 68.9 (unit definitions): 44 bytes after `RgeMasterStaticObject.name`, 5 after
+  `RgeMasterMovingObject.obj_trail_spacing`, 1 after `RgeMasterActionObject.run_pattern`,
+  19 at the end of `TribeMasterCombatObject`, 52 at the end of `TribeMasterBuildingObject`;
+  8 before `WorldPlayer.end_marker`, 4 in `WorldPlayerGaia` before `update_nature`.
+  `scratchpad`-style helpers used: trace both versions with `#[br(dbg)]`, align the traces
+  by field name, and dump the bytes where the offset delta changes.
 - 68 adds 8 bytes after `RgeCombatObject.hit_something_valid_for_charge_attack` (`03` and
   zeros in the corpus; may start one field earlier, at `capture_flag`, also 3) and a byte
   after `TribeCombatObject.skip_volley_attack`.
