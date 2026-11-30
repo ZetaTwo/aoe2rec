@@ -7753,7 +7753,9 @@ pub struct RgeActionAttack {
     pub short_val_3: u16,
     /// game: `short_val`
     /// read at 0x140a7ce9a; named by the save's write in the same place (0x140a80380, write at 0x140a8162e)
-    pub short_val_4: u16,
+    /// Not in 63 (only three shorts before the target position, nothing after it).
+    #[br(if(ver >= SAVE_64))]
+    pub short_val_4: Option<u16>,
     /// game: `lastTargetPositionX`
     /// read at 0x140a7cf3d; named by the save's write of this member at 0x140a817e5
     pub last_target_position_x: f32,
@@ -7765,10 +7767,12 @@ pub struct RgeActionAttack {
     pub last_target_position_z: f32,
     /// game: `interrupt_animation_at_frame`
     /// read at 0x140a7d0b9; named by the save's write of this member at 0x140a81d27
-    pub interrupt_animation_at_frame: i16,
+    #[br(if(ver >= SAVE_64))]
+    pub interrupt_animation_at_frame: Option<i16>,
     /// game: `short_val`
     /// read at 0x140a7d131; named by the save's write in the same place (0x140a80380, write at 0x140a81ef9)
-    pub short_val_5: u16,
+    #[br(if(ver >= SAVE_64))]
+    pub short_val_5: Option<u16>,
 }
 
 /// Read by `FUN_140a99480` of the build.
