@@ -126,6 +126,9 @@ upstream (aoe2ct/aoe2rec); work happens on the `roundtrip` branch.
 - 67 appends 15 bytes to `UnitAiModule` (a byte, two f32 that look like a position, six
   zero bytes in the corpus; position within the struct inferred from zero runs, so
   check field values once more data parses) and one byte at the end of `World`.
+- 68 adds 8 bytes after `RgeCombatObject.hit_something_valid_for_charge_attack` (`03` and
+  zeros in the corpus; may start one field earlier, at `capture_flag`, also 3) and a byte
+  after `TribeCombatObject.skip_volley_attack`.
 - 67 adds two bytes before the missile fields of `RgeMissileObject` (found from the true
   end of a projectile object: the next list's separator and sizes follow it).
 - 67 adds a byte after `RgeMasterMovingObject.obj_trail_options` (found by byte-diffing the
@@ -192,8 +195,7 @@ upstream (aoe2ct/aoe2rec); work happens on the `roundtrip` branch.
   command packets (`patterns/aoe2commands.bt`, `VERSION_MAJOR` selects version-gated
   fields). Not yet tested in 010 Editor itself.
 - In progress: step 4 via the world layout port (see "World layout"). Chapter headers
-  read and written back: 66.6 all; 67.2 and 68.0 to the objects (`PlayerObjects`), 68.9
-  to the end of Gaia's `WorldPlayer`, 66.3 to the scenario, 63/64 to the end of the game
-  options.
+  read and written back: 66.6 77/77, 67.2 107/110, 68.0 88/89; 68.9 to the end of Gaia's
+  `WorldPlayer`, 66.3 to the scenario, 63/64 to the end of the game options.
 - Next: extend the world layout to every version, then replace `RecHeader` with it (remaining players' `PlayerInit`,
   map, objects), then step 6 (`minimal.rs`).

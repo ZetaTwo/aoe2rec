@@ -8272,6 +8272,9 @@ pub struct RgeCombatObject {
     /// game: `mHitSomethingValidForChargeAttack`
     /// read at 0x14108a997
     pub hit_something_valid_for_charge_attack: u8,
+    /// From 68, 8 more bytes (3 then zeros in the corpus; could also start one field earlier).
+    #[br(if(ver >= SAVE_68))]
+    pub unknown_68: Option<[u8; 8]>,
     /// game: `numKillRewards`
     /// read at 0x14108ab72
     pub num_kill_rewards: i32,
@@ -8313,6 +8316,7 @@ impl Default for RgeCombatObject {
             large_object_radius: Default::default(),
             attack_count: Default::default(),
             hit_something_valid_for_charge_attack: Default::default(),
+            unknown_68: Default::default(),
             num_kill_rewards: Default::default(),
             kill_reward: Default::default(),
             object_trigger_flags_bits: Default::default(),
@@ -8778,6 +8782,9 @@ pub struct TribeCombatObject {
     /// game: `mSkipVolleyAttack`
     /// read at 0x1412251eb
     pub skip_volley_attack: u8,
+    /// From 68 a byte follows skip_volley_attack (0 in the corpus).
+    #[br(if(ver >= SAVE_68))]
+    pub unknown_68: Option<u8>,
 }
 
 impl Default for TribeCombatObject {
@@ -8837,6 +8844,7 @@ impl Default for TribeCombatObject {
             local_resource_store: Default::default(),
             conversion_rate: Default::default(),
             skip_volley_attack: Default::default(),
+            unknown_68: Default::default(),
         }
     }
 }
