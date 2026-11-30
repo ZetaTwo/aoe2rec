@@ -7607,6 +7607,9 @@ pub struct RgeActionMissile {
     /// game: `mProjectileData`
     /// read at 0x140a9ac7b; named by the save's write of this member at 0x140a9dca5
     pub projectile_data: [u8; 28],
+    /// From 67 an i32 follows the projectile data (the firing unit's id in the corpus).
+    #[br(if(ver >= SAVE_67))]
+    pub unknown_67: Option<i32>,
 }
 
 /// Read by `FUN_140a7c880` of the build.
@@ -9197,9 +9200,6 @@ pub struct RgeMissileObject {
     /// read by 0x141089880
     #[br(args(ver, num_players))]
     pub rge_combat_object: RgeCombatObject,
-    /// From 67 two bytes precede the missile fields (zero in the corpus).
-    #[br(if(ver >= SAVE_67))]
-    pub unknown_67: Option<[u8; 2]>,
     /// game: `max_range`
     /// read at 0x141140835
     pub max_range: f32,

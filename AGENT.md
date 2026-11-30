@@ -141,8 +141,9 @@ upstream (aoe2ct/aoe2rec); work happens on the `roundtrip` branch.
 - 68 adds 8 bytes after `RgeActionObject.speedup_value`, before the action list (game-start
   objects only show zeros between there and `capture_flag`; a moving unit in a later chapter
   pins it), and a byte after `TribeCombatObject.skip_volley_attack`.
-- 67 adds two bytes before the missile fields of `RgeMissileObject` (found from the true
-  end of a projectile object: the next list's separator and sizes follow it).
+- 67 appends an i32 to `RgeActionMissile` (the firing unit's id in the corpus). Found from
+  two projectiles in different chapters, one with and one without a flying action; an
+  earlier guess (2 bytes before the missile fields) fit only the one with the action.
 - 67 adds a byte after `RgeMasterMovingObject.obj_trail_options` (found by byte-diffing the
   same unit definition, `string_id` 21090, in a 66.6 and a 67.2 header with difflib).
 - Not yet used by `Savegame`; `RecHeader` and its raw `rest` still do the parsing.
@@ -207,7 +208,7 @@ upstream (aoe2ct/aoe2rec); work happens on the `roundtrip` branch.
   command packets (`patterns/aoe2commands.bt`, `VERSION_MAJOR` selects version-gated
   fields). Not yet tested in 010 Editor itself.
 - In progress: step 4 via the world layout port (see "World layout"). Chapter headers
-  read and written back: 66.3 11/11, 66.6 77/77, 67.2 107/110 (chapters 1, 5, 8 of the
-  multichapter rec fail), 68.0 89/89, 68.9 3/3; 63/64 to the end of the game options.
+  read and written back: every 66.3–68.9 header (290, including mid-game chapters); 63/64
+  only to the end of the game options.
 - Next: extend the world layout to every version, then replace `RecHeader` with it (remaining players' `PlayerInit`,
   map, objects), then step 6 (`minimal.rs`).
