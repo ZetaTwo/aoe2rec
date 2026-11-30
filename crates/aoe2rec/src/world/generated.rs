@@ -7329,7 +7329,10 @@ pub struct RgeStaticObject {
     pub unit_attackable_flag: u8,
     /// game: `mSelectObjectFlag`
     /// read at 0x1411a3b61
-    pub select_object_flag: u8,
+    /// Not in 63 (one of the four flags is missing; this one assumed, since the others read
+    /// as plausible values for every object).
+    #[br(if(ver >= SAVE_64))]
+    pub select_object_flag: Option<u8>,
     /// game: `mTempUnitGroupRemoval`
     /// read at 0x1411a3c2e
     pub temp_unit_group_removal: u8,
@@ -8426,19 +8429,25 @@ pub struct RgeCombatObject {
     pub kill_reward: Vec<RgeCombatObjectEntry1>,
     /// game: `mObjectTriggerFlags.m_bits`
     /// read at 0x14108af38
-    pub object_trigger_flags_bits: u32,
+    /// Not in 63: 19 bytes (all zero, no previous master id) are missing between attack_count and decay_timer; which fields is assumed.
+    #[br(if(ver >= SAVE_64))]
+    pub object_trigger_flags_bits: Option<u32>,
     /// game: `&previousMasterId`
     /// read at 0x14108b4c3
-    pub previous_master_id: u16,
+    #[br(if(ver >= SAVE_64))]
+    pub previous_master_id: Option<u16>,
     /// game: `&m_transformBackTimerMs`
     /// helper 0x140b4b760
-    pub transform_back_timer_ms: u32,
+    #[br(if(ver >= SAVE_64))]
+    pub transform_back_timer_ms: Option<u32>,
     /// game: `&m_specialAbilityDurationMs`
     /// helper 0x140b4b760
-    pub special_ability_duration_ms: u32,
+    #[br(if(ver >= SAVE_64))]
+    pub special_ability_duration_ms: Option<u32>,
     /// game: `&m_abilityActivatedTimeMs`
     /// helper 0x140b4b760
-    pub ability_activated_time_ms: u32,
+    #[br(if(ver >= SAVE_64))]
+    pub ability_activated_time_ms: Option<u32>,
     /// game: `&mProcessedKill`
     /// helper 0x140ccd170
     pub processed_kill: u8,
@@ -8766,7 +8775,9 @@ pub struct TribeCombatObject {
     pub next_volley: u8,
     /// game: `using_special_attack_animation`
     /// read at 0x14121f10a
-    pub using_special_attack_animation: u8,
+    /// Not in 63: 19 bytes (all zero, no previous master id) are missing between attack_count and decay_timer; which fields is assumed.
+    #[br(if(ver >= SAVE_64))]
+    pub using_special_attack_animation: Option<u8>,
     /// game: `attr_amt[i]`
     /// read at 0x14121fcbd
     #[br(count = 6)]
@@ -8926,7 +8937,9 @@ pub struct TribeCombatObject {
     pub conversion_rate: f32,
     /// game: `mSkipVolleyAttack`
     /// read at 0x1412251eb
-    pub skip_volley_attack: u8,
+    /// Not in 63.
+    #[br(if(ver >= SAVE_64))]
+    pub skip_volley_attack: Option<u8>,
     /// From 68 a byte follows skip_volley_attack (0 in the corpus).
     #[br(if(ver >= SAVE_68))]
     pub unknown_68: Option<u8>,
