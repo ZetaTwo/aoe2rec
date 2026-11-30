@@ -9164,10 +9164,12 @@ pub struct TribeBuildingObject {
     pub value_2: Vec<i16>,
     /// game: `localResearchedTechsSize`
     /// read at 0x1411e502f
-    pub local_researched_techs_size: u32,
+    /// Not before 66.
+    #[br(if(ver >= SAVE_66))]
+    pub local_researched_techs_size: Option<u32>,
     /// game: `value`
     /// read at 0x1411e5294
-    #[br(count = local_researched_techs_size as usize)]
+    #[br(count = local_researched_techs_size.unwrap_or(0) as usize)]
     pub value_3: Vec<i16>,
     /// game: `mIsOnMangroveShallows`
     /// read at 0x1411e532c
