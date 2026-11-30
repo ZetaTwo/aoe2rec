@@ -7169,7 +7169,8 @@ pub struct RgeStaticObject {
     /// read at 0x1411a00c3
     pub attributes_size: u16,
     /// a loop of 2 reads; named after its count `attributes_size`
-    #[br(count = attributes_size as usize)]
+    /// Before 66 the u16 is not followed by entries (2 with none in the corpus).
+    #[br(count = if ver >= SAVE_66 { attributes_size as usize } else { 0 })]
     pub attributes: Vec<RgeStaticObjectEntry1>,
     /// game: `mWorkerNum`
     /// read at 0x1411a0485
@@ -7890,10 +7891,13 @@ pub struct TribeActionMakeObj {
     pub unique_id: i32,
     /// game: `mTrainTime`
     /// read at 0x140acb48b; named by the save's write of this member at 0x140acfb7f
-    pub train_time: i16,
+    /// Not before 66 (as in the production queue entries).
+    #[br(if(ver >= SAVE_66))]
+    pub train_time: Option<i16>,
     /// game: `mButtonLocationId`
     /// read at 0x140acb501; named by the save's write of this member at 0x140acfd0f
-    pub button_location_id: i32,
+    #[br(if(ver >= SAVE_66))]
+    pub button_location_id: Option<i32>,
 }
 
 /// Read by `FUN_140ad0840` of the build.
@@ -8986,6 +8990,7 @@ impl Default for TribeCombatObject {
 #[binrw]
 #[derive(Debug, Clone, Default, PartialEq)]
 #[brw(little)]
+#[br(import(ver: u32))]
 pub struct TribeBuildingObjectEntry1 {
     /// game: `(mProductionQueue[i].mMasterUnitId)`
     /// read at 0x1411e169b
@@ -8998,10 +9003,13 @@ pub struct TribeBuildingObjectEntry1 {
     pub production_queue_tech_id: i16,
     /// game: `(mProductionQueue[i].mTrainTime)`
     /// read at 0x1411e1810
-    pub production_queue_train_time: i16,
+    /// Not before 66.
+    #[br(if(ver >= SAVE_66))]
+    pub production_queue_train_time: Option<i16>,
     /// game: `(mProductionQueue[i].mButtonLocationId)`
     /// read at 0x1411e187e
-    pub production_queue_button_location_id: i32,
+    #[br(if(ver >= SAVE_66))]
+    pub production_queue_button_location_id: Option<i32>,
     /// game: `(mProductionQueue[i].mCosts)`
     /// read at 0x1411e1994
     pub production_queue_costs: [u8; 24],
@@ -9082,7 +9090,7 @@ pub struct TribeBuildingObject {
     pub production_queue_size: i16,
     /// game: `mProductionQueue`
     /// a loop of 6 reads; named by the save's write in the same place (0x1411d72c0)
-    #[br(count = production_queue_size.max(0) as usize)]
+    #[br(count = production_queue_size.max(0) as usize, args { inner: (ver,) })]
     pub production_queue: Vec<TribeBuildingObjectEntry1>,
     /// game: `mProductionQueueCount`
     /// read at 0x1411e2326

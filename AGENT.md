@@ -137,6 +137,10 @@ upstream (aoe2ct/aoe2rec); work happens on the `roundtrip` branch.
   Objects before 66: no `curr_damage_percent`/`damaged_lately_timer`, no caption (ends after
   `caption_id`), buildings have no researched techs list. The trigger system has no
   `objectives_updated` (trigger version 4.1), and the world has no `water_def_index`.
+  Own definitions before 66: an i32 after `help_page_id` (a string id), 5 bytes instead of
+  the train location list. Tasks have no `enablement_resource_id`; production queue entries
+  and make-object actions have no `train_time`/`button_location_id`; the static object's
+  `attributes_size` u16 is not followed by entries.
 - 68.9 (unit definitions): 44 bytes after `RgeMasterStaticObject.name`, 5 after
   `RgeMasterMovingObject.obj_trail_spacing`, 1 after `RgeMasterActionObject.run_pattern`,
   19 at the end of `TribeMasterCombatObject`, 52 at the end of `TribeMasterBuildingObject`;
@@ -218,7 +222,7 @@ upstream (aoe2ct/aoe2rec); work happens on the `roundtrip` branch.
   command packets (`patterns/aoe2commands.bt`, `VERSION_MAJOR` selects version-gated
   fields). Not yet tested in 010 Editor itself.
 - In progress: step 4 via the world layout port (see "World layout"). Chapter headers
-  read and written back: every 66.3–68.9 header (290, including mid-game chapters); 63/64
-  only to the end of the game options.
+  read and written back: every 64.3–68.9 header (345, including mid-game chapters); 63.0
+  reaches the unit definitions.
 - Next: extend the world layout to every version, then replace `RecHeader` with it (remaining players' `PlayerInit`,
   map, objects), then step 6 (`minimal.rs`).
