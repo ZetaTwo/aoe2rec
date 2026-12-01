@@ -6,12 +6,15 @@
 //! With the `python` and `js` features, the summary types are Python and JavaScript classes
 //! (the `aoe2rec-py` and `aoe2rec-js` bindings enable them).
 
+// `wasm_bindgen(getter_with_clone)` clones every field in its getters, `Copy` ones too.
+#![cfg_attr(feature = "js", allow(clippy::clone_on_copy))]
+
 use std::collections::BTreeMap;
 use std::error::Error;
 use std::io::{self, Read, Seek};
 
 use binrw::io::NoSeek;
-use binrw::{binread, BinRead, BinReaderExt, Endian};
+use binrw::{binread, BinRead, Endian};
 use serde::{Deserialize, Serialize};
 
 use crate::commands::Resign;
@@ -261,7 +264,7 @@ struct Events {
 }
 
 fn read_u32<R: Read>(reader: &mut NoSeek<R>) -> binrw::BinResult<u32> {
-    reader.read_le()
+    u32::read_le(reader)
 }
 
 fn skip<R: Read>(reader: &mut R, len: u64) -> io::Result<()> {
