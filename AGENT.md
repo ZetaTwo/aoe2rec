@@ -51,6 +51,9 @@ upstream (aoe2ct/aoe2rec); work happens on the `roundtrip` branch.
 - `aoe2rec-tools check|roundtrip|commands <dirs|zips|files>`: parse, round-trip report
   (first differing header offset / operation per rec), and command decode stats (packets
   that fell back to `Command::Unknown`, by command byte and build).
+- `aoe2rec-tools json [--summary|--digest] <rec>`: a rec as JSON (the whole model is
+  ~30× the rec's size; `--digest` is what match summaries use). Replaces the former
+  `aoe2js` CLI; the `aoe2js_api` HTTP server was removed with it.
 - `aoe2rec-tools inflate <rec> <dir>`: each chapter's inflated header as
   `<dir>/<rec>.<chapter>.header`, for `patterns/aoe2header.bt` and byte dumps.
 - `cargo run -p dump-layout -- [--sort] [--json] <files|dirs>`: the structs and enums of

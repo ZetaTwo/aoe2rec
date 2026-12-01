@@ -1,5 +1,5 @@
 use std::collections::BTreeMap;
-use std::io::Read;
+use std::io::{Read, Write};
 use std::panic::{self, AssertUnwindSafe};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -64,6 +64,17 @@ enum Subcmd {
         /// Print the outcome for every rec
         #[arg(short, long)]
         verbose: bool,
+    },
+    /// Print a rec as JSON: the whole model, or a smaller part of it.
+    Json {
+        /// An .aoe2record file
+        rec: PathBuf,
+        /// Only the summary (header settings, teams, duration)
+        #[arg(long, conflicts_with = "digest")]
+        summary: bool,
+        /// The summary header, the players and every operation (what match summaries use)
+        #[arg(long)]
+        digest: bool,
     },
     /// Write each chapter's inflated header to `<dir>/<rec>.<chapter>.header`, for
     /// `patterns/aoe2header.bt`.
@@ -684,6 +695,20 @@ fn unpack(input: &Path, output: &Path) -> Result<(), Box<dyn std::error::Error>>
     Ok(())
 }
 
+fn json(rec: &Path, summary: bool, digest: bool) -> Result<(), Box<dyn std::error::Error>> {
+    let savegame = Savegame::from_file(rec)?;
+    let mut out = std::io::BufWriter::new(std::io::stdout().lock());
+    if summary {
+        serde_json::to_writer_pretty(&mut out, &savegame.get_summary())?;
+    } else if digest {
+        serde_json::to_writer_pretty(&mut out, &savegame.get_digest())?;
+    } else {
+        serde_json::to_writer_pretty(&mut out, &savegame)?;
+    }
+    writeln!(out)?;
+    Ok(())
+}
+
 fn inflate(rec: &Path, output: &Path) -> Result<(), Box<dyn std::error::Error>> {
     let data = std::fs::read(rec)?;
     let stem = rec.file_stem().unwrap_or_default().to_string_lossy();
@@ -722,6 +747,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 std::process::exit(1);
             }
         }
+        Subcmd::Json {
+            rec,
+            summary,
+            digest,
+        } => json(&rec, summary, digest)?,
         Subcmd::Inflate { rec, output } => inflate(&rec, &output)?,
         Subcmd::Unpack { input, output } => unpack(&input, &output)?,
     }
