@@ -220,6 +220,8 @@ can even apply to them is open, and the use is being discussed with genie's auth
   script, so the bytes could also belong to `World` after the runtime; a 188329 rec
   without XS settles it.
 - genie reads `GameOptions.game_speed` as a u32; it is an f32 (1.69).
+- `GameOptions.game_id`/`game_session_id` are GUIDs stored Windows-style (first three fields
+  little-endian): read so, they are version 4 UUIDs (`Uuid::from_bytes_le`).
 - The old header model's names map onto genie's: `color_id` is
   `PlayerInfo.scenario_player_index`, `civ_id` is
   `civilization_choice.specific_civilization_id`, the players are the first

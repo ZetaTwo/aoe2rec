@@ -16,6 +16,7 @@ use std::io::{self, Read, Seek};
 use binrw::io::NoSeek;
 use binrw::{binread, BinRead, Endian};
 use serde::{Deserialize, Serialize};
+use uuid::Uuid;
 
 use crate::commands::Resign;
 use crate::world::ai_expert::{AiExpertEngine, AiExpertState};
@@ -206,7 +207,8 @@ struct ChatJson {
 }
 
 /// The start of the world, up to the recording player. The AI scripts, when the game has
-/// AI players, come first.
+/// AI players, come first. The fields after them restate the start of `BaseWorld` (a full
+/// `BaseWorld` read would go on into the map); keep the two in step.
 #[binread]
 #[br(little, import(ver: u32))]
 struct WorldStart {
@@ -551,15 +553,8 @@ fn diplomacy(teams: &[Team], players: usize) -> (String, String) {
     (kind.to_string(), sizes)
 }
 
-/// A GUID's 16 bytes as `xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx`, in stored order.
+/// A GUID as `xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx`. The game stores it Windows-style (the
+/// first three fields little-endian): read that way, the ids are version 4 UUIDs.
 fn guid(bytes: &[u8; 16]) -> String {
-    let hex: String = bytes.iter().map(|b| format!("{b:02x}")).collect();
-    format!(
-        "{}-{}-{}-{}-{}",
-        &hex[..8],
-        &hex[8..12],
-        &hex[12..16],
-        &hex[16..20],
-        &hex[20..]
-    )
+    Uuid::from_bytes_le(*bytes).hyphenated().to_string()
 }
