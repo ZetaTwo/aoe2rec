@@ -1,0 +1,3844 @@
+//------------------------------------------------
+//--- 010 Editor v16.0 Binary Template
+//
+//      File: aoe2header.bt
+//   Purpose: Age of Empires II: DE chapter header, inflated (the save-game file header and
+//            the world: map, players, unit definitions, objects, triggers, AI)
+//  Category: Game
+//------------------------------------------------
+//
+// Mirrors crates/aoe2rec/src/world/ (one struct per Rust struct, same names and fields);
+// keep the two in sync. Ported once from the Rust layout (2026-12-01) and maintained by hand.
+//
+// A rec's chapter headers are raw-deflate compressed, which a template cannot inflate: write
+// them out with `aoe2rec-tools inflate <rec> <dir>` and run this template on those files.
+//
+// The save version (16.16, as the Rust gates compare it) is read from the file header into
+// VER. A Rust `Option` field is an `if`; a list with arguments per entry is a loop, which 010
+// turns into an array of the repeated declarations.
+
+LittleEndian();
+
+local uint32 VER = 0;
+const uint32 SAVE_64 = 64 << 16;
+const uint32 SAVE_66 = 66 << 16;
+const uint32 SAVE_66_6 = (66 << 16) | 39321;
+const uint32 SAVE_67 = 67 << 16;
+const uint32 SAVE_68 = 68 << 16;
+const uint32 SAVE_68_9 = (68 << 16) | 58982;
+
+int64 max0(int64 value) {
+    return value < 0 ? 0 : value;
+}
+
+// The value shapes (crates/aoe2rec/src/world/shapes.rs).
+
+// Two u16, the signature 0x0a60 and the length, in either order, then that many bytes.
+typedef struct {
+    uint16 first;
+    uint16 second;
+    local uint16 len = first == 0x0a60 ? second : first;
+    if (len > 0) char text[len];
+} SigString <read=SigStringText>;
+
+string SigStringText(SigString &value) {
+    if (value.len > 0) return value.text;
+    return "";
+}
+
+typedef struct {
+    uint16 len;
+    if (len > 0) char text[len];
+} LenString16 <read=LenString16Text>;
+
+string LenString16Text(LenString16 &value) {
+    if (value.len > 0) return value.text;
+    return "";
+}
+
+typedef struct {
+    uint32 len;
+    if (len > 0) char text[len];
+} LenString32 <read=LenString32Text>;
+
+string LenString32Text(LenString32 &value) {
+    if (value.len > 0) return value.text;
+    return "";
+}
+
+struct LenVec32_int32 {
+    uint32 count;
+    if (count > 0) int32 values[count];
+};
+
+struct LenVec32_int64 {
+    uint32 count;
+    if (count > 0) int64 values[count];
+};
+
+// The layout, each struct after the ones it holds.
+
+struct RgeAction;
+
+struct ActionHeroPower (int64 p_num_players) {
+    RgeAction rge_action(p_num_players);
+    uint16 charge_kind;
+    int16 charge_kind_2;
+    float charge_event;
+    uint16 special_sprite_id;
+    ubyte single_attack_transform;
+    int32 ai_action;
+    int32 ai_order;
+    int32 ai_target_id;
+    uint32 x;
+    uint32 y;
+    uint32 z;
+};
+
+struct RgeActionAttack (int64 p_num_players) {
+    RgeAction rge_action(p_num_players);
+    float range;
+    float min_range;
+    int16 missile_id;
+    int16 frame_delay;
+    ubyte need_to_attack;
+    ubyte was_same_owner;
+    ubyte indirect_fire_flag;
+    uint16 short_val;
+    uint16 short_val_2;
+    uint16 short_val_3;
+    if (VER >= SAVE_64) uint16 short_val_4;
+    float last_target_position_x;
+    float last_target_position_y;
+    float last_target_position_z;
+    if (VER >= SAVE_64) int16 interrupt_animation_at_frame;
+    if (VER >= SAVE_64) uint16 short_val_5;
+};
+
+struct RgeActionEnter (int64 p_num_players) {
+    RgeAction rge_action(p_num_players);
+    uint32 first_time_enter;
+};
+
+struct RgeActionGather (int64 p_num_players) {
+    RgeAction rge_action(p_num_players);
+    int32 target_kind;
+    ubyte number_stops;
+    ubyte current_stop;
+    float time_per_stop;
+    float time_at_current_stop;
+    float last_stop_x;
+    float last_stop_y;
+    float farm_x;
+    float farm_y;
+    float gather_x;
+    float gather_y;
+};
+
+struct RgeActionMake (int64 p_num_players) {
+    RgeAction rge_action(p_num_players);
+    float work_timer;
+};
+
+struct RgeActionMissile (int64 p_num_players) {
+    RgeAction rge_action(p_num_players);
+    float velocity_x;
+    float velocity_y;
+    float velocity_z;
+    float ballistic_velocity;
+    float ballistic_acceleration;
+    float distance;
+    ubyte hussite_collsion;
+    int32 hussite_wagon_id;
+    ubyte interacted_with_agility;
+    ubyte projectile_data[28];
+    if (VER >= SAVE_67) int32 unknown_67;
+};
+
+struct RgeActionMoveTo (int64 p_num_players) {
+    RgeAction rge_action(p_num_players);
+    float range;
+    if (VER < SAVE_68) ubyte movement_wait_state;
+    if (VER < SAVE_68) float timer;
+    if (VER < SAVE_68) uint32 default_wait_time;
+};
+
+struct RgeActionByKind (int16 p_action_kind, int64 p_num_players) {
+    if (p_action_kind == 1) RgeActionMoveTo rge_action_move_to(p_num_players);
+    if (p_action_kind == 3) RgeActionEnter rge_action_enter(p_num_players);
+    if (p_action_kind == 4) RgeAction rge_action_explore(p_num_players);
+    if (p_action_kind == 5) RgeActionGather rge_action_gather(p_num_players);
+    if (p_action_kind == 8) RgeActionMissile rge_action_missile(p_num_players);
+    if (p_action_kind == 9) RgeActionAttack rge_action_attack(p_num_players);
+    if (p_action_kind == 10) RgeAction rge_action_bird(p_num_players);
+    if (p_action_kind == 13) RgeAction rge_action_guard(p_num_players);
+    if (p_action_kind == 21) RgeActionMake rge_action_make(p_num_players);
+    if (p_action_kind == 126) ActionHeroPower action_hero_power(p_num_players);
+};
+
+struct TribeActionArtifact (int64 p_num_players) {
+    RgeAction rge_action(p_num_players);
+    ubyte automove_livestock;
+};
+
+struct TribeActionBuild (int64 p_num_players) {
+    RgeAction rge_action(p_num_players);
+    int32 added_to_num_builders;
+};
+
+struct TribeActionConvert (int64 p_num_players) {
+    RgeAction rge_action(p_num_players);
+    ubyte was_same_owner;
+    float required_range;
+    float total_timer;
+    ubyte target_locked;
+    ubyte save_own_master;
+    float save_speed;
+    float last_target_xpoint;
+    float last_target_ypoint;
+    int32 saved_target_id;
+};
+
+struct TribeActionDiscoveryArtifact (int64 p_num_players) {
+    RgeAction rge_action(p_num_players);
+    if (p_num_players > 0) ubyte flags[p_num_players];
+};
+
+struct TribeActionGather (int64 p_num_players) {
+    RgeAction rge_action(p_num_players);
+    int32 target_kind;
+};
+
+struct TribeActionHousing (int64 p_num_players) {
+    RgeAction rge_action(p_num_players);
+    int32 unique_id;
+};
+
+struct TribeActionHunt (int64 p_num_players) {
+    RgeAction rge_action(p_num_players);
+    int32 target_kind;
+    uint32 moved_sheep;
+    uint16 sheep_still_time;
+    uint32 sheep_start_x;
+    uint32 sheep_start_y;
+    uint32 sheep_drop_site_id;
+};
+
+struct TribeActionMakeObj (int64 p_num_players) {
+    RgeAction rge_action(p_num_players);
+    int16 obj_id;
+    float work_done;
+    int32 unique_id;
+    if (VER >= SAVE_66) int16 train_time;
+    if (VER >= SAVE_66) int32 button_location_id;
+};
+
+struct TribeActionMakeTech (int64 p_num_players) {
+    RgeAction rge_action(p_num_players);
+    int16 tech_id;
+    int32 unique_id;
+    float research_progress;
+    uint32 actual_start_time;
+};
+
+struct TribeActionOffboardTrade (int64 p_num_players) {
+    RgeAction rge_action(p_num_players);
+    int32 trade_route_being_used;
+    int32 trade_route_being_explored;
+};
+
+struct TribeActionPack (int64 p_num_players) {
+    RgeAction rge_action(p_num_players);
+    int32 unique_id;
+    ubyte pack_status;
+    float timer;
+};
+
+struct TribeActionRepair (int64 p_num_players) {
+    RgeAction rge_action(p_num_players);
+    ubyte save_target_command_flag;
+    int32 added_to_num_builders;
+};
+
+struct TribeActionTrade (int64 p_num_players) {
+    RgeAction rge_action(p_num_players);
+    ubyte trade_attribute;
+    float trade_left;
+    float total_trade;
+    float pick_up_x;
+    float pick_up_y;
+    int16 converted_resource;
+    float conversion_rate;
+};
+
+struct TribeActionUnitTransform (int64 p_num_players) {
+    RgeAction rge_action(p_num_players);
+    int32 transform_id;
+};
+
+struct TribeActionUnpack (int64 p_num_players) {
+    RgeAction rge_action(p_num_players);
+    int32 unique_id;
+    ubyte unpack_status;
+    float range;
+    float timer;
+};
+
+struct TribeActionWaitSolidify (int64 p_num_players) {
+    RgeAction rge_action(p_num_players);
+    int32 target_building_id;
+};
+
+struct TribeActionWonder (int64 p_num_players) {
+    RgeAction rge_action(p_num_players);
+    float wonder_time;
+    ubyte hun_bonus;
+};
+
+struct Action (int16 p_action_kind, int64 p_num_players) {
+    if (p_action_kind == 3) RgeActionEnter rge_action_enter(p_num_players);
+    if (!(p_action_kind == 3 || p_action_kind == 12 || p_action_kind == 14 || p_action_kind == 101 || p_action_kind == 102 || p_action_kind == 103 || p_action_kind == 104 || p_action_kind == 105 || p_action_kind == 106 || p_action_kind == 107 || p_action_kind == 108 || p_action_kind == 110 || p_action_kind == 111 || p_action_kind == 120 || p_action_kind == 121 || p_action_kind == 122 || p_action_kind == 123 || p_action_kind == 124 || p_action_kind == 125 || p_action_kind == 131 || p_action_kind == 132 || p_action_kind == 133 || p_action_kind == 134 || p_action_kind == 135 || p_action_kind == 136 || p_action_kind == 149 || p_action_kind == 154)) RgeActionByKind rge_action_by_kind(p_action_kind, p_num_players);
+    if (p_action_kind == 12) RgeAction rge_action_transport(p_num_players);
+    if (p_action_kind == 14) RgeAction rge_action_transport_over_wall(p_num_players);
+    if (p_action_kind == 101) TribeActionBuild tribe_action_build(p_num_players);
+    if (p_action_kind == 102) TribeActionMakeObj tribe_action_make_obj(p_num_players);
+    if (p_action_kind == 103) TribeActionMakeTech tribe_action_make_tech(p_num_players);
+    if (p_action_kind == 104) TribeActionConvert tribe_action_convert(p_num_players);
+    if (p_action_kind == 105) RgeAction tribe_action_heal(p_num_players);
+    if (p_action_kind == 106) TribeActionRepair tribe_action_repair(p_num_players);
+    if (p_action_kind == 107) TribeActionArtifact tribe_action_artifact(p_num_players);
+    if (p_action_kind == 108) TribeActionDiscoveryArtifact tribe_action_discovery_artifact(p_num_players);
+    if (p_action_kind == 110) TribeActionHunt tribe_action_hunt(p_num_players);
+    if (p_action_kind == 111) TribeActionTrade tribe_action_trade(p_num_players);
+    if (p_action_kind == 120) TribeActionWonder tribe_action_wonder(p_num_players);
+    if (p_action_kind == 121) RgeAction tribe_action_farm(p_num_players);
+    if (p_action_kind == 122) TribeActionGather tribe_action_gather(p_num_players);
+    if (p_action_kind == 123) TribeActionHousing tribe_action_housing(p_num_players);
+    if (p_action_kind == 124) TribeActionPack tribe_action_pack(p_num_players);
+    if (p_action_kind == 125) TribeActionUnpack tribe_action_unpack(p_num_players);
+    if (p_action_kind == 131) TribeActionOffboardTrade tribe_action_offboard_trade(p_num_players);
+    if (p_action_kind == 132) RgeAction tribe_action_pickup_relic(p_num_players);
+    if (p_action_kind == 133) RgeAction tribe_action_charge(p_num_players);
+    if (p_action_kind == 134) TribeActionUnitTransform tribe_action_unit_transform(p_num_players);
+    if (p_action_kind == 135) RgeAction tribe_action_capture(p_num_players);
+    if (p_action_kind == 136) RgeAction tribe_action_deliver_relic(p_num_players);
+    if (p_action_kind == 149) RgeAction tribe_action_shepherd(p_num_players);
+    if (p_action_kind == 154) TribeActionWaitSolidify tribe_action_wait_solidify(p_num_players);
+};
+
+struct ActionListEntry1 (int64 p_num_players) {
+    int16 action_kind;
+    if (action_kind != 0) Action action(action_kind, p_num_players);
+};
+
+struct ActionList (int64 p_num_players) {
+    local int64 _kind;
+    // Entries until one of kind 0, that one included.
+    do {
+        _kind = ReadShort(FTell());
+        ActionListEntry1 action_kind_list(p_num_players);
+    } while (_kind != 0);
+};
+
+struct RgeAction (int64 p_num_players) {
+    ubyte state;
+    int32 long_val;
+    int32 long_val_2;
+    int32 target_id;
+    int32 target2_id;
+    float target_x;
+    float target_y;
+    float target_z;
+    float timer;
+    ubyte target_moved_state;
+    int16 short_val;
+    ubyte sub_action_value;
+    ActionList sub_actions(p_num_players);
+    int16 short_val_2;
+};
+
+struct TribeInformationAiModuleEntry1 (int32 p_xsize_value) {
+    if (p_xsize_value > 0) if (max0(p_xsize_value) > 0) ubyte row_value[max0(p_xsize_value)];
+};
+
+struct TribeInformationAiModule {
+    local int64 _i;
+    int32 xsize_value;
+    int32 ysize_value;
+    int32 xreference_point_value;
+    int32 yreference_point_value;
+    ubyte unchangeable_limit_value;
+    for (_i = 0; _i < max0(ysize_value); _i++) TribeInformationAiModuleEntry1 row_value(xsize_value);
+};
+
+struct MainDecisionAiModule {
+    ubyte unknown_before_unnamed_at_0x140b43817[2];
+    uint32 unnamed_at_0x140b43817;
+    if (unnamed_at_0x140b43817 > 0) uint32 unnamed_at_0x140b438cd[unnamed_at_0x140b43817];
+    ubyte end_marker[2];
+};
+
+struct BuildAiModuleEntry1 {
+    ubyte unknown_before_unnamed_at_0x140b27ea5[2];
+    uint32 unnamed_at_0x140b27ea5;
+    if (unnamed_at_0x140b27ea5 > 0) ubyte unnamed_at_0x140b27f55[unnamed_at_0x140b27ea5];
+    uint32 unnamed_at_0x140b28019;
+    uint32 unnamed_at_0x140b280c2;
+    uint32 unnamed_at_0x140b28171;
+    uint32 unnamed_at_0x140b28223;
+    uint32 unnamed_at_0x140b282d5;
+    uint32 unnamed_at_0x140b2838b;
+    uint32 unnamed_at_0x140b28441;
+    uint32 unnamed_at_0x140b284f7;
+    uint32 unnamed_at_0x140b285ad;
+    uint32 unnamed_at_0x140b28663;
+    uint32 unnamed_at_0x140b28719;
+    uint32 unnamed_at_0x140b287cf;
+    uint32 unnamed_at_0x140b28885;
+    uint32 unnamed_at_0x140b2893b;
+    uint32 unnamed_at_0x140b289be;
+    uint32 unnamed_at_0x140b28a41;
+    uint32 unnamed_at_0x140b28ac4;
+    uint32 unnamed_at_0x140b28b47;
+    uint32 unnamed_at_0x140b28bca;
+    uint32 unnamed_at_0x140b28c4d;
+    uint32 unnamed_at_0x140b28cda;
+    uint32 unnamed_at_0x140b28d5d;
+    ubyte unnamed_at_0x140b28de0;
+    ubyte unnamed_at_0x140b28e74;
+    uint32 unnamed_at_0x140b29065;
+    ubyte unnamed_at_0x140b290e8;
+    ubyte unnamed_at_0x140b2916b;
+};
+
+struct BuildAiModule {
+    ubyte unknown_before_unnamed_at_0x140b27738[2];
+    uint32 unnamed_at_0x140b27738;
+    uint32 unnamed_at_0x140b277d5;
+    if (unnamed_at_0x140b277d5 > 0) ubyte unnamed_at_0x140b27877[unnamed_at_0x140b277d5];
+    uint32 unnamed_at_0x140b27901;
+    if (unnamed_at_0x140b27901 > 0) ubyte unnamed_at_0x140b2797d[unnamed_at_0x140b27901];
+    uint32 unnamed_at_0x140b27a07;
+    if (unnamed_at_0x140b27a07 > 0) ubyte unnamed_at_0x140b27a83[unnamed_at_0x140b27a07];
+    uint32 unnamed_at_0x140b27b0d;
+    if (unnamed_at_0x140b27b0d > 0) ubyte unnamed_at_0x140b27b89[unnamed_at_0x140b27b0d];
+    ubyte unknown_before_unnamed_0x578[2];
+    uint32 unnamed_0x578;
+    uint32 ai_marker1;
+    if (ai_marker1 > 0) BuildAiModuleEntry1 unnamed_list_at_0x140b27df1[ai_marker1] <optimize=false>;
+    ubyte end_marker[2];
+};
+
+struct TribeBuildAiModule {
+    BuildAiModule build_ai_module;
+    ubyte unknown_before_unnamed_at_0x140b45a99[2];
+    if (9000 > 0) uint32 unnamed_at_0x140b45a99[9000];
+    if (9000 > 0) ubyte unnamed_at_0x140b45b68[9000];
+    uint32 unnamed_0x9268;
+    uint32 unnamed_0x926c;
+    ubyte end_marker[2];
+};
+
+struct ConstructionAiModuleEntry1 {
+    uint32 unnamed_at_0x140b3423c;
+    if (unnamed_at_0x140b3423c > 0) ubyte unnamed_at_0x140b342f8[unnamed_at_0x140b3423c];
+    uint32 unnamed_at_0x140b343ce;
+    uint32 unnamed_at_0x140b34489;
+    uint32 unnamed_at_0x140b34544;
+    uint32 unnamed_at_0x140b345fc;
+    uint32 unnamed_at_0x140b346ae;
+    uint32 unnamed_at_0x140b34760;
+    uint32 unnamed_at_0x140b34814;
+    uint32 unnamed_at_0x140b348c8;
+    uint32 unnamed_at_0x140b34982;
+    uint32 unnamed_at_0x140b34a3f;
+    uint32 unnamed_at_0x140b34afc;
+    uint32 unnamed_at_0x140b34bb9;
+    uint32 unnamed_at_0x140b34c76;
+};
+
+struct ConstructionAiModuleEntry2 {
+    uint32 unnamed_at_0x140b34fcc;
+    if (unnamed_at_0x140b34fcc > 0) ubyte unnamed_at_0x140b35088[unnamed_at_0x140b34fcc];
+    uint32 unnamed_at_0x140b3515e;
+    uint32 unnamed_at_0x140b35219;
+    uint32 unnamed_at_0x140b352d4;
+    uint32 unnamed_at_0x140b3538f;
+    uint32 unnamed_at_0x140b3544a;
+    uint32 unnamed_at_0x140b35505;
+    uint32 unnamed_at_0x140b355c2;
+    uint32 unnamed_at_0x140b3567f;
+    uint32 unnamed_at_0x140b3573c;
+    uint32 unnamed_at_0x140b357f9;
+    uint32 unnamed_at_0x140b358b6;
+    uint32 unnamed_at_0x140b3590b;
+    uint32 unnamed_at_0x140b35960;
+};
+
+struct ConstructionAiModule {
+    ubyte unknown_before_unnamed_0xb0[2];
+    int32 unnamed_0xb0;
+    uint32 unnamed_at_0x140b33de2;
+    if (unnamed_at_0x140b33de2 > 0) ubyte unnamed_at_0x140b33e90[unnamed_at_0x140b33de2];
+    uint32 unnamed_0x1f8;
+    uint32 unnamed_0x1fc;
+    uint32 unnamed_0x200;
+    uint32 unnamed_0x204;
+    uint32 unnamed_0x208;
+    ubyte marker[2];
+    if (max0(unnamed_0xb0) > 0) ConstructionAiModuleEntry1 unnamed_list_at_0x140b3423c[max0(unnamed_0xb0)] <optimize=false>;
+    ubyte unknown_before_unnamed_0x148[2];
+    int32 unnamed_0x148;
+    if (max0(unnamed_0x148) > 0) ConstructionAiModuleEntry2 unnamed_list_at_0x140b34fcc[max0(unnamed_0x148)] <optimize=false>;
+    ubyte end_marker[2];
+};
+
+struct DiplomacyAiModuleEntry1 {
+    uint32 unnamed_at_0x140b4096f;
+    uint32 unnamed_at_0x140b40a0f;
+    ubyte ai_marker3;
+};
+
+struct DiplomacyAiModule {
+    ubyte unknown_before_ai_marker3[2];
+    if (10 > 0) DiplomacyAiModuleEntry1 ai_marker3[10] <optimize=false>;
+    ubyte end_marker[2];
+};
+
+struct EmotionalAiModule {
+    ubyte unknown_before_unnamed_at_0x140b42ad1[2];
+    if (6 > 0) uint32 unnamed_at_0x140b42ad1[6];
+    ubyte end_marker[2];
+};
+
+struct Unnamed140c6f9e0 {
+    ubyte unknown_before_unnamed_0x8[2];
+    uint32 unnamed_0x8;
+    uint32 unnamed_at_0x140c6fb6d;
+    uint32 unnamed_0xc;
+    uint32 unnamed_0x10;
+    uint32 unnamed_0x14;
+    uint32 unnamed_0x18;
+    uint32 unnamed_0x1c;
+    uint32 unnamed_0x20;
+    uint32 unnamed_0x24;
+    uint32 unnamed_0x28;
+    uint32 unnamed_0x2c;
+    uint32 unnamed_0x30;
+    uint32 unnamed_0x34;
+    uint32 unnamed_0x38;
+    uint32 unnamed_0x3c;
+    ubyte end_marker[2];
+};
+
+struct Unnamed140c6d5d0 {
+    ubyte unknown_before_unnamed_at_0x140c6d71c[2];
+    uint32 unnamed_at_0x140c6d71c;
+    if (unnamed_at_0x140c6d71c > 0) uint32 unnamed_at_0x140c6d888[unnamed_at_0x140c6d71c];
+    uint32 unnamed_0x30;
+    uint32 unnamed_0x34;
+    uint32 unnamed_0x38;
+    uint32 unnamed_0x3c;
+    Unnamed140c6f9e0 unnamed140c6f9e0;
+    ubyte end_marker[2];
+};
+
+struct Unnamed140c697e0Entry1 {
+    int32 num;
+    if (num > 0) if (max0(num) > 0) uint32 unit_id[max0(num)];
+};
+
+struct Unnamed140c697e0 {
+    ubyte unknown_before_unnamed140c6f9e0[2];
+    Unnamed140c6f9e0 unnamed140c6f9e0;
+    if (2 > 0) Unnamed140c6d5d0 unnamed140c6d5d0[2] <optimize=false>;
+    if (20 > 0) Unnamed140c697e0Entry1 unnamed_list_at_0x140c69be4[20] <optimize=false>;
+    uint32 unnamed_0x3c8;
+    ubyte end_marker[2];
+};
+
+struct TribeResourceAiModule {
+    ubyte unknown_before_unnamed_0xb8[2];
+    uint32 unnamed_0xb8;
+    ubyte end_marker[2];
+};
+
+struct AiStdString {
+    uint32 string_length;
+    if ((string_length & 4294967295) > 0) ubyte text[(string_length & 4294967295)];
+};
+
+struct TribeStrategyAiState {
+    ubyte unknown_before_unnamed_0xb8[2];
+    uint32 unnamed_0xb8;
+    uint32 unnamed_0xd8;
+    uint32 unnamed_0xe0;
+    uint32 unnamed_0xe4;
+    ubyte unnamed_0xe8[16];
+    ubyte unnamed_0xf8[16];
+    uint32 unnamed_0x108;
+    uint32 unnamed_0x10c;
+    uint32 unnamed_0x110;
+    uint32 unnamed_0x968;
+    ubyte unknown_before_ai_std_string[2];
+    AiStdString ai_std_string;
+    uint32 unnamed_at_0x140ba7142;
+    if (unnamed_at_0x140ba7142 > 0) uint32 unnamed_at_0x140ba71cd[unnamed_at_0x140ba7142];
+    uint32 unnamed_at_0x140ba728a;
+    if (unnamed_at_0x140ba728a > 0) uint32 unnamed_at_0x140ba731b[unnamed_at_0x140ba728a];
+    uint32 unnamed_at_0x140ba73d8;
+    if (unnamed_at_0x140ba73d8 > 0) uint32 unnamed_at_0x140ba746b[unnamed_at_0x140ba73d8];
+    uint32 unnamed_0x978;
+    ubyte end_marker[2];
+};
+
+struct TradeAiModule {
+    ubyte end_marker[4];
+};
+
+struct TribeInformationAiStateEntry7 {
+    uint32 unnamed_at_0x140b5085b;
+    uint32 unnamed_at_0x140b50a38;
+    uint32 unnamed_at_0x140b50ad0;
+    ubyte unnamed_at_0x140b50b68;
+    uint32 unnamed_at_0x140b50c00;
+    ubyte unnamed_at_0x140b50c9a;
+    ubyte unnamed_at_0x140b50d34;
+    ubyte unnamed_at_0x140b50dce;
+    ubyte unnamed_at_0x140b50e68;
+    uint32 unnamed_at_0x140b50f02;
+    uint32 unnamed_at_0x140b50f9c;
+};
+
+struct InformationList (int32 p_count) {
+    if (!(p_count == 0)) if (max0(p_count) > 0) TribeInformationAiStateEntry7 unnamed_list_at_0x140b5085b[max0(p_count)] <optimize=false>;
+};
+
+struct TribeInformationAiStateEntry10 {
+    uint32 unnamed_at_0x140b51c1a;
+    ubyte unnamed_at_0x140b51c5f[12];
+    uint32 unnamed_at_0x140b51ca4;
+    uint32 unnamed_at_0x140b51ce9;
+    uint32 unnamed_at_0x140b51d2e;
+    uint32 unnamed_at_0x140b51d83;
+    ubyte unnamed_at_0x140b51dc8[12];
+};
+
+struct TribeInformationAiStateEntry11 {
+    uint16 unnamed_at_0x140b51eae;
+    uint32 unnamed_at_0x140b51ef3;
+};
+
+struct TribeInformationAiStateEntry12 {
+    uint32 unnamed_at_0x140b520bc;
+    uint32 unnamed_at_0x140b52101;
+    uint32 unnamed_at_0x140b52146;
+};
+
+struct TribeInformationAiStateEntry1 {
+    uint32 unnamed_at_0x140b4d3e2;
+    uint32 unnamed_at_0x140b4d4a3;
+};
+
+struct TribeInformationAiStateEntry2 {
+    if (4 > 0) TribeInformationAiStateEntry1 unnamed_list_at_0x140b4d3e2[4] <optimize=false>;
+};
+
+struct TribeInformationAiStateEntry3 {
+    uint32 unnamed_at_0x140b4d74e;
+    if (unnamed_at_0x140b4d74e > 0) if (unnamed_at_0x140b4d74e > 0) uint32 unnamed_at_0x140b4d810[unnamed_at_0x140b4d74e];
+};
+
+struct TribeInformationAiStateEntry4 {
+    uint32 unnamed_at_0x140b4dd9c;
+    uint16 unnamed_at_0x140b4de3e;
+    uint16 unnamed_at_0x140b4dedb;
+    uint32 unnamed_at_0x140b4e154;
+    uint32 unnamed_at_0x140b4e1e2;
+    uint32 unnamed_at_0x140b4e270;
+    ubyte unnamed_at_0x140b4e347;
+    uint16 unnamed_at_0x140b4e3e6;
+    uint32 unnamed_at_0x140b4e485;
+    ubyte unnamed_at_0x140b4e4e3;
+    uint32 unnamed_at_0x140b4e541;
+    uint32 unnamed_at_0x140b4e59f;
+    uint32 unnamed_at_0x140b4e5fd;
+    uint32 unnamed_at_0x140b4e65b;
+    uint32 unnamed_at_0x140b4e6c5;
+    uint16 unnamed_at_0x140b4e756;
+    uint32 unnamed_at_0x140b4e7b4;
+};
+
+struct TribeInformationAiStateEntry5 {
+    uint32 unnamed_at_0x140b4f208;
+    uint32 unnamed_at_0x140b4f294;
+    uint32 unnamed_at_0x140b4f330;
+    uint32 unnamed_at_0x140b4f3c6;
+    uint32 unnamed_at_0x140b4f46c;
+    uint32 unnamed_at_0x140b4f517;
+    uint64 unnamed_at_0x140b4f5a7;
+    uint64 unnamed_at_0x140b4f633;
+};
+
+struct TribeInformationAiStateEntry6 {
+    uint32 unnamed_at_0x140b4ebdb;
+    uint32 unnamed_at_0x140b4ec6f;
+    uint32 unnamed_at_0x140b4ed31;
+    uint32 unnamed_at_0x140b4edbf;
+    uint32 unnamed_at_0x140b4ee54;
+    uint32 unnamed_at_0x140b4eef9;
+    uint32 unnamed_at_0x140b4ef94;
+    uint32 unnamed_at_0x140b4f062;
+    uint32 unnamed_at_0x140b4f0f0;
+    if (!(unnamed_at_0x140b4ec6f < 1) && unnamed_at_0x140b4ec6f > 0) if (unnamed_at_0x140b4ec6f > 0) TribeInformationAiStateEntry5 unnamed_list_at_0x140b4f208[unnamed_at_0x140b4ec6f] <optimize=false>;
+};
+
+struct TribeInformationAiStateEntry9 (int32 p_read_count) {
+    if (max0(p_read_count) > 0) uint32 unit_counts[max0(p_read_count)];
+};
+
+struct TribeInformationAiState (int64 p_num_players) {
+    local int64 _i;
+    ubyte unknown_before_unnamed_0x4e0[2];
+    uint32 unnamed_0x4e0;
+    uint32 unnamed_0x104e4;
+    uint32 unnamed_at_0x140b4d18d;
+    if (unnamed_at_0x140b4d18d > 0) uint32 unnamed_at_0x140b4d255[unnamed_at_0x140b4d18d];
+    if (p_num_players > 0) TribeInformationAiStateEntry2 unnamed_list_at_0x140b4d3e2[p_num_players] <optimize=false>;
+    ubyte unknown_before_unnamed_list_at_0x140b4d74e[2];
+    if (4 > 0) TribeInformationAiStateEntry3 unnamed_list_at_0x140b4d74e[4] <optimize=false>;
+    int32 map_width;
+    int32 map_height;
+    uint32 unnamed_at_0x140b4dab6;
+    uint32 unnamed_at_0x140b4db06;
+    ubyte marker[2];
+    if (unnamed_at_0x140b4db06 > 0) TribeInformationAiStateEntry4 unnamed_list_at_0x140b4dd9c[unnamed_at_0x140b4db06] <optimize=false>;
+    ubyte unknown_before_count_192fc[2];
+    int32 count_192fc;
+    if (max0(count_192fc) > 0) ubyte unnamed_at_0x140b4e9d2[(max0(count_192fc)) * 16];
+    ubyte unknown_before_unnamed_list_at_0x140b4ebdb[2];
+    if (2 > 0) TribeInformationAiStateEntry6 unnamed_list_at_0x140b4ebdb[2] <optimize=false>;
+    ubyte unknown_before_count_326e[2];
+    int32 count_326e;
+    if (max0(count_326e) > 0) ubyte unnamed_at_0x140b4f91e[(max0(count_326e)) * 40];
+    uint32 unnamed_at_0x140b4fb04;
+    if (unnamed_at_0x140b4fb04 > 0) uint32 unnamed_at_0x140b4fb61[unnamed_at_0x140b4fb04];
+    uint32 unnamed_at_0x140b4fbf3;
+    if (unnamed_at_0x140b4fbf3 > 0) uint32 unnamed_at_0x140b4fc50[unnamed_at_0x140b4fbf3];
+    uint32 unnamed_at_0x140b4fce2;
+    if (unnamed_at_0x140b4fce2 > 0) uint32 unnamed_at_0x140b4fd4e[unnamed_at_0x140b4fce2];
+    uint32 unnamed_at_0x140b4fde0;
+    if (unnamed_at_0x140b4fde0 > 0) uint32 unnamed_at_0x140b4fe40[unnamed_at_0x140b4fde0];
+    uint32 unnamed_at_0x140b4fed2;
+    if (unnamed_at_0x140b4fed2 > 0) uint32 unnamed_at_0x140b4ff2f[unnamed_at_0x140b4fed2];
+    uint32 unnamed_at_0x140b4ffc1;
+    if (unnamed_at_0x140b4ffc1 > 0) uint32 unnamed_at_0x140b5001e[unnamed_at_0x140b4ffc1];
+    ubyte unknown_before_unnamed_at_0x140b5017a[2];
+    if (9000 > 0) uint32 unnamed_at_0x140b5017a[9000];
+    ubyte unknown_before_unnamed_at_0x140b5026b[2];
+    uint32 unnamed_at_0x140b5026b;
+    TribeInformationAiModule tribe_information_ai_module;
+    uint64 unnamed_at_0x140b502e8;
+    uint64 unnamed_at_0x140b50326;
+    uint32 unnamed_at_0x140b504c6;
+    uint32 unnamed_at_0x140b5050a;
+    if (unnamed_at_0x140b5050a > 0) ubyte unnamed_at_0x140b5054c[unnamed_at_0x140b5050a];
+    int32 quadrant_scores[48];
+    ubyte unknown_before_list_counts[2];
+    int32 list_counts[4];
+    int32 list_capacities[4];
+    for (_i = 0; _i < 4; _i++) InformationList lists(list_counts[_i]);
+    ubyte unknown_before_unnamed_at_0x140b510d4[2];
+    ubyte unnamed_at_0x140b510d4[64];
+    ubyte unnamed_at_0x140b51126[32];
+    ubyte unnamed_at_0x140b51168[32];
+    uint32 unnamed_at_0x140b51274;
+    if (p_num_players > 0) ubyte player_bytes_a[p_num_players];
+    if (p_num_players > 0) ubyte player_bytes_b[p_num_players];
+    uint32 unnamed_at_0x140b51395;
+    uint32 unnamed_at_0x140b513da;
+    uint32 unnamed_at_0x140b5141f;
+    uint32 unnamed_at_0x140b51464;
+    uint32 unnamed_at_0x140b514cb;
+    ubyte unknown_before_last_player_count_refresh_time[2];
+    uint32 last_player_count_refresh_time;
+    int32 read_count;
+    for (_i = 0; _i < p_num_players; _i++) TribeInformationAiStateEntry9 unnamed_list_at_0x140b517c6(read_count);
+    if (p_num_players > 0) uint32 player_words_0x140b51872[p_num_players];
+    if (p_num_players > 0) uint32 player_words_0x140b518c4[p_num_players];
+    if (p_num_players > 0) uint32 player_words_0x140b5190a[p_num_players];
+    uint32 unnamed_at_0x140b51967;
+    uint32 unnamed_at_0x140b51a6f;
+    ubyte unknown_before_unnamed_at_0x140b51b9f[2];
+    uint32 unnamed_at_0x140b51b9f;
+    if (unnamed_at_0x140b51b9f > 0) TribeInformationAiStateEntry10 unnamed_list_at_0x140b51c1a[unnamed_at_0x140b51b9f] <optimize=false>;
+    uint16 unnamed_at_0x140b51e53;
+    if (unnamed_at_0x140b51e53 > 0) TribeInformationAiStateEntry11 unnamed_list_at_0x140b51eae[unnamed_at_0x140b51e53] <optimize=false>;
+    Unnamed140c697e0 unnamed140c697e0;
+    if (p_num_players > 0) uint32 unnamed_at_0x140b51fe1[p_num_players];
+    uint32 unnamed_at_0x140b52045;
+    if (unnamed_at_0x140b52045 > 0) TribeInformationAiStateEntry12 unnamed_list_at_0x140b520bc[unnamed_at_0x140b52045] <optimize=false>;
+    ubyte end_marker[2];
+};
+
+struct TribeTacticalAiStateEntry1 {
+    uint16 unnamed_at_0x140bb47b7;
+    uint16 unnamed_at_0x140bb481f;
+};
+
+struct Path {
+    int32 id_value;
+    int32 nwv;
+    if (max0(nwv) > 0) ubyte waypoints[(max0(nwv)) * 12];
+    float path_length_value;
+    uint32 creation_time_value;
+    uint32 flags_bits;
+    int32 reference_count;
+    int32 number_ignore_units;
+    if (max0(number_ignore_units) > 0) uint32 data[max0(number_ignore_units)];
+};
+
+struct TribeTacticalRecord {
+    int32 id_value;
+    uint32 in_use_value;
+    int32 max_units;
+    if (max0(max_units) > 0) int32 units_value[max0(max_units)];
+    int32 number_units_value;
+    int32 desired_number_units_value;
+    int32 action_value;
+    int32 target_value;
+    int32 target_kind_value;
+    ubyte target_location_value[16];
+    ubyte gather_location_value[16];
+    int32 priority_value;
+    int32 assist_group_id_value;
+    int32 assist_group_kind_value;
+    int32 kind_value;
+    int32 sub_kind_value;
+    uint32 idle_timer;
+    ubyte consecutive_gather_attempts_value;
+    int32 number_objects_to_destroy_value;
+    ubyte objects_to_destroy_value[80];
+    int32 objects_to_destroy_owner_value;
+    uint32 last_added_unit_time_value;
+    ubyte centroid[12];
+    uint32 flags_bits;
+    if (max0(max_units) > 0) uint32 unnamed_0x714[max0(max_units)];
+    ubyte random_move_point[12];
+    uint32 random_move_time;
+    int32 retreat_unit_number;
+    Path waypoints;
+};
+
+struct TribeTacticalAiState (int64 p_num_players) {
+    ubyte unknown_before_unnamed_at_0x140bb15be[2];
+    uint32 unnamed_at_0x140bb15be;
+    if (unnamed_at_0x140bb15be > 0) uint32 unnamed_at_0x140bb167a[unnamed_at_0x140bb15be];
+    uint32 unnamed_at_0x140bb173f;
+    if (unnamed_at_0x140bb173f > 0) uint32 unnamed_at_0x140bb180a[unnamed_at_0x140bb173f];
+    uint32 unnamed_0x2164;
+    uint32 unnamed_0x2168;
+    if (6000 > 0) ubyte records[6000];
+    ubyte unknown_before_unnamed_at_0x140bb2042[2];
+    uint32 unnamed_at_0x140bb2042;
+    if (unnamed_at_0x140bb2042 > 0) uint32 unnamed_at_0x140bb2111[unnamed_at_0x140bb2042];
+    uint32 unnamed_at_0x140bb2358;
+    if (unnamed_at_0x140bb2358 > 0) uint32 unnamed_at_0x140bb2431[unnamed_at_0x140bb2358];
+    uint32 unnamed_at_0x140bb267d;
+    if (unnamed_at_0x140bb267d > 0) uint32 unnamed_at_0x140bb273a[unnamed_at_0x140bb267d];
+    uint32 unnamed_at_0x140bb27cc;
+    if (unnamed_at_0x140bb27cc > 0) uint32 unnamed_at_0x140bb283a[unnamed_at_0x140bb27cc];
+    uint32 unnamed_at_0x140bb28cc;
+    if (unnamed_at_0x140bb28cc > 0) uint32 unnamed_at_0x140bb293a[unnamed_at_0x140bb28cc];
+    uint32 unnamed_at_0x140bb29cc;
+    if (unnamed_at_0x140bb29cc > 0) uint32 unnamed_at_0x140bb2a3a[unnamed_at_0x140bb29cc];
+    uint32 unnamed_at_0x140bb2acc;
+    if (unnamed_at_0x140bb2acc > 0) uint32 unnamed_at_0x140bb2b3a[unnamed_at_0x140bb2acc];
+    uint32 unnamed_at_0x140bb2bdd;
+    if (unnamed_at_0x140bb2bdd > 0) uint32 unnamed_at_0x140bb2c4a[unnamed_at_0x140bb2bdd];
+    uint32 unnamed_at_0x140bb2ced;
+    if (unnamed_at_0x140bb2ced > 0) uint32 unnamed_at_0x140bb2d5a[unnamed_at_0x140bb2ced];
+    ubyte unknown_before_slot_times_count[2];
+    uint32 slot_times_count;
+    if (slot_times_count > 0) int32 slot_times[slot_times_count];
+    ubyte unknown_before_unnamed_at_0x140bb2fb5[2];
+    uint32 unnamed_at_0x140bb2fb5;
+    if (unnamed_at_0x140bb2fb5 > 0) uint32 unnamed_at_0x140bb301a[unnamed_at_0x140bb2fb5];
+    uint32 unnamed_at_0x140bb30ac;
+    if (unnamed_at_0x140bb30ac > 0) uint32 unnamed_at_0x140bb311a[unnamed_at_0x140bb30ac];
+    uint32 unnamed_at_0x140bb31ac;
+    if (unnamed_at_0x140bb31ac > 0) uint32 unnamed_at_0x140bb321a[unnamed_at_0x140bb31ac];
+    uint32 unnamed_at_0x140bb32ac;
+    if (unnamed_at_0x140bb32ac > 0) ubyte unnamed_at_0x140bb33ca[(unnamed_at_0x140bb32ac) * 24];
+    ubyte unknown_before_unnamed_at_0x140bb34b4[2];
+    if (4 > 0) uint32 unnamed_at_0x140bb34b4[4];
+    if (4 > 0) uint32 unnamed_at_0x140bb3554[4];
+    if (4 > 0) uint32 unnamed_at_0x140bb35f4[4];
+    if (4 > 0) uint32 unnamed_at_0x140bb3734[4];
+    if (4 > 0) uint32 unnamed_at_0x140bb37d4[4];
+    ubyte unknown_before_unnamed_0x2990[2];
+    uint32 unnamed_0x2990;
+    int32 count_2994;
+    if (max0(count_2994) > 0) TribeTacticalRecord tribe_tactical_record[max0(count_2994)] <optimize=false>;
+    uint32 unnamed_0x2998;
+    uint32 unnamed_0x299c;
+    uint32 unnamed_0x29a0;
+    uint32 unnamed_0x29a4;
+    uint32 unnamed_0x29a8;
+    uint32 unnamed_0x29ac;
+    uint32 unnamed_0x29b0;
+    uint32 unnamed_0x2ae8;
+    uint32 unnamed_0x2aec;
+    uint32 unnamed_0x2b10;
+    uint32 unnamed_0x2b14;
+    ubyte unknown_before_unnamed_0x2c88[2];
+    uint32 unnamed_0x2c88;
+    uint32 unnamed_0x2c8c;
+    uint32 unnamed_0x2c90;
+    uint32 unnamed_0x2c94;
+    uint32 unnamed_0x2c98;
+    uint32 unnamed_0x2c9c;
+    uint32 unnamed_0x2ca0;
+    uint32 unnamed_0x2ca4;
+    uint32 unnamed_0x2ca8;
+    uint32 unnamed_0x2cb0;
+    uint32 unnamed_0x2cac;
+    uint32 unnamed_0x2cb4;
+    ubyte unknown_before_unnamed_0x2cb8[2];
+    ubyte unnamed_0x2cb8[44];
+    if (p_num_players > 0) uint32 player_words[p_num_players];
+    uint32 unnamed_0x2e70;
+    ubyte unnamed_0x2e74[12];
+    uint32 unnamed_0x2e80;
+    uint32 unnamed_0x2e84;
+    uint32 unnamed_0x2e88;
+    uint32 unnamed_0x2e8c;
+    uint32 unnamed_0x2e90;
+    uint32 unnamed_0x2e9c;
+    uint32 unnamed_0x2ea0;
+    uint32 unnamed_0x2ea4;
+    uint16 unnamed_at_0x140bb474c;
+    if (unnamed_at_0x140bb474c > 0) TribeTacticalAiStateEntry1 unnamed_list_at_0x140bb47b7[unnamed_at_0x140bb474c] <optimize=false>;
+    uint32 unnamed_at_0x140bb49b1;
+    if (unnamed_at_0x140bb49b1 > 0) uint32 unnamed_at_0x140bb4a0a[unnamed_at_0x140bb49b1];
+    int32 unnamed_at_0x140bb4aac;
+    if (max0(unnamed_at_0x140bb4aac) > 0) uint32 unnamed_at_0x140bb4b0a[max0(unnamed_at_0x140bb4aac)];
+    if (VER >= 0x424ccd) uint32 unnamed_at_0x140bb4bb0;
+    if (VER >= 0x424ccd) uint32 unnamed_at_0x140bb4bed;
+    ubyte end_marker[2];
+};
+
+struct TribeMainDecisionAi (int64 p_num_players) {
+    MainDecisionAiModule main_decision_ai_module;
+    TribeBuildAiModule tribe_build_ai_module;
+    ConstructionAiModule tribe_construction_ai_module;
+    DiplomacyAiModule diplomacy_ai_module;
+    EmotionalAiModule emotional_ai_module;
+    TribeInformationAiState tribe_information_ai_module(p_num_players);
+    TribeResourceAiModule tribe_resource_ai_module;
+    TribeStrategyAiState tribe_strategy_ai_module;
+    TribeTacticalAiState tribe_tactical_ai_module(p_num_players);
+    TradeAiModule trade_ai_module;
+    ubyte unknown_before_unnamed_0x28f48[2];
+    uint32 unnamed_0x28f48;
+    uint32 unnamed_0x28f4c;
+    uint32 unnamed_0x28f50;
+    uint32 unnamed_0x28f54;
+    uint32 unnamed_0x28f58;
+    uint32 unnamed_0x28f5c;
+    uint32 unnamed_0x28f60;
+    uint32 unnamed_0x28f64;
+    uint32 unnamed_0x28f68;
+    uint32 unnamed_0x28f6c;
+    uint32 unnamed_0x28f70;
+    if (p_num_players > 0) uint32 player_words[p_num_players];
+    ubyte unknown_before_unnamed_at_0x140b9d6b4[2];
+    if (10 > 0) uint32 unnamed_at_0x140b9d6b4[10];
+    ubyte end_marker[2];
+};
+
+struct AiString {
+    int32 length;
+    if (max0(length) > 0) ubyte text[max0(length)];
+};
+
+struct AiRule (ubyte p_script_debugging) {
+    ubyte rule[24];
+    if (rule[13] > 0) ubyte list_rule_elements[(rule[13]) * 24];
+    if (p_script_debugging == 1) ubyte rule_name_length;
+    if (p_script_debugging == 1) if (((exists(rule_name_length) ? rule_name_length : 0) + 1) > 0) ubyte buffer[((exists(rule_name_length) ? rule_name_length : 0) + 1)];
+};
+
+struct AiList (ubyte p_script_debugging) {
+    int32 in_use;
+    int32 id;
+    uint16 max_rules;
+    uint16 num_rules;
+    uint32 list_marker;
+    if (!(in_use == 0)) if (num_rules > 0) AiRule rules[num_rules] <optimize=false>;
+};
+
+struct AiGroupTable (int32 p_in_use) {
+    uint16 max_groups;
+    uint16 num_groups;
+    uint32 group_marker;
+    if (!(p_in_use == 0)) if (num_groups > 0) int16 groups[num_groups];
+};
+
+struct AiExpertEngine {
+    local int64 _i;
+    uint16 max_strings;
+    uint16 num_strings;
+    uint32 string_table_size;
+    if (num_strings > 0) AiString strings[num_strings] <optimize=false>;
+    uint16 max_facts;
+    uint16 max_actions;
+    ubyte script_debugging;
+    uint16 max_lists;
+    local int32 _in_use[max_lists];
+    for (_i = 0; _i < max_lists; _i++) {
+        AiList lists(script_debugging);
+        _in_use[_i] = lists[_i].in_use;
+    }
+    for (_i = 0; _i < max_lists; _i++) AiGroupTable group_tables(_in_use[_i]);
+};
+
+struct Unnamed140b0ce60Entry1 {
+    if (50 > 0) uint32 trigger_time[50];
+};
+
+struct TimerManager {
+    if (8 > 0) Unnamed140b0ce60Entry1 trigger_time[8] <optimize=false>;
+};
+
+struct AiExpertStateEntry1 {
+    if (256 > 0) ubyte table_b870[256];
+};
+
+struct AiExpertState {
+    float ai_version;
+    if (ai_version >= 0.13) float ai_version_2;
+    if (ai_version >= 0.14) uint32 stat_0;
+    if (ai_version >= 0.14) uint32 stat_1;
+    if (ai_version >= 0.14) uint32 stat_2;
+    if (ai_version >= 0.14) uint32 stat_3;
+    if (ai_version >= 0.14) uint32 stat_4;
+    if (ai_version >= 0.14) uint32 stat_5;
+    if (ai_version >= 0.14) uint32 stat_6;
+    if (ai_version >= 0.14) uint32 stat_7;
+    if (ai_version >= 0.14) uint32 stat_8;
+    if (!(ai_version < 0.12)) TimerManager timer_manager;
+    if (!(ai_version < 0.09)) if (256 > 0) uint32 table_c070[256];
+    if (!(ai_version < 0.08)) if (256 > 0) uint32 table_b070[256];
+    if (!(ai_version < 0.08)) if (256 > 0) uint32 table_b470[256];
+    if (!(ai_version < 0.08)) if (8 > 0) AiExpertStateEntry1 unnamed_list_at_0x140b0eaad[8] <optimize=false>;
+};
+
+struct BaseWorldEntry1 {
+    int32 world_player_array_index;
+    int32 humanity;
+    int32 name_size;
+    if (name_size > 0) if (max0(name_size) > 0) ubyte player_name[max0(name_size)];
+};
+
+struct CommandsEntry1 {
+    int16 sel_unit_count;
+    if (sel_unit_count > 0) if (max0(sel_unit_count) > 0) int32 last_commanded_units_id[max0(sel_unit_count)];
+};
+
+struct Commands {
+    int16 com_unit_count;
+    uint32 sent_commanded_valid;
+    if (max0(com_unit_count) > 0) int32 dummy[max0(com_unit_count)];
+    if (9 > 0) CommandsEntry1 per_player[9] <optimize=false>;
+};
+
+struct ParticleSystemEntry1 {
+    int32 start_time;
+    int32 facet;
+    int32 update_passes_untill_deletion;
+    int16 sprite_id;
+    float x;
+    float y;
+    float z;
+    ubyte list_flags;
+};
+
+struct ParticleSystem {
+    int32 time_;
+    int32 count;
+    if (max0(count) > 0) ParticleSystemEntry1 list[max0(count)] <optimize=false>;
+};
+
+struct PathData {
+    int32 id;
+    int32 linked_path_kind;
+    ubyte waypoint_level;
+    int32 path_id;
+    int32 waypoint;
+    int32 state;
+    float range;
+    int32 target_id;
+    uint32 pause_time;
+    int32 continue_counter;
+    uint32 flags_bits;
+    float repath_time;
+};
+
+struct RgeActiveSprite {
+    uint16 sprite_id;
+    int32 offset_x;
+    int32 offset_y;
+    int16 frame;
+    ubyte invis_flag;
+};
+
+struct RgeActiveAnimatedSprite {
+    RgeActiveSprite rge_active_sprite;
+    float animate_interval;
+    float animate_last;
+    uint16 last_frame;
+    ubyte frame_changed;
+    ubyte frame_looped;
+    ubyte animate_flag;
+    float last_speed_value;
+};
+
+struct ActiveSprite (ubyte p_sprite_kind) {
+    if (p_sprite_kind == 1) RgeActiveSprite rge_active_sprite;
+    if (p_sprite_kind == 1) ubyte node_order;
+    if (p_sprite_kind == 1) ubyte node_flag;
+    if (p_sprite_kind == 1) ubyte node_count;
+    if (!(p_sprite_kind == 1) && p_sprite_kind == 2) RgeActiveAnimatedSprite rge_active_animated_sprite;
+    if (!(p_sprite_kind == 1) && p_sprite_kind == 2) ubyte node_order_2;
+    if (!(p_sprite_kind == 1) && p_sprite_kind == 2) ubyte node_flag_2;
+    if (!(p_sprite_kind == 1) && p_sprite_kind == 2) ubyte node_count_2;
+};
+
+struct ActiveSpriteListEntry1 {
+    ubyte sprite_kind;
+    if (sprite_kind != 0) ActiveSprite kind(sprite_kind);
+};
+
+struct ActiveSpriteList {
+    local int64 _kind;
+    // Entries until one of kind 0, that one included.
+    do {
+        _kind = ReadUByte(FTell());
+        ActiveSpriteListEntry1 sprite_kind_list;
+    } while (_kind != 0);
+    if (VER >= SAVE_68_9) ubyte unknown_68_9;
+};
+
+struct OverrideDescription {
+    int32 string_id;
+    LenString32 string_;
+};
+
+struct OwnRgeMasterStaticObjectEntry1 {
+    int16 attribute_kind_held;
+    float attribute_amount_held;
+    ubyte attribute_flag;
+};
+
+struct OwnRgeMasterStaticObjectEntry2 {
+    int16 temp_damage_sprite;
+    ubyte damage_sprites_damage_percent;
+    ubyte dummy;
+    ubyte damage_sprites_flag;
+};
+
+struct OwnRgeMasterStaticObject {
+    int16 read_temp;
+    uint32 string_id;
+    uint32 string_id2;
+    int16 read_temp_2;
+    int16 sprite_num;
+    int16 sprite_num2;
+    int16 death_sprite_num;
+    int16 undead_sprite_num;
+    ubyte undead_flag;
+    int16 read_temp_3;
+    float los;
+    ubyte obj_max;
+    float radius_x;
+    float radius_y;
+    float radius_z;
+    int16 created_sound_num;
+    int16 damage_sound_num;
+    int16 death_spawn_obj_id;
+    int16 death_spawn_obj_id2;
+    ubyte sort_number;
+    ubyte can_be_built_on;
+    int16 button_pict;
+    ubyte hide_in_scenario_editor;
+    int16 portrait_pict;
+    ubyte available;
+    ubyte disabled;
+    int16 tile_req1;
+    int16 tile_req2;
+    int16 center_tile_req1;
+    int16 center_tile_req2;
+    float construction_radius_x;
+    float construction_radius_y;
+    ubyte elevation_flag;
+    ubyte fog_flag;
+    int16 terrain_restriction_mask_id;
+    ubyte movement_kind;
+    int16 attribute_max_amount;
+    float attribute_rot;
+    ubyte area_effect_object_level;
+    ubyte combat_level;
+    ubyte select_level;
+    ubyte map_draw_level;
+    ubyte unit_level;
+    float multiple_attribute_mod;
+    ubyte map_color;
+    int32 string_id_2;
+    int32 help_page_id;
+    if (VER < SAVE_66) int32 unknown_before_66;
+    ubyte recyclable;
+    ubyte track_as_resource;
+    ubyte create_doppleganger_on_death;
+    ubyte resource_group;
+    ubyte occlusion_flag;
+    ubyte obstruction_kind;
+    ubyte obstruction_class;
+    uint32 object_flags;
+    ubyte draw_flag;
+    ubyte draw_color;
+    float outline_radius_x;
+    float outline_radius_y;
+    float outline_radius_z;
+    OverrideDescription override_description;
+    if (3 > 0) OwnRgeMasterStaticObjectEntry1 attribute[3] <optimize=false>;
+    ubyte damage_sprite_num;
+    if (damage_sprite_num > 0) OwnRgeMasterStaticObjectEntry2 damage_sprite[damage_sprite_num] <optimize=false>;
+    int16 selected_sound_num;
+    int16 death_sound_num;
+    uint32 created_sound_event_event_id;
+    uint32 damage_sound_event_event_id;
+    uint32 selected_sound_event_event_id;
+    uint32 death_sound_event_event_id;
+    ubyte attack_reaction;
+    ubyte convert_terrain_flag;
+    SigString name;
+    int16 read_temp_4;
+    int16 read_temp_5;
+};
+
+struct OwnRgeMasterAnimatedObject {
+    OwnRgeMasterStaticObject own_rge_master_static_object;
+    float max_speed;
+};
+
+struct OwnRgeMasterMovingObject {
+    OwnRgeMasterAnimatedObject own_rge_master_animated_object;
+    int16 temp_move_sprite;
+    int16 temp_run_sprite;
+    float turn_speed;
+    ubyte size_class;
+    int16 obj_trail_id;
+    ubyte obj_trail_options;
+    float obj_trail_spacing;
+    ubyte move_algorithem;
+    float turn_radius;
+    float turn_radius_speed;
+    float maximum_yaw_per_second_moving;
+    uint32 stationary_yaw_revolution_time;
+    float maximum_yaw_per_second_stationary;
+    float friendly_collision_circle_scale;
+};
+
+struct Task {
+    int16 id;
+    ubyte is_default;
+    int16 action_kind;
+    int16 object_group;
+    int16 object_id;
+    int16 terrain_id;
+    int16 attribute_kind;
+    int16 attribute_kind2;
+    int16 attribute_kind3;
+    int16 attribute_kind4;
+    float work_val1;
+    float work_val2;
+    float work_range;
+    ubyte search_flag;
+    float search_wait_time;
+    ubyte combat_level;
+    ubyte combat_level_flag;
+    int16 work_flag;
+    int16 work_flag2;
+    ubyte owner_kind;
+    ubyte holding_attr;
+    ubyte state_building;
+    int16 short_val;
+    int16 short_val_2;
+    int16 short_val_3;
+    int16 short_val_4;
+    int16 gather_sound_num;
+    int16 desposit_sound_num;
+    uint32 gather_sound_event_event_id;
+    uint32 deposit_sound_event_event_id;
+    if (VER >= SAVE_66) int16 enablement_resource_id;
+};
+
+struct TaskListEntry1 {
+    int16 task_kind;
+    Task task;
+};
+
+struct TaskList {
+    int16 list_num;
+    if (max0(list_num) > 0) TaskListEntry1 list[max0(list_num)] <optimize=false>;
+};
+
+struct OwnRgeMasterActionObject {
+    OwnRgeMasterMovingObject own_rge_master_moving_object;
+    int16 default_task;
+    float search_radius;
+    float work_rate;
+    int16 num_dropsites;
+    if (max0(num_dropsites) > 0) int16 drop_site[max0(num_dropsites)];
+    ubyte task_by_group;
+    int16 command_sound_num;
+    int16 move_sound_num;
+    uint32 command_sound_event_event_id;
+    uint32 move_sound_event_event_id;
+    ubyte run_pattern;
+    TaskList tasks;
+};
+
+struct OwnRgeMasterCombatObject {
+    OwnRgeMasterActionObject own_rge_master_action_object;
+    int16 base_armor;
+    int16 weapon_num;
+    if (max0(weapon_num) > 0) uint32 weapon[max0(weapon_num)];
+    int16 armor_num;
+    if (max0(armor_num) > 0) uint32 armor[max0(armor_num)];
+    int16 defense_terrain_bonus;
+    float bonus_damage_resistance;
+    float weapon_range;
+    float area_effect_range;
+    float speed_of_attack;
+    int16 missile_id;
+    int16 base_hit_chance;
+    ubyte combat_ability;
+    int16 fire_missile_at_frame;
+    float weapon_offset_x;
+    float weapon_offset_y;
+    float weapon_offset_z;
+    ubyte area_effect_level;
+    float minimum_weapon_range;
+    float missed_missile_spread;
+    int16 temp_fight_sprite;
+    int16 orig_armor;
+    int16 orig_weapon;
+    float orig_weapon_range;
+    float orig_speed_of_attack;
+    float area_damage;
+    float damage_reflection;
+    if (VER >= SAVE_64) float friendly_fire_damage;
+    if (VER >= SAVE_64) int16 interrupt_frame;
+    float garrison_firepower;
+    if (VER >= SAVE_64) int16 temp_fight_sprite_2;
+};
+
+struct OwnRgeMasterMissileObject {
+    OwnRgeMasterCombatObject own_rge_master_combat_object;
+    ubyte missile_kind;
+    ubyte targetting_kind;
+    ubyte missile_hit_info;
+    ubyte missile_die_info;
+    ubyte area_effect_specials;
+    float ballistics_ratio;
+};
+
+struct OwnTribeMasterBuildingObjectEntry1 {
+    int16 linked_id;
+    float linked_x;
+    float linked_y;
+};
+
+struct OwnTribeMasterCombatObjectEntry1 {
+    int16 train_time;
+    int16 train_location_id;
+    ubyte button_location_id;
+    int32 hotkey_id;
+};
+
+struct OwnTribeMasterCombatObject {
+    OwnRgeMasterCombatObject own_rge_master_combat_object;
+    if (3 > 0) ubyte build_inventory[(3) * 6];
+    if (VER >= SAVE_66) int16 num_train_locations;
+    if (max0((exists(num_train_locations) ? num_train_locations : 0)) > 0) OwnTribeMasterCombatObjectEntry1 train_location[max0((exists(num_train_locations) ? num_train_locations : 0))] <optimize=false>;
+    if (VER < SAVE_66) ubyte unknown_before_66[5];
+    float regeneration_rate;
+    float spacing_modifier;
+    ubyte formation_category;
+    ubyte hero_flag;
+    int32 temp_sprite_id;
+    uint16 temp_sprite_id_2;
+    int16 temp_sprite_id_3;
+    int16 temp_sprite_id_4;
+    if (VER >= SAVE_64) int16 temp_sprite_id_5;
+    float max_charge;
+    float recharge_rate;
+    int16 charge_event;
+    int16 charge_kind;
+    int16 charge_target;
+    int32 charge_projectile_unit;
+    ubyte attack_priority;
+    float invulnerability_level;
+    int16 button_icon_id;
+    int32 button_short_tooltip_id;
+    int32 button_extended_tooltip_id;
+    int16 button_hotkey_action;
+    float min_conversion_time_adj;
+    float max_conversion_time_adj;
+    float conversion_chance_adj;
+    float volley_fire_amount;
+    ubyte max_attacks_in_volley;
+    float volley_xspread;
+    float volley_yspread;
+    float volley_start_spread_adjustment;
+    int32 volley_missile_id;
+    int32 temp_sprite_id_6;
+    ubyte special_attack_flag;
+    int16 orig_pierce_armor;
+};
+
+struct OwnTribeMasterBuildingObject {
+    OwnTribeMasterCombatObject own_tribe_master_combat_object;
+    int16 sprite_num;
+    int16 snow_sprite_num;
+    int16 destruction_sprite_num;
+    int16 destruction_rubble_sprite_num;
+    int16 researching_sprite_num;
+    int16 research_completed_sprite_num;
+    ubyte building_connect_flag;
+    int16 building_facet;
+    ubyte build_and_go_away;
+    int16 on_build_make_obj;
+    int16 on_build_make_tile;
+    int16 on_build_make_overlay;
+    int16 on_build_make_tech;
+    ubyte can_burn;
+    if (4 > 0) OwnTribeMasterBuildingObjectEntry1 linked[4] <optimize=false>;
+    int16 construction_id;
+    int16 open_close_id;
+    int16 open_close_sound_num;
+    int16 sound_num;
+    uint32 open_close_sound_event_event_id;
+    uint32 construction_sound_event_event_id;
+    ubyte garrison_units;
+    float garrison_heal_rate;
+    float garrison_repair_rate;
+    int16 salvage_id;
+    if (6 > 0) ubyte pillage_attr[6];
+};
+
+struct Particle {
+    SigString effect;
+    if (!(effect.len == 0)) float position_x;
+    if (!(effect.len == 0)) float position_y;
+    if (!(effect.len == 0)) float position_z;
+    if (!(effect.len == 0)) float offset2_dx;
+    if (!(effect.len == 0)) float offset2_dy;
+    if (!(effect.len == 0)) float dir_angle;
+    if (!(effect.len == 0)) int32 dir_index;
+    if (!(effect.len == 0)) float age;
+    if (!(effect.len == 0)) int16 sprite_num;
+};
+
+struct RgeStaticObjectEntry1 {
+    uint16 attribute_kind;
+    uint32 amount;
+};
+
+struct RgeStaticObject {
+    ubyte owner;
+    int16 master_obj;
+    int16 sprite;
+    int32 inside_obj;
+    float hp;
+    ubyte object_state;
+    ubyte sleep_flag;
+    ubyte dopple_flag;
+    ubyte goto_sleep_flag;
+    int32 id;
+    ubyte facet;
+    float tx;
+    float ty;
+    float tz;
+    int16 screen_xoffset;
+    int16 screen_yoffset;
+    int16 shadow_xoffset;
+    int16 shadow_yoffset;
+    int16 attribute_kind_held;
+    float attribute_amount_held;
+    uint16 attributes_size;
+    if (if VER >= SAVE_66 { attributes_size } else { 0 } > 0) RgeStaticObjectEntry1 attributes[if VER >= SAVE_66 { attributes_size } else { 0 }] <optimize=false>;
+    int32 worker_num;
+    if (VER >= SAVE_66) byte curr_damage_percent;
+    if (VER >= SAVE_66) byte damaged_lately_timer;
+    int16 short_val;
+    uint32 time_since_last_attack_order_or_damage_inflicted_or_received;
+    ubyte under_attack_value;
+    int32 number_units;
+    if (max0(number_units) > 0) int32 temp_int[max0(number_units)];
+    int32 group_id;
+    int32 group_flag;
+    ubyte deletion_enabled;
+    ubyte roo_already_called;
+    ubyte has_own_master_object;
+    ubyte has_successor_master_obj;
+    if (has_own_master_object != 0) ubyte master_kind;
+    if (has_own_master_object != 0 && (exists(master_kind) ? master_kind : 0) == 10) OwnRgeMasterStaticObject rge_master_static_object;
+    if (has_own_master_object != 0 && (exists(master_kind) ? master_kind : 0) == 20) OwnRgeMasterAnimatedObject rge_master_animated_object;
+    if (has_own_master_object != 0 && (exists(master_kind) ? master_kind : 0) == 30) OwnRgeMasterMovingObject rge_master_moving_object;
+    if (has_own_master_object != 0 && (exists(master_kind) ? master_kind : 0) == 40) OwnRgeMasterActionObject rge_master_action_object;
+    if (has_own_master_object != 0 && (exists(master_kind) ? master_kind : 0) == 60) OwnRgeMasterMissileObject rge_master_missile_object;
+    if (has_own_master_object != 0 && (exists(master_kind) ? master_kind : 0) == 70) OwnTribeMasterCombatObject tribe_master_combat_object;
+    if (has_own_master_object != 0 && (exists(master_kind) ? master_kind : 0) == 80) OwnTribeMasterBuildingObject tribe_master_building_object;
+    if (has_successor_master_obj != 0) ubyte master_kind_2;
+    if (has_successor_master_obj != 0 && (exists(master_kind_2) ? master_kind_2 : 0) == 10) OwnRgeMasterStaticObject rge_master_static_object_2;
+    if (has_successor_master_obj != 0 && (exists(master_kind_2) ? master_kind_2 : 0) == 20) OwnRgeMasterAnimatedObject rge_master_animated_object_2;
+    if (has_successor_master_obj != 0 && (exists(master_kind_2) ? master_kind_2 : 0) == 30) OwnRgeMasterMovingObject rge_master_moving_object_2;
+    if (has_successor_master_obj != 0 && (exists(master_kind_2) ? master_kind_2 : 0) == 40) OwnRgeMasterActionObject rge_master_action_object_2;
+    if (has_successor_master_obj != 0 && (exists(master_kind_2) ? master_kind_2 : 0) == 60) OwnRgeMasterMissileObject rge_master_missile_object_2;
+    if (has_successor_master_obj != 0 && (exists(master_kind_2) ? master_kind_2 : 0) == 70) OwnTribeMasterCombatObject tribe_master_combat_object_2;
+    if (has_successor_master_obj != 0 && (exists(master_kind_2) ? master_kind_2 : 0) == 80) OwnTribeMasterBuildingObject tribe_master_building_object_2;
+    ubyte temp_load_sprite_list;
+    if (!(temp_load_sprite_list == 0)) ActiveSpriteList active_sprite_list;
+    int16 short_val_2;
+    if (short_val_2 != 0) Particle particle_instance;
+    int16 short_val_3;
+    if (max0(short_val_3) > 0) Particle instance[max0(short_val_3)] <optimize=false>;
+    int16 short_val_4;
+    if (max0(short_val_4) > 0) Particle instance_2[max0(short_val_4)] <optimize=false>;
+    uint32 last_human_order_time;
+    ubyte transport_ship_elephant_joke_enabled;
+    int32 transport_ship_elephant_joke_sprite_id;
+    int16 sprite_override_id;
+    int16 color_override_id;
+    SigString civ_name_override;
+    SigString player_name_override;
+    ubyte unit_targeting_flag;
+    ubyte unit_attackable_flag;
+    if (VER >= SAVE_64) ubyte select_object_flag;
+    ubyte temp_unit_group_removal;
+    int32 parent_pasture_id;
+    int32 my_pasture_id;
+    int16 transient_attribute_kind_held;
+    float transient_attribute_amount_held;
+    uint32 caption_id;
+    if (VER >= SAVE_66) int32 caption_length;
+    if (max0((exists(caption_length) ? caption_length : 0)) > 0) ubyte caption[max0((exists(caption_length) ? caption_length : 0))];
+};
+
+struct RgeAnimatedObject {
+    RgeStaticObject rge_static_object;
+    float current_speed;
+};
+
+struct RgeMovingObject {
+    RgeAnimatedObject rge_animated_object;
+    float trail_remainder;
+    float velocity_x;
+    float velocity_y;
+    float velocity_z;
+    float angle;
+    float turn_towards_time;
+    ubyte waiting_to_move_value;
+    ubyte number_wait_delays;
+    ubyte on_ground;
+    ubyte attack_moving;
+    int32 num_path_datas;
+    if (max0(num_path_datas) > 0) PathData temp_path_data[max0(num_path_datas)] <optimize=false>;
+    uint32 have_future_path_data;
+    if (have_future_path_data == 1) PathData future_path_data;
+    uint32 have_movement;
+    if (have_movement == 1) ubyte velocity[12];
+    if (have_movement == 1) ubyte acceleration[12];
+    ubyte position_value[12];
+    ubyte orientation_forward_value[12];
+    ubyte orientation_right_value[12];
+    if (VER >= SAVE_68_9) ubyte unknown_68_9[4];
+    uint32 last_move_time_value;
+    int32 nudwv;
+    if (max0(nudwv) > 0) ubyte user_defined_waypoints[(max0(nudwv)) * 12];
+    ubyte has_substitute_position;
+    ubyte substitute_position[12];
+    int32 consecutive_substitute_count;
+    uint32 walk_target_x;
+    float walk_target_y;
+    float show_target_x;
+    float show_target_y;
+    int32 speedup_building_id;
+    float speedup_value;
+};
+
+struct RgeActionObject (int64 p_num_players) {
+    RgeMovingObject rge_moving_object;
+    ubyte command_flag;
+    int32 selected_group_info;
+    int32 speedup_building_id;
+    float speedup_value;
+    if (VER >= SAVE_68) ubyte unknown_68[8];
+    ActionList actions(p_num_players);
+};
+
+struct RgeCombatObjectEntry1 {
+    int32 task_id;
+    int32 counter;
+    int32 attribute;
+};
+
+struct RgeCombatObject (int64 p_num_players) {
+    RgeActionObject rge_action_object(p_num_players);
+    ubyte formation_id;
+    ubyte formation_row;
+    ubyte formation_col;
+    float attack_timer;
+    if (VER >= 0x423333) uint32 reload_worldtime;
+    ubyte capture_flag;
+    ubyte multi_unified_points;
+    ubyte large_object_radius;
+    int32 attack_count;
+    if (VER >= SAVE_64) ubyte hit_something_valid_for_charge_attack;
+    int32 num_kill_rewards;
+    if (max0(num_kill_rewards) > 0) RgeCombatObjectEntry1 kill_reward[max0(num_kill_rewards)] <optimize=false>;
+    if (VER >= SAVE_64) uint32 object_trigger_flags_bits;
+    if (VER >= SAVE_64) uint16 previous_master_id;
+    if (VER >= SAVE_64) uint32 transform_back_timer_ms;
+    if (VER >= SAVE_64) uint32 special_ability_duration_ms;
+    if (VER >= SAVE_64) uint32 ability_activated_time_ms;
+    ubyte processed_kill;
+    if (VER >= SAVE_68_9) ubyte unknown_68_9[8];
+};
+
+struct RgeDopplegangerObject {
+    RgeAnimatedObject rge_animated_object;
+    uint32 long_val;
+    ubyte map_draw_level;
+    int32 map_color;
+    uint32 long_val_2;
+    int32 doppled_player;
+    uint32 cant_see_bits;
+    ubyte multi_unified_points;
+};
+
+struct RgeMissileObject (int64 p_num_players) {
+    RgeCombatObject rge_combat_object(p_num_players);
+    float max_range;
+    int32 fired_from_id;
+    if (VER >= SAVE_64) ubyte is_charge_projectile;
+};
+
+struct RgeObject (ubyte p_object_kind, int64 p_num_players) {
+    if (p_object_kind == 10) RgeStaticObject rge_static_object;
+    if (p_object_kind == 20) RgeAnimatedObject rge_animated_object;
+    if (p_object_kind == 25) RgeDopplegangerObject rge_doppleganger_object;
+    if (p_object_kind == 30) RgeMovingObject rge_moving_object;
+    if (p_object_kind == 40) RgeActionObject rge_action_object(p_num_players);
+    if (p_object_kind == 50) RgeCombatObject rge_combat_object(p_num_players);
+    if (p_object_kind == 60) RgeMissileObject rge_missile_object(p_num_players);
+};
+
+struct TribeBuildingObjectEntry1 {
+    int16 production_queue_master_unit_id;
+    int16 production_queue_unit_count;
+    int16 production_queue_tech_id;
+    if (VER >= SAVE_66) int16 production_queue_train_time;
+    if (VER >= SAVE_66) int32 production_queue_button_location_id;
+    ubyte production_queue_costs[24];
+};
+
+struct UnitAiModuleEntry1 {
+    int32 new_oh_order;
+    int32 new_oh_action;
+    uint32 new_oh_time;
+    ubyte new_oh_position[12];
+    int32 new_oh_target_id;
+    int32 new_oh_target_attack_category;
+    ubyte new_oh_target_position[12];
+};
+
+struct UnitAiModuleEntry2 {
+    int32 target_id;
+    uint32 timeout;
+};
+
+struct UnitAiModule {
+    int32 mood_value;
+    int32 current_order_value;
+    int32 current_order_priority_value;
+    int32 current_action_value;
+    int32 current_target_value;
+    int32 current_target_kind_value;
+    float current_target_xvalue;
+    float current_target_yvalue;
+    float current_target_zvalue;
+    float desired_target_distance_value;
+    int32 last_action_value;
+    int32 last_order_value;
+    int32 last_target_value;
+    int32 last_target_kind_value;
+    uint32 last_update_time_value;
+    uint32 idle_timer_value;
+    uint32 idle_timeout_value;
+    uint32 adjusted_idle_timeout_value;
+    uint32 secondary_timer_value;
+    uint32 look_around_timer_value;
+    uint32 look_around_timeout_value;
+    int32 defend_target_value;
+    float defense_buffer_value;
+    ubyte last_world_position_value[16];
+    int32 number_orders;
+    if (max0(number_orders) > 0) ubyte temp_order[(max0(number_orders)) * 52];
+    int32 number_notifies;
+    if (max0(number_notifies) > 0) ubyte temp_notify[(max0(number_notifies)) * 24];
+    int32 number_units;
+    if (max0(number_units) > 0) int32 temp_int[max0(number_units)];
+    ubyte stop_after_target_killed_value;
+    ubyte state_value;
+    float state_position_xvalue;
+    float state_position_yvalue;
+    float time_since_enemy_sighting;
+    ubyte alert_mode_value;
+    int32 alert_mode_object_id_value;
+    uint32 has_patrol_path;
+    if (has_patrol_path == 1) Path patrol_path;
+    int32 patrol_current_waypoint;
+    int32 oh_count;
+    if (max0(oh_count) > 0) UnitAiModuleEntry1 oh[max0(oh_count)] <optimize=false>;
+    uint32 last_retarget_time;
+    uint32 randomized_retarget_timer;
+    int32 number_retarget_entries;
+    if (max0(number_retarget_entries) > 0) UnitAiModuleEntry2 retarget_entries[max0(number_retarget_entries)] <optimize=false>;
+    int32 best_unit_to_attack_this_update;
+    ubyte formation_kind;
+    uint32 time_since_last_search_value;
+    ubyte disable_retargeting;
+    if (VER >= SAVE_67) ubyte unknown_67[15];
+};
+
+struct TribeBuildingUnitAiModule {
+    UnitAiModule unit_ai_module;
+    int32 building_command_queue_size;
+    if (max0(building_command_queue_size) > 0) ubyte saved_order[(max0(building_command_queue_size)) * 52];
+};
+
+struct TribeCombatObjectEntry1 {
+    uint16 attribute_idx;
+    float value;
+};
+
+struct TribeElephantUnitAiModule {
+    UnitAiModule unit_ai_module;
+    float origin_x;
+    float origin_y;
+    float origin_z;
+    ubyte furious;
+};
+
+struct TribeTowerUnitAiModule {
+    UnitAiModule unit_ai_module;
+    int32 building_command_queue_size;
+    if (max0(building_command_queue_size) > 0) ubyte saved_order[(max0(building_command_queue_size)) * 52];
+};
+
+struct TribeCombatObject (int64 p_num_players) {
+    RgeCombatObject rge_combat_object(p_num_players);
+    ubyte next_volley;
+    ubyte using_special_attack_animation;
+    if (6 > 0) int16 attr_amt[6];
+    int16 decay_timer;
+    int32 raider_build_countdown;
+    int32 locked_down_count;
+    ubyte inside_garrison_count;
+    int32 need_unit_ai;
+    if (need_unit_ai < 2 && need_unit_ai == 1) UnitAiModule unit_ai_module;
+    if (!(need_unit_ai < 2) && need_unit_ai == 4) TribeElephantUnitAiModule tribe_elephant_unit_ai_module;
+    if (!(need_unit_ai < 2) && need_unit_ai == 15) TribeTowerUnitAiModule tribe_tower_unit_ai_module;
+    if (!(need_unit_ai < 2) && need_unit_ai == 17) TribeBuildingUnitAiModule tribe_building_unit_ai_module;
+    if (!(need_unit_ai < 2) && !(need_unit_ai == 4 || need_unit_ai == 15 || need_unit_ai == 17)) UnitAiModule unit_ai_module_2;
+    ubyte town_bell_flag;
+    int32 back_to_work1_town_bell_target_id;
+    float back_to_work1_town_bell_target_x;
+    float back_to_work1_town_bell_target_y;
+    int32 back_to_work1_town_bell_target_id2;
+    int32 back_to_work1_town_bell_target_kind;
+    int32 back_to_work1_town_bell_action;
+    int32 back_to_work2_town_bell_target_id;
+    float back_to_work2_town_bell_target_x;
+    float back_to_work2_town_bell_target_y;
+    int32 back_to_work2_town_bell_target_id2;
+    int32 back_to_work2_town_bell_target_kind;
+    int32 back_to_work2_town_bell_action;
+    float berserker_timer;
+    ubyte num_builders;
+    ubyte num_healers;
+    float charge;
+    int16 melee_armor_removed;
+    int16 pierce_armor_removed;
+    float movement_damage_timer;
+    float attack_powerup;
+    float reload_powerup;
+    uint32 powerup_update_offset;
+    float speed_powerup;
+    float work_rate_powerup;
+    float regeneration_rate_powerup;
+    float speed_stinger;
+    float regeneration_stinger;
+    float reload_stinger;
+    int32 active_stinger_count;
+    if (max0(active_stinger_count) > 0) ubyte stinger[(max0(active_stinger_count)) * 32];
+    float hitpoints_powerup;
+    float hitpoints_max_powerup;
+    float max_range_powerup;
+    int32 melee_armor_powerup;
+    int32 pierce_armor_powerup;
+    uint32 local_resource_store_size;
+    if (local_resource_store_size > 0) TribeCombatObjectEntry1 local_resource_store[local_resource_store_size] <optimize=false>;
+    float conversion_rate;
+    if (VER >= SAVE_64) ubyte skip_volley_attack;
+    if (VER >= SAVE_68) ubyte unknown_68;
+};
+
+struct TribeBuildingObject (int64 p_num_players) {
+    TribeCombatObject tribe_combat_object(p_num_players);
+    ubyte built;
+    float build_pts;
+    int32 unique_build_id;
+    ubyte culture;
+    ubyte burning;
+    uint32 last_burn_time;
+    uint32 last_garrison_time;
+    int32 relic_count;
+    int32 specific_relic_count;
+    int32 gather_point_exists;
+    float gather_point_x;
+    float gather_point_y;
+    float gather_point_z;
+    int32 gather_point_target;
+    int16 gather_point_target_master;
+    ubyte desolid_flag;
+    int32 mupt_linked_object_references_linked_owner_id;
+    if (4 > 0) int32 mupt_linked_object_references_linked_object_ids[4];
+    ubyte captured_unit_count;
+    ActionList extra_actions(p_num_players);
+    int16 production_queue_size;
+    if (max0(production_queue_size) > 0) TribeBuildingObjectEntry1 production_queue[max0(production_queue_size)] <optimize=false>;
+    int16 production_queue_count;
+    int16 production_queue_total_units;
+    ubyte production_queue_enabled;
+    ActionList production_queue_actions(p_num_players);
+    ubyte endpoint1[12];
+    ubyte endpoint1_2[12];
+    uint32 gate_locked;
+    uint32 first_update;
+    float close_timer;
+    ubyte building_terrain_kind;
+    ubyte temp_semi_asleep;
+    ubyte snow_flag;
+    byte original_owner;
+    int16 temp;
+    float livestock_summation;
+    int32 pasture_livestock_count;
+    if (max0(pasture_livestock_count) > 0) int32 livestock_id[max0(pasture_livestock_count)];
+    int32 pasture_worker_num;
+    if (max0(pasture_worker_num) > 0) uint32 pasture_worker_id[max0(pasture_worker_num)];
+    ubyte has_open_closed_master_object;
+    if (has_open_closed_master_object != 0) ubyte master_kind;
+    if (has_open_closed_master_object != 0) OwnTribeMasterBuildingObject tribe_master_building_object;
+    int32 attacking_units_count;
+    if (max0(attacking_units_count) > 0) int32 unit_id[max0(attacking_units_count)];
+    uint32 local_disabled_techs_size;
+    if (local_disabled_techs_size > 0) int16 value[local_disabled_techs_size];
+    if (VER >= SAVE_64) uint32 local_available_units_size;
+    if ((exists(local_available_units_size) ? local_available_units_size : 0) > 0) int16 value_2[(exists(local_available_units_size) ? local_available_units_size : 0)];
+    if (VER >= SAVE_66) uint32 local_researched_techs_size;
+    if ((exists(local_researched_techs_size) ? local_researched_techs_size : 0) > 0) int16 value_3[(exists(local_researched_techs_size) ? local_researched_techs_size : 0)];
+    if (VER >= 0x421999) ubyte is_on_mangrove_shallows;
+};
+
+struct Object (ubyte p_object_kind, int64 p_num_players) {
+    if (p_object_kind == 70) TribeCombatObject tribe_combat_object(p_num_players);
+    if (!(p_object_kind == 70) && p_object_kind == 80) TribeBuildingObject tribe_building_object(p_num_players);
+    if (!(p_object_kind == 70) && !(p_object_kind == 80)) RgeObject rge_object(p_object_kind, p_num_players);
+};
+
+struct ObjectListEntry1 (int64 p_num_players) {
+    ubyte object_kind;
+    if (object_kind != 0) Object object(object_kind, p_num_players);
+};
+
+struct ObjectList (int64 p_num_players) {
+    local int64 _kind;
+    uint32 list_size;
+    uint32 grow_size;
+    // Entries until one of kind 0, that one included.
+    do {
+        _kind = ReadUByte(FTell());
+        ObjectListEntry1 object_kind_list(p_num_players);
+    } while (_kind != 0);
+};
+
+struct RgeMasterStaticObjectEntry1 {
+    int16 attribute_kind_held;
+    float attribute_amount_held;
+    ubyte attribute_flag;
+};
+
+struct RgeMasterStaticObjectEntry2 {
+    int16 temp_id;
+    ubyte sprite_info_damage_percent;
+    ubyte sprite_info_flag;
+};
+
+struct RgeMasterStaticObject {
+    int16 read_temp;
+    int16 read_temp_2;
+    int16 read_temp_3;
+    int16 read_temp_4;
+    int16 read_temp_5;
+    if (VER < SAVE_66) ubyte unknown_before_66[4];
+    ubyte available;
+    ubyte hide_in_scenario_editor;
+    int16 read_temp_6;
+    float los;
+    ubyte obj_max;
+    float radius_x;
+    float radius_y;
+    int16 attribute_max_amount;
+    if (3 > 0) RgeMasterStaticObjectEntry1 attribute[3] <optimize=false>;
+    ubyte disabled;
+    uint32 string_id;
+    uint32 string_id2;
+    int16 terrain_restriction_mask_id;
+    int16 death_spawn_obj_id;
+    int16 button_pict;
+    ubyte area_effect_object_level;
+    ubyte fog_flag;
+    ubyte occlusion_flag;
+    uint32 object_flags;
+    int16 death_spawn_obj_id2;
+    float radius_z;
+    ubyte obstruction_kind;
+    ubyte obstruction_class;
+    ubyte can_be_built_on;
+    int16 idle_sprite_id;
+    int16 idle2_sprite_id;
+    int16 death_sprite_id;
+    int16 undead_sprite_id;
+    if (VER >= SAVE_64) OverrideDescription override_description;
+    if (VER >= SAVE_66) int16 temp_sound_num;
+    if (VER >= SAVE_66) int16 temp_sound_num_2;
+    if (VER >= SAVE_66) int16 temp_sound_num_3;
+    if (VER >= SAVE_66) int16 temp_sound_num_4;
+    if (VER >= SAVE_66) uint32 selected_sound_event_event_id;
+    if (VER >= SAVE_66) uint32 death_sound_event_event_id;
+    if (VER >= SAVE_66) uint32 created_sound_event_event_id;
+    if (VER >= SAVE_66) uint32 damage_sound_event_event_id;
+    if (VER >= SAVE_66) ubyte unit_level;
+    if (VER >= SAVE_66) ubyte combat_level;
+    if (VER >= SAVE_66) ubyte select_level;
+    if (VER >= SAVE_66) ubyte map_draw_level;
+    if (VER >= SAVE_66) ubyte damage_sprite_entry_mod;
+    if (VER >= SAVE_66) ubyte damage_sprite_num;
+    if ((exists(damage_sprite_num) ? damage_sprite_num : 0) > 0) RgeMasterStaticObjectEntry2 damage_sprite[(exists(damage_sprite_num) ? damage_sprite_num : 0)] <optimize=false>;
+    SigString name;
+    if (VER >= SAVE_68_9) ubyte unknown_68_9[44];
+};
+
+struct RgeMasterAnimatedObject {
+    RgeMasterStaticObject rge_master_static_object;
+    float max_speed;
+};
+
+struct RgeMasterMovingObject {
+    RgeMasterAnimatedObject rge_master_animated_object;
+    float turn_speed;
+    int16 move_sprite_id;
+    int16 run_sprite_id;
+    if (VER >= SAVE_66) uint16 obj_trail_id;
+    if (VER >= SAVE_66) ubyte obj_trail_options;
+    if (VER >= SAVE_67) ubyte unknown_67;
+    if (VER >= SAVE_66) uint32 obj_trail_spacing;
+    if (VER >= SAVE_68_9) ubyte unknown_68_9[5];
+};
+
+struct RgeMasterActionObject {
+    RgeMasterMovingObject rge_master_moving_object;
+    float search_radius;
+    float work_rate;
+    float handicapped_work_rate;
+    if (VER >= SAVE_64) ubyte object_task_flags;
+    if (((exists(object_task_flags) ? object_task_flags : 0) & 1) != 0) TaskList tasks;
+    if (VER >= SAVE_66) uint16 temp_sound_num;
+    if (VER >= SAVE_66) uint16 temp_sound_num_2;
+    if (VER >= SAVE_66) if (2 > 0) uint32 sound_event_event_id[2];
+    if (VER >= SAVE_66) ubyte run_pattern;
+    if (VER >= SAVE_68_9) ubyte unknown_68_9;
+};
+
+struct RgeMasterCombatObject {
+    RgeMasterActionObject rge_master_action_object;
+    int16 base_armor;
+    int16 weapon_num;
+    if (max0(weapon_num) > 0) uint32 weapon[max0(weapon_num)];
+    int16 armor_num;
+    if (max0(armor_num) > 0) uint32 armor[max0(armor_num)];
+    float speed_of_attack;
+    float weapon_range;
+    int16 base_hit_chance;
+    int16 missile_id;
+    int16 defense_terrain_bonus;
+    float bonus_damage_resistance;
+    float area_effect_range;
+    float minimum_weapon_range;
+    int16 fire_missile_at_frame;
+    ubyte area_effect_level;
+    int16 orig_armor;
+    int16 orig_weapon;
+    float orig_weapon_range;
+    ubyte combat_ability;
+    float missed_missile_spread;
+    int16 fight_sprite_id;
+    float area_damage;
+    float damage_reflection;
+    if (VER >= SAVE_64) float friendly_fire_damage;
+    if (VER >= SAVE_64) int16 interrupt_frame;
+    float garrison_firepower;
+    if (VER >= SAVE_64) int16 temp_fight_sprite;
+    if (VER >= SAVE_66) float weapon_offset_x;
+    if (VER >= SAVE_66) float weapon_offset_y;
+    if (VER >= SAVE_66) float weapon_offset_z;
+};
+
+struct RgeMasterMissileObject {
+    RgeMasterCombatObject rge_master_combat_object;
+    ubyte targetting_kind;
+    ubyte missile_hit_info;
+    ubyte missile_die_info;
+    float ballistics_ratio;
+};
+
+struct RgeMaster (ubyte p_master_kind) {
+    if ((p_master_kind >= 10 && p_master_kind < 61) && p_master_kind == 10) RgeMasterStaticObject rge_master_static_object;
+    if ((p_master_kind >= 10 && p_master_kind < 61) && p_master_kind == 20) RgeMasterAnimatedObject rge_master_animated_object;
+    if ((p_master_kind >= 10 && p_master_kind < 61) && p_master_kind == 25) RgeMasterAnimatedObject rge_master_doppleganger_object;
+    if ((p_master_kind >= 10 && p_master_kind < 61) && p_master_kind == 30) RgeMasterMovingObject rge_master_moving_object;
+    if ((p_master_kind >= 10 && p_master_kind < 61) && p_master_kind == 40) RgeMasterActionObject rge_master_action_object;
+    if ((p_master_kind >= 10 && p_master_kind < 61) && p_master_kind == 50) RgeMasterCombatObject rge_master_combat_object;
+    if ((p_master_kind >= 10 && p_master_kind < 61) && p_master_kind == 60) RgeMasterMissileObject rge_master_missile_object;
+};
+
+struct TribeMasterCombatObjectEntry1 {
+    int16 train_time;
+    int16 train_location_id;
+    ubyte button_location_id;
+    int32 hotkey_id;
+};
+
+struct TribeMasterCombatObject {
+    RgeMasterCombatObject rge_master_combat_object;
+    if (3 > 0) ubyte build_inventory[(3) * 6];
+    if (VER >= SAVE_66) int16 num_train_locations;
+    if (VER >= SAVE_66) if (max0((exists(num_train_locations) ? num_train_locations : 0)) > 0) TribeMasterCombatObjectEntry1 train_location[max0((exists(num_train_locations) ? num_train_locations : 0))] <optimize=false>;
+    if (VER < SAVE_66) ubyte unknown_before_66[2];
+    float volley_fire_amount;
+    ubyte max_attacks_in_volley;
+    ubyte hero_flag;
+    if (VER < SAVE_66) ubyte unknown_before_66_2[3];
+    int16 orig_pierce_armor;
+    float regeneration_rate;
+    float max_charge;
+    float recharge_rate;
+    int16 charge_event;
+    int16 charge_kind;
+    int16 charge_target;
+    int32 charge_projectile_unit;
+    ubyte attack_priority;
+    float invulnerability_level;
+    int16 button_icon_id;
+    int32 button_short_tooltip_id;
+    int32 button_extended_tooltip_id;
+    int16 button_hotkey_action;
+    float min_conversion_time_adj;
+    float max_conversion_time_adj;
+    float conversion_chance_adj;
+    int32 volley_missile_id;
+    ubyte temp_formation_category;
+    int16 special_sprite_id;
+    if (VER >= SAVE_66) ubyte special_attack_flag;
+    if (VER >= SAVE_66) int16 temp_id;
+    if (VER >= SAVE_66) int16 temp_id_2;
+    if (VER >= SAVE_66) int16 temp_id_3;
+    if (VER >= SAVE_66) float volley_xspread;
+    if (VER >= SAVE_66) float volley_yspread;
+    if (VER >= SAVE_66) float volley_start_spread_adjustment;
+    if (VER >= 0x426666) int16 train_location_entry_mod;
+    if (VER >= SAVE_68_9) ubyte unknown_68_9[19];
+};
+
+struct TribeMasterBuildingObject {
+    TribeMasterCombatObject tribe_master_combat_object;
+    uint16 building_facet;
+    float garrison_heal_rate;
+    float garrison_repair_rate;
+    ubyte garrison_units;
+    int16 on_build_make_tile;
+    if (VER >= SAVE_66) uint16 temp_id;
+    if (VER >= SAVE_66) uint16 temp_id_2;
+    if (VER >= SAVE_66) uint16 temp_id_3;
+    if (VER >= SAVE_66) uint16 temp_id_4;
+    if (VER >= SAVE_66) uint16 temp_id_5;
+    if (VER >= SAVE_66) uint16 temp_id_6;
+    if (VER >= SAVE_66) uint16 temp_id_7;
+    if (VER >= SAVE_66) uint16 temp_id_8;
+    if (VER >= SAVE_66) uint32 construction_sound_event_event_id;
+    if (VER >= SAVE_66) uint32 open_close_sound_event_event_id;
+    if (VER >= SAVE_68_9) ubyte unknown_68_9[52];
+};
+
+struct Master (ubyte p_master_kind) {
+    if (p_master_kind == 15) RgeMasterStaticObject tribe_master_tree_object;
+    if (!(p_master_kind == 15) && p_master_kind == 70) TribeMasterCombatObject tribe_master_combat_object;
+    if (!(p_master_kind == 15) && !(p_master_kind == 70) && p_master_kind != 80) RgeMaster rge_master(p_master_kind);
+    if (!(p_master_kind == 15) && !(p_master_kind == 70) && !(p_master_kind != 80)) TribeMasterBuildingObject tribe_master_building_object;
+};
+
+struct PlayerMaster {
+    ubyte unknown_before_master_kind[1];
+    ubyte master_kind;
+    Master master(master_kind);
+    ubyte end_marker[1];
+};
+
+struct RgeVisibleMap {
+    int32 width_value;
+    int32 height_value;
+    int32 number_tiles_explored_value;
+    uint16 player_get_id;
+    if (!((width_value < 1) || (height_value < 1))) if ((max0(width_value)) * (max0(height_value)) > 0) int16 visible_map[(max0(width_value)) * (max0(height_value))];
+};
+
+struct VisibleResourceRec {
+    uint32 struct_id;
+    uint32 struct_version;
+    int32 object_id;
+    float distance;
+    ubyte zone;
+    float pos_x;
+    float pos_y;
+};
+
+struct VisibleResourceList (int32 p_vr_list_used) {
+    if (max0(p_vr_list_used) > 0) VisibleResourceRec visible_resource_rec[max0(p_vr_list_used)] <optimize=false>;
+};
+
+struct VisibleResourceListSize {
+    int32 vr_list_size;
+    int32 vr_list_used;
+};
+
+struct VisibleResourceManager {
+    local int64 _i;
+    int32 num_visible_resource_lists;
+    if (!(num_visible_resource_lists < 1) && num_visible_resource_lists > 0) if (max0(num_visible_resource_lists) > 0) VisibleResourceListSize list_sizes[max0(num_visible_resource_lists)] <optimize=false>;
+    if (!(num_visible_resource_lists < 1) && num_visible_resource_lists > 0)
+        for (_i = 0; _i < num_visible_resource_lists; _i++)
+            VisibleResourceList lists(max0(list_sizes[_i].vr_list_used));
+};
+
+struct PlayerObjects (int64 p_num_players) {
+    local int64 _i;
+    ubyte unknown_before_master_object_num[1];
+    int32 master_object_num;
+    if (max0(master_object_num) > 0) uint32 enabled[max0(master_object_num)];
+    if (!(master_object_num < 1)) ubyte marker[1];
+    local int64 _masters = 0;
+    for (_i = 0; _i < max0(master_object_num); _i++) if (enabled[_i] != 0) _masters++;
+    if (!(master_object_num < 1) && master_object_num > 0 && _masters > 0)
+        PlayerMaster masters[_masters] <optimize=false>;
+    ubyte unknown_before_rge_visible_map[1];
+    RgeVisibleMap rge_visible_map;
+    VisibleResourceManager visible_resource_manager;
+    ubyte unknown_before_objects[1];
+    ObjectList objects(p_num_players);
+    ubyte unknown_before_sleeping_objects[1];
+    ObjectList sleeping_objects(p_num_players);
+    ubyte unknown_before_doppleganger_objects[1];
+    ObjectList doppleganger_objects(p_num_players);
+    ubyte unknown_before_have_stat_modifiers[1];
+    ubyte have_stat_modifiers;
+    if (!(have_stat_modifiers == 0)) float stat_modifiers_work_rate;
+    if (!(have_stat_modifiers == 0)) float stat_modifiers_carry_capacity;
+    if (!(have_stat_modifiers == 0)) float stat_modifiers_starting_resources;
+    if (!(have_stat_modifiers == 0)) float stat_modifiers_villager_hp;
+    if (!(have_stat_modifiers == 0)) float stat_modifiers_building_hp;
+    if (!(have_stat_modifiers == 0)) float stat_modifiers_counter_unit_damage;
+    if (!(have_stat_modifiers == 0)) float stat_modifiers_military_building_work_rate;
+    if (!(have_stat_modifiers == 0)) float stat_modifiers_armor;
+    if (!(have_stat_modifiers == 0)) float stat_modifiers_hero_regeneration_rate;
+    if (!(have_stat_modifiers == 0)) float stat_modifiers_monk_convert_rate;
+    ubyte unknown_before_preset_mask[1];
+    uint32 preset_mask;
+    int32 active_preset;
+    ubyte auto_farms;
+    int32 wood;
+    int32 food;
+    int32 gold;
+    int32 stone;
+    ubyte end_marker[1];
+};
+
+struct BxsBreakpoint {
+    int32 file_id;
+    int32 line_number;
+};
+
+struct BxsDataEntry1 {
+    SigString output;
+    float output_colors_r;
+    float output_colors_g;
+    float output_colors_b;
+};
+
+struct BxsDataEntry2 {
+    SigString info_name;
+    int32 info_array_id;
+    int32 info_array_kind;
+};
+
+struct BxsDataEntry3 {
+    int32 length2;
+    if (max0(length2) > 0) int32 array_get_data[max0(length2)];
+};
+
+struct BxsDataEntry4 {
+    int32 length2;
+    if (max0(length2) > 0) int32 array_get_data[max0(length2)];
+};
+
+struct BxsDataEntry5 {
+    int32 length2;
+    if (max0(length2) > 0) ubyte array_get_data[max0(length2)];
+};
+
+struct BxsDataEntry6 {
+    int32 array_get_number;
+    if (array_get_number > 0) if (max0(array_get_number) > 0) SigString temp_str[max0(array_get_number)] <optimize=false>;
+};
+
+struct BxsDataEntry7 {
+    int32 array_get_number;
+    if (array_get_number > 0) if (max0(array_get_number) > 0) ubyte array_getj[(max0(array_get_number)) * 12];
+};
+
+struct BxsDataEntry8 {
+    int32 kind;
+    int32 size;
+    int32 length;
+    int32 ref_count;
+    if (max0(length) > 0) ubyte user_heap[max0(length)];
+};
+
+struct BxsEvent {
+    int32 function_id;
+    int32 parameter;
+};
+
+struct XsVariableEntry {
+    int32 symbol_id;
+    int32 kind;
+    ubyte modifiers;
+    int32 data_length;
+    if ((kind == 16) || (kind == 64)) if (max0(data_length) > 0) ubyte datasizeofint32_t[max0(data_length)];
+    if (!((kind == 16) || (kind == 64))) if (max0(data_length) > 0) ubyte data[max0(data_length)];
+};
+
+struct BxsFunctionEntry {
+    int32 id;
+    int32 symbol_id;
+    int32 file_id;
+    int32 line_number;
+    ubyte return_kind;
+    int32 code_offset;
+    ubyte number_parameters;
+    uint32 number_variables;
+    if (number_variables > 0) XsVariableEntry xs_variable_entry[number_variables] <optimize=false>;
+    ubyte mutable;
+};
+
+struct BxsRuleEntry {
+    int32 id;
+    int32 function_id;
+    int32 priority;
+    uint32 min_interval;
+    uint32 max_interval;
+    uint32 last_execute_time;
+    ubyte active;
+    ubyte run_immediately;
+    uint32 number_groups;
+    if (number_groups > 0) int32 groups[number_groups];
+};
+
+struct BxsRuleGroupEntry {
+    int32 id;
+    int32 symbol_id;
+    ubyte active;
+    uint32 number_rules;
+    if (number_rules > 0) int32 rules[number_rules];
+};
+
+struct XsRuleEntryVersion {
+    uint32 ms_load_version;
+};
+
+struct XsRuleEntryVersion2 {
+    uint32 ms_load_version;
+};
+
+struct BxsRuleModule {
+    uint32 version;
+    XsRuleEntryVersion xs_rule_entry_version;
+    XsRuleEntryVersion2 xs_rule_entry_version2;
+    uint32 number_rules;
+    if (number_rules > 0) BxsRuleEntry bxs_rule_entry[number_rules] <optimize=false>;
+    uint32 number_sorted_rules;
+    if (number_sorted_rules > 0) uint32 rule_id[number_sorted_rules];
+    uint32 number_rule_groups;
+    if (number_rule_groups > 0) BxsRuleGroupEntry bxs_rule_group_entry[number_rule_groups] <optimize=false>;
+    int32 next_sorted_rule_index;
+};
+
+struct BxsUserClassEntry {
+    int32 id;
+    int32 symbol_id;
+    uint32 number_variables;
+    if (number_variables > 0) XsVariableEntry xs_variable_entry[number_variables] <optimize=false>;
+};
+
+struct XsActivationRecord {
+    int32 function_id;
+    int32 stack;
+    int32 heap;
+    int32 pc;
+    int32 line_number;
+    ubyte breakpoint;
+    ubyte step_over_breakpoint;
+};
+
+struct BxsData {
+    uint32 version;
+    BxsRuleModule bxs_rule_module;
+    int32 id;
+    SigString name;
+    uint32 number_functions;
+    if (number_functions > 0) BxsFunctionEntry bxs_function_entry[number_functions] <optimize=false>;
+    uint32 number_variables;
+    if (number_variables > 0) XsVariableEntry xs_variable_entry[number_variables] <optimize=false>;
+    uint32 number_exported_variables;
+    if (number_exported_variables > 0) int32 exported_variables[number_exported_variables];
+    int32 number_user_classes;
+    if (max0(number_user_classes) > 0) BxsUserClassEntry bxs_user_class_entry[max0(number_user_classes)] <optimize=false>;
+    int32 number_events;
+    if (max0(number_events) > 0) BxsEvent bxs_event[max0(number_events)] <optimize=false>;
+    int32 stack_size;
+    if (max0(stack_size) > 0) int32 stack[max0(stack_size)];
+    int32 heap_size;
+    if (max0(heap_size) > 0) ubyte heap[max0(heap_size)];
+    int32 interpret_counter;
+    int32 main_function_id;
+    int32 call_stack_size;
+    if (max0(call_stack_size) > 0) XsActivationRecord xs_activation_record[max0(call_stack_size)] <optimize=false>;
+    int32 current_rule_id;
+    int32 infinite_loop_pc_jump_value;
+    int32 infinite_loop_pc_jump_count;
+    int32 infinite_loop_limit;
+    int32 infinite_recursion_limit;
+    int32 number_breakpoints;
+    if (max0(number_breakpoints) > 0) BxsBreakpoint bxs_breakpoint[max0(number_breakpoints)] <optimize=false>;
+    int32 breakpoint_go;
+    ubyte break_now;
+    uint32 current_time;
+    ubyte ready_to_execute;
+    ubyte has_output;
+    if (has_output == 1) int32 output_get_number;
+    if (has_output == 1 && (exists(output_get_number) ? output_get_number : 0) > 0) if (max0((exists(output_get_number) ? output_get_number : 0)) > 0) BxsDataEntry1 output[max0((exists(output_get_number) ? output_get_number : 0))] <optimize=false>;
+    if (has_output == 1) int32 output_line_number;
+    if (version > 1) int32 array_infos_get_number;
+    if (version > 1 && (exists(array_infos_get_number) ? array_infos_get_number : 0) > 0) if ((exists(array_infos_get_number) ? array_infos_get_number : 0) > 0) BxsDataEntry2 array_infos[(exists(array_infos_get_number) ? array_infos_get_number : 0)] <optimize=false>;
+    if (version > 1) int32 integer_arrays_get_number;
+    if (version > 1 && (exists(integer_arrays_get_number) ? integer_arrays_get_number : 0) > 0) if ((exists(integer_arrays_get_number) ? integer_arrays_get_number : 0) > 0) BxsDataEntry3 integer_arrays[(exists(integer_arrays_get_number) ? integer_arrays_get_number : 0)] <optimize=false>;
+    if (version > 1) int32 float_arrays_get_number;
+    if (version > 1 && (exists(float_arrays_get_number) ? float_arrays_get_number : 0) > 0) if ((exists(float_arrays_get_number) ? float_arrays_get_number : 0) > 0) BxsDataEntry4 float_arrays[(exists(float_arrays_get_number) ? float_arrays_get_number : 0)] <optimize=false>;
+    if (version > 1) int32 bool_arrays_get_number;
+    if (version > 1 && (exists(bool_arrays_get_number) ? bool_arrays_get_number : 0) > 0) if ((exists(bool_arrays_get_number) ? bool_arrays_get_number : 0) > 0) BxsDataEntry5 bool_arrays[(exists(bool_arrays_get_number) ? bool_arrays_get_number : 0)] <optimize=false>;
+    if (version > 1) int32 string_arrays_get_number;
+    if (version > 1 && (exists(string_arrays_get_number) ? string_arrays_get_number : 0) > 0) if ((exists(string_arrays_get_number) ? string_arrays_get_number : 0) > 0) BxsDataEntry6 string_arrays[(exists(string_arrays_get_number) ? string_arrays_get_number : 0)] <optimize=false>;
+    if (version > 1) int32 vector_arrays_get_number;
+    if (version > 1 && (exists(vector_arrays_get_number) ? vector_arrays_get_number : 0) > 0) if ((exists(vector_arrays_get_number) ? vector_arrays_get_number : 0) > 0) BxsDataEntry7 array[(exists(vector_arrays_get_number) ? vector_arrays_get_number : 0)] <optimize=false>;
+    if (version > 3) int32 number_user_heap;
+    if (version > 3 && (exists(number_user_heap) ? number_user_heap : 0) > 0) if ((exists(number_user_heap) ? number_user_heap : 0) > 0) BxsDataEntry8 user_heap[(exists(number_user_heap) ? number_user_heap : 0)] <optimize=false>;
+    if (!(version < 3)) int32 unit_id;
+};
+
+struct BxsRuntimeEntry1 {
+    ubyte have_data;
+    if (have_data == 1) BxsData bxs_data;
+};
+
+struct BxsSymbol {
+    uint32 symbol_length;
+    if (!(symbol_length < 1)) if ((symbol_length + 1) > 0) ubyte symbol[(symbol_length + 1)];
+    ubyte kind;
+    int32 value;
+    int32 id;
+};
+
+struct BxsSymbolTableEntry1 {
+    int32 entry_count;
+    if (entry_count > 0) if (max0(entry_count) > 0) BxsSymbol bxs_symbol[max0(entry_count)] <optimize=false>;
+};
+
+struct BxsSymbolTable {
+    int32 hash_table_size;
+    int32 number_symbols;
+    ubyte case_sensitive;
+    int32 invalid_value;
+    ubyte invalid_kind;
+    if (max0(hash_table_size) > 0) BxsSymbolTableEntry1 hash_table[max0(hash_table_size)] <optimize=false>;
+};
+
+struct XsFileEntry {
+    int32 id;
+    int32 filename_length;
+    if (filename_length > 0) if ((filename_length + 1) > 0) ubyte filename[(filename_length + 1)];
+    int32 source_length;
+    if (source_length > 0) if ((source_length + 1) > 0) ubyte source[(source_length + 1)];
+    int32 number_source_lines;
+    if (max0(number_source_lines) > 0) int32 source_lines[max0(number_source_lines)];
+};
+
+struct BxsSource {
+    uint32 version;
+    uint32 number_files;
+    if (number_files > 0) XsFileEntry xs_file_entry[number_files] <optimize=false>;
+    BxsSymbolTable bxs_symbol_table;
+    int32 code_size;
+    if (max0(code_size) > 0) ubyte code[max0(code_size)];
+};
+
+struct BxsSyscallEntry {
+    int32 id;
+    int32 symbol_id;
+    ubyte return_kind;
+    ubyte context;
+    int32 caller_context;
+    uint32 number_parameters;
+    if (number_parameters > 0) XsVariableEntry xs_variable_entry[number_parameters] <optimize=false>;
+};
+
+struct XsActivationRecordVersion {
+    uint32 ms_load_version;
+};
+
+struct XsDataVersion {
+    uint32 ms_load_version;
+};
+
+struct XsDataVersion2 {
+    uint32 ms_load_version;
+};
+
+struct XsFileEntryVersion {
+    uint32 ms_load_version;
+};
+
+struct XsFunctionEntryVersion {
+    uint32 ms_load_version;
+};
+
+struct XsSymbolTableVersion {
+    uint32 ms_load_version;
+};
+
+struct XsSymbolTableVersion2 {
+    uint32 ms_load_version;
+};
+
+struct XsSyscallEntryVersion {
+    uint32 ms_load_version;
+};
+
+struct XsVariableEntryVersion {
+    uint32 ms_load_version;
+};
+
+struct BxsSyscallModule {
+    uint32 version;
+    if (!(version < 2)) XsActivationRecordVersion xs_activation_record_version;
+    if (!(version < 2)) XsDataVersion xs_data_version;
+    if (!(version < 2)) XsDataVersion2 xs_data_version2;
+    if (!(version < 2)) XsVariableEntryVersion xs_variable_entry_version;
+    if (!(version < 2)) XsFileEntryVersion xs_file_entry_version;
+    if (!(version < 2)) XsFunctionEntryVersion xs_function_entry_version;
+    if (!(version < 2)) XsSymbolTableVersion xs_symbol_table_version;
+    if (!(version < 2)) XsSymbolTableVersion2 xs_symbol_table_version2;
+    if (!(version < 2)) XsSyscallEntryVersion xs_syscall_entry_version;
+    uint32 number_syscalls;
+    if (number_syscalls > 0) BxsSyscallEntry bxs_syscall_entry[number_syscalls] <optimize=false>;
+    BxsSymbolTable bxs_symbol_table;
+    ubyte case_sensitive;
+    if (!(version == 0)) ubyte add_symbols;
+    if (!(version == 0)) ubyte store_help;
+};
+
+struct BxsRuntime {
+    uint32 version;
+    if (version < 3) uint32 temp_id;
+    int32 player_id;
+    SigString name;
+    BxsSyscallModule bxs_syscall_module;
+    BxsSource bxs_source;
+    uint32 num_datas;
+    if (num_datas > 0) BxsRuntimeEntry1 datas[num_datas] <optimize=false>;
+    int32 instance_limit;
+    ubyte case_sensitive;
+    ubyte warnings_on;
+    ubyte info_messages_on;
+    ubyte run_messages_on;
+    ubyte list_interpreter;
+    ubyte list_function_entry;
+    ubyte generate_listing;
+    ubyte debug_tokenizer;
+    ubyte debug_code;
+    // 68.9 (build 188329); assumed here rather than after the runtime in World.
+    if (VER >= SAVE_68_9) ubyte unknown_68_9[8];
+};
+
+struct HistoryEntry {
+    int16 history_civilian_pop;
+    int16 history_military_pop;
+};
+
+struct HistoryEvent {
+    ubyte temp_event;
+    int32 temp_time_slice;
+    float temp_data1;
+    float temp_data2;
+    float temp_data3;
+    uint32 temp_world_time;
+};
+
+struct History {
+    ubyte unknown_before_number_of_entries[1];
+    int32 number_of_entries;
+    int32 number_of_events;
+    int32 max_number_of_entries;
+    ubyte unknown_before_history[1];
+    if (max0(number_of_entries) > 0) HistoryEntry history[max0(number_of_entries)] <optimize=false>;
+    int32 count;
+    if (max0(count) > 0) HistoryEvent events[max0(count)] <optimize=false>;
+    int32 old_total_razings;
+    int32 old_build_value_razings;
+    int32 old_total_razings_other;
+    int32 old_build_value_razings_other;
+    int32 old_total_kills;
+    int32 old_build_value_kills;
+    int32 old_total_kills_other;
+    int32 old_build_value_kills_other;
+    float razings_weight;
+    float kills_weight;
+    float razing_percent;
+    float kills_perecent;
+    uint32 razings_flag;
+    uint32 battle_flag;
+    int32 update_history_count;
+    uint32 old_current_build_value_units;
+    uint32 old_current_build_value_buildings;
+    int32 num_max_players;
+    if (max0(num_max_players) > 0) uint32 old_player_kill_bv[max0(num_max_players)];
+    if (max0(num_max_players) > 0) uint32 old_player_razing_bv[max0(num_max_players)];
+    float running_ave_bv_percent;
+    uint32 running_total_bv_kills;
+    uint32 running_total_bv_razings;
+    uint16 running_total_kills;
+    uint16 running_total_razings;
+    ubyte end_marker[1];
+};
+
+struct TechTreeEntry1 {
+    int32 tech_tree_ages_age_id;
+    ubyte tech_tree_ages_age_status;
+    ubyte tech_tree_ages_number_dependent_buildings;
+    if (tech_tree_ages_number_dependent_buildings > 0) uint32 tech_tree_ages_dependent_building_ids[tech_tree_ages_number_dependent_buildings];
+    ubyte tech_tree_ages_number_dependent_units;
+    if (tech_tree_ages_number_dependent_units > 0) uint32 tech_tree_ages_dependent_unit_ids[tech_tree_ages_number_dependent_units];
+    ubyte tech_tree_ages_number_dependent_techs;
+    if (tech_tree_ages_number_dependent_techs > 0) uint32 tech_tree_ages_dependent_tech_ids[tech_tree_ages_number_dependent_techs];
+    ubyte tech_tree_ages_age_preregs[84];
+    ubyte tech_tree_ages_num_building_levels;
+    if (10 > 0) ubyte tech_tree_ages_bld_per_zone[10];
+    if (10 > 0) ubyte tech_tree_ages_grp_len_per_zone[10];
+    ubyte tech_tree_ages_max_age_len;
+    uint32 tech_tree_ages_node_kind;
+};
+
+struct TechTreeEntry2 {
+    int32 tech_tree_buildings_building_id;
+    ubyte tech_tree_buildings_building_status;
+    ubyte tech_tree_buildings_number_dependent_buildings;
+    if (tech_tree_buildings_number_dependent_buildings > 0) uint32 tech_tree_buildings_dependent_building_ids[tech_tree_buildings_number_dependent_buildings];
+    ubyte tech_tree_buildings_number_dependent_units;
+    if (tech_tree_buildings_number_dependent_units > 0) uint32 tech_tree_buildings_dependent_unit_ids[tech_tree_buildings_number_dependent_units];
+    ubyte tech_tree_buildings_number_dependent_techs;
+    if (tech_tree_buildings_number_dependent_techs > 0) uint32 tech_tree_buildings_dependent_tech_ids[tech_tree_buildings_number_dependent_techs];
+    ubyte tech_tree_buildings_building_preregs[84];
+    ubyte tech_tree_buildings_level_no;
+    ubyte tech_tree_buildings_dep_units_tech_per_ages[5];
+    ubyte tech_tree_buildings_num_unit_tech_zones_per_ages[5];
+    uint32 tech_tree_buildings_node_kind;
+    int32 tech_tree_buildings_inabling_tech_id;
+};
+
+struct TechTreeEntry3 {
+    int32 tech_tree_units_unit_id;
+    ubyte tech_tree_units_unit_status;
+    int32 tech_tree_units_build_from;
+    ubyte tech_tree_units_unit_preregs[84];
+    int32 tech_tree_units_grp_id;
+    ubyte tech_tree_units_number_dependent_units;
+    if (tech_tree_units_number_dependent_units > 0) uint32 tech_tree_units_dependent_unit_ids[tech_tree_units_number_dependent_units];
+    int32 tech_tree_units_level_no;
+    int32 tech_tree_units_trigger_tech_id;
+    uint32 tech_tree_units_node_kind;
+    int32 tech_tree_units_inabling_tech_id;
+};
+
+struct TechTreeEntry4 {
+    int32 tech_tree_techs_tech_id;
+    ubyte tech_tree_techs_tech_status;
+    int32 tech_tree_techs_research_from;
+    ubyte tech_tree_techs_number_dependent_buildings;
+    if (tech_tree_techs_number_dependent_buildings > 0) uint32 tech_tree_techs_dependent_building_ids[tech_tree_techs_number_dependent_buildings];
+    ubyte tech_tree_techs_number_dependent_units;
+    if (tech_tree_techs_number_dependent_units > 0) uint32 tech_tree_techs_dependent_units_ids[tech_tree_techs_number_dependent_units];
+    ubyte tech_tree_techs_number_dependent_techs;
+    if (tech_tree_techs_number_dependent_techs > 0) uint32 tech_tree_techs_dependent_tech_ids[tech_tree_techs_number_dependent_techs];
+    ubyte tech_tree_techs_tech_preregs[84];
+    int32 tech_tree_techs_grp_id;
+    int32 tech_tree_techs_level_no;
+    uint32 tech_tree_techs_node_kind;
+};
+
+struct TechTree {
+    ubyte number_ages;
+    ubyte number_buildings;
+    if (VER < SAVE_68) ubyte number_units;
+    if (VER >= SAVE_68) uint16 number_units_68;
+    ubyte number_techs;
+    int32 number_grps;
+    if (number_ages > 0) TechTreeEntry1 tech_tree_ages[number_ages] <optimize=false>;
+    if (number_buildings > 0) TechTreeEntry2 tech_tree_buildings[number_buildings] <optimize=false>;
+    local int64 _units = exists(number_units_68) ? number_units_68 : (exists(number_units) ? number_units : 0);
+    if (_units > 0) TechTreeEntry3 tech_tree_units[_units] <optimize=false>;
+    if (number_techs > 0) TechTreeEntry4 tech_tree_techs[number_techs] <optimize=false>;
+};
+
+struct TribePlayerTechEntry1 {
+    uint16 tech_player_tree_cost_amount_override;
+    uint16 tech_player_tree_cost_attribute_kind_override;
+    uint16 tech_player_tree_cost_attribute_used_override;
+};
+
+struct TribePlayerTechEntry2 {
+    uint16 location_research_location_id;
+    uint16 location_research_time;
+    ubyte location_button_location_id;
+    uint32 location_hotkey_id;
+    uint32 location_research_adjustment;
+};
+
+struct TechPlayerTree {
+    float research_done;
+    int16 state;
+    if (3 > 0) int16 cost_adj[3];
+    uint16 tech_player_tree_times_researched;
+    if (VER < SAVE_66) ubyte unknown_before_66[5];
+    ubyte tech_player_tree_allow_multiple_research;
+    SigString name_override;
+    SigString description_override;
+    if (VER >= SAVE_68_9) SigString unknown_68_9;
+    ubyte tech_player_tree_stack_tech;
+    uint16 tech_player_tree_research_cap;
+    uint16 tech_player_tree_pending_count;
+    if (3 > 0) TribePlayerTechEntry1 cost_override[3] <optimize=false>;
+    uint16 tech_player_tree_icon_override;
+    uint32 tech_player_tree_hotkey_override;
+    ubyte tech_player_tree_enabled_tech;
+    if (VER >= SAVE_64) uint16 tech_player_tree_effect_override;
+    if (VER >= SAVE_66) uint16 num_locations;
+    if ((exists(num_locations) ? num_locations : 0) > 0) if ((exists(num_locations) ? num_locations : 0) > 0) TribePlayerTechEntry2 location[(exists(num_locations) ? num_locations : 0)] <optimize=false>;
+    if (VER >= SAVE_66) uint16 tech_player_tree_research_building_master_id;
+};
+
+struct TribePlayerTech {
+    int16 tech_player_tree_num;
+    if (max0(tech_player_tree_num) > 0) TechPlayerTree tech_player_tree[max0(tech_player_tree_num)] <optimize=false>;
+};
+
+struct SavedView {
+    float x;
+    float y;
+};
+
+struct WorldPlayerBase (int64 p_num_players) {
+    ubyte unknown_before_relation[1];
+    if (p_num_players > 0) ubyte relation[p_num_players];
+    if (p_num_players > 0) int32 unit_diplomacy[p_num_players];
+    uint32 allied_los_enable;
+    ubyte allied_victory;
+    LenString16 name;
+    ubyte unknown_before_attribute_num[1];
+    int32 attribute_num;
+    ubyte marker[1];
+    if (max0(attribute_num) > 0) float attributes[max0(attribute_num)];
+    if (max0(attribute_num) > 0) uint32 attributes_2[max0(attribute_num)];
+    ubyte unknown_before_view_x[1];
+    float view_x;
+    float view_y;
+    int32 view_stack_size;
+    if ((view_stack_size >= 1 && view_stack_size <= 10)) if (max0(view_stack_size) > 0) SavedView views[max0(view_stack_size)] <optimize=false>;
+    int16 map_x;
+    int16 map_y;
+    ubyte culture;
+    if (VER >= SAVE_67) SigString civ_name;
+    if (VER < SAVE_67) ubyte civ_id;
+    LenVec32_int64 equipped_skins;
+    ubyte game_status;
+    ubyte resigned;
+    ubyte unknown_before_color_table_id[1];
+    ubyte color_table_id;
+    ubyte unknown_before_pathing_attempt_cap_value[1];
+    int32 pathing_attempt_cap_value;
+    int32 pathing_delay_cap_value;
+    int32 count;
+    if (max0(count) > 0) uint32 starting_scouts[max0(count)];
+    int32 line_ratio;
+    int32 column_ratio;
+    int32 min_column_distance;
+    int32 column_to_line_distance;
+    int32 auto_formations;
+    float formation_influence_distance;
+    uint32 break_auto_formations_by_speed;
+    float pending_debit[4];
+    float escrow[4];
+    float escrow_percentage[4];
+    float map_scroll_vector_x;
+    float map_scroll_vector_y;
+    float map_scroll_end_x;
+    float map_scroll_end_y;
+    float map_scroll_start_x;
+    float map_scroll_start_y;
+    float map_scroll_total_distance;
+    float map_scroll_distance;
+    int32 map_scroll_in_seconds;
+    int32 easiest_reaction_percentage;
+    int32 easier_reaction_percentage;
+    ubyte task_ungrouped_soldiers;
+    ubyte may_attack_walls;
+    ubyte livestock_only_to_tc;
+    ubyte disable_build_help;
+    int32 local_targeting_mode;
+    int32 targeting_factor_scalar;
+    ubyte trade_attack_evasion;
+    ubyte villager_attack_reset;
+    ubyte boar_lure_destination;
+    int32 attack_move_max_distance;
+    int32 string_id;
+    LenString32 string_;
+    int32 name_mode;
+    int32 active_selection_count;
+    if (active_selection_count > 0) uint32 selected_obj_id;
+    if (active_selection_count > 0) uint32 selected_object_properties;
+    if (max0(active_selection_count) > 0) uint32 temp_int[max0(active_selection_count)];
+    float preferred_trade_distance;
+    ubyte disable_tower_priority;
+    ubyte more_techs_mode;
+    int32 gaia_civ;
+    int32 disable_villager_garrison;
+    ubyte allow_serjeant_building;
+    ubyte allow_capturing_gaia_units;
+    ubyte end_marker[1];
+};
+
+struct WorldPlayerEntry1 {
+    ubyte diplomacy;
+    ubyte intelligence;
+    ubyte trade;
+    ubyte offer_sequence;
+    ubyte offer_started_by;
+    uint32 offer_game_time;
+    ubyte offer_declare;
+    ubyte offer_old_diplomacy;
+    ubyte offer_new_diplomacy;
+    ubyte offer_old_intelligence;
+    ubyte offer_new_intelligence;
+    ubyte offer_old_trade;
+    ubyte offer_new_trade;
+    ubyte offer_demand;
+    uint32 offer_gold;
+    ubyte temp_len;
+    if (temp_len != 0) if (temp_len > 0) ubyte offer_message[temp_len];
+    ubyte offer_status;
+    if (VER >= SAVE_68) ubyte unknown_68;
+};
+
+struct WorldPlayer (int64 p_num_players) {
+    WorldPlayerBase base(p_num_players);
+    ubyte unknown_before_kind[1];
+    ubyte kind;
+    int32 update_count;
+    int32 update_count_need_help;
+    int32 enemy_alert_count;
+    int32 regular_attack_count;
+    ubyte regular_attack_flag;
+    float regular_attack_x;
+    float regular_attack_y;
+    int32 town_attack_count;
+    ubyte town_attack_flag;
+    float town_attack_x;
+    float town_attack_y;
+    int32 fog_update;
+    float update_time;
+    TribePlayerTech tech_tree;
+    int32 update_history_count;
+    History history;
+    float ruin_held_time;
+    float artifact_held_time;
+    ubyte unknown_before_per_player[1];
+    if (9 > 0) WorldPlayerEntry1 per_player[9] <optimize=false>;
+    uint16 fealty;
+    ubyte unknown_before_offboard_trade_route_explored[1];
+    ubyte offboard_trade_route_explored[20];
+    ubyte offboard_trade_route_being_explored[20];
+    ubyte unknown_before_max_trade_amount[1];
+    int32 max_trade_amount;
+    int32 old_max_trade_amount;
+    int32 max_trade_limit;
+    int32 current_wood_limit;
+    int32 current_food_limit;
+    int32 current_stone_limit;
+    int32 current_ore_limit;
+    int32 commodity_volumn_delta;
+    float trade_vig_rate;
+    int32 trade_refresh_timer;
+    int32 trade_refresh_rate;
+    ubyte prod_queue_on;
+    ubyte chance_to_dodge_missiles;
+    ubyte chance_for_archers_to_maintain_distance;
+    int32 open_gates_for_pathing_count;
+    int32 farm_queue_count;
+    ubyte auto_farm_queue;
+    int32 fish_trap_queue_count;
+    ubyte auto_fish_trap_queue;
+    uint32 cp_nomad_tc_build_lock;
+    ubyte unknown_before_sudden_death_can_be_eliminated[1];
+    ubyte sudden_death_can_be_eliminated;
+    if (p_num_players > 0) ubyte tc_flared[p_num_players];
+    int32 old_kills;
+    int32 old_razings;
+    uint32 battle_flag;
+    uint32 razings_flag;
+    int32 total_kills;
+    int32 total_razings;
+    int32 old_hit_points;
+    int32 total_hit_points;
+    if (9 > 0) int32 old_player_kills[9];
+    TechTree tech_tree_help;
+    if (kind == 1) int32 is_scout_map_enabled;
+    if (kind == 1 && (exists(is_scout_map_enabled) ? is_scout_map_enabled : 0) != 0) TribeInformationAiModule scout_map;
+    uint32 final_battle_royale_position;
+    ubyte sharing_is_caring;
+    ubyte is_first_update;
+    ubyte d3_kt_military_unit_built;
+    ubyte marker[1];
+    if (kind == 3) int32 temp;
+    if (kind == 3 && !((exists(temp) ? temp : 0) != 1)) TribeMainDecisionAi tribe_main_decision_ai_module(p_num_players);
+    if (kind == 3 && !((exists(temp) ? temp : 0) != 1)) ubyte using_xs;
+    if (kind == 3 && !((exists(temp) ? temp : 0) != 1) && (exists(using_xs) ? using_xs : 0) != 0) BxsRuntime bxs_runtime;
+    if (VER >= SAVE_68_9) ubyte unknown_68_9[8];
+    ubyte end_marker[1];
+    if (VER >= SAVE_68_9) ubyte unknown_68_9_end[4];
+};
+
+struct ComputerPlayer (int64 p_num_players) {
+    WorldPlayer world_player_computer(p_num_players);
+    PlayerObjects player_objects(p_num_players);
+};
+
+struct WorldPlayerGaiaEntry1 {
+    uint32 creatures_growth_rate;
+    uint32 creatures_remainder;
+    uint32 creatures_max;
+};
+
+struct WorldPlayerGaia (int64 p_num_players) {
+    WorldPlayer world_player(p_num_players);
+    float update_time;
+    int32 update_nature;
+    if (5 > 0) WorldPlayerGaiaEntry1 creatures[5] <optimize=false>;
+    uint32 next_wolf_attack_update_time;
+    uint32 wolf_attack_update_interval;
+    uint32 wolf_attack_stop_time;
+    uint32 min_villager_distance;
+    ubyte tc_position_x[36];
+    ubyte tc_position_y[36];
+    uint32 wolf_current_player;
+    ubyte wolf_current_villager_list[40];
+    uint32 wolf_current_villager;
+    uint32 wolf_villager_count;
+    ubyte wolf_list[200];
+    uint32 current_wolf;
+    ubyte wolf_count[40];
+};
+
+struct GaiaPlayer (int64 p_num_players) {
+    WorldPlayerGaia world_player_gaia(p_num_players);
+    PlayerObjects player_objects(p_num_players);
+};
+
+struct HumanOrCoopPlayer (int64 p_num_players) {
+    WorldPlayer world_player_human_or_coop(p_num_players);
+    PlayerObjects player_objects(p_num_players);
+};
+
+struct ScenarioEditorPhantomPlayer (int64 p_num_players) {
+    WorldPlayer world_player_scenario_editor_phantom(p_num_players);
+    PlayerObjects player_objects(p_num_players);
+};
+
+struct Player (int64 p_num_players) {
+    ubyte kind;
+    if (kind == 0) ScenarioEditorPhantomPlayer scenario_editor_phantom_player(p_num_players);
+    if (kind == 1) HumanOrCoopPlayer human_or_coop_player(p_num_players);
+    if (kind == 2) GaiaPlayer gaia_player(p_num_players);
+    if (kind == 3) ComputerPlayer computer_player(p_num_players);
+};
+
+struct RgeTile {
+    ubyte terrain_kind;
+    ubyte restore_terrain_kind;
+    ubyte terrain_kind_2;
+    ubyte elevation;
+    int16 mask_kind;
+    int16 layer;
+    int16 layer_2;
+};
+
+struct RgeMapRow (int32 p_map_width) {
+    if (max0(p_map_width) > 0) RgeTile tiles[max0(p_map_width)] <optimize=false>;
+};
+
+struct UmvDataListEntry1 {
+    int32 word_count;
+    if (max0(word_count) > 0) uint64 words[max0(word_count)];
+};
+
+struct UmvDataList {
+    int32 umv_data_list_used;
+    int32 umv_data_list_size;
+    if (max0(umv_data_list_used) > 0) uint32 umv_data_guid[max0(umv_data_list_used)];
+    if (max0(umv_data_list_used) > 0) UmvDataListEntry1 umv_data_list[max0(umv_data_list_used)] <optimize=false>;
+};
+
+struct UnifiedVisibleMap {
+    int32 map_width;
+    int32 map_height;
+    if (!((map_height < 1) || (map_width < 1))) if ((max0(map_width)) * (max0(map_height)) > 0) uint64 unified_visible_map[(max0(map_width)) * (max0(map_height))];
+};
+
+struct ZoneMap (int32 p_map_width, int32 p_map_height) {
+    if (512 > 0) uint32 number_tiles_in_zone_value[512];
+    if ((max0(p_map_height)) * (max0(p_map_width)) > 0) uint16 zone_map[(max0(p_map_height)) * (max0(p_map_width))];
+    int32 float_value_count;
+    if (max0(float_value_count) > 0) float float_value[max0(float_value_count)];
+    uint32 number_zones;
+};
+
+struct ZoneMaps (int32 p_map_width, int32 p_map_height) {
+    local int64 _i;
+    int32 num_zone_maps;
+    for (_i = 0; _i < max0(num_zone_maps); _i++) ZoneMap zone_map(p_map_width, p_map_height);
+};
+
+struct RgeMap {
+    local int64 _i;
+    uint32 header;
+    uint32 version;
+    int32 map_width;
+    int32 map_height;
+    ZoneMaps map_zones(map_width, map_height);
+    ubyte unencrypted_visible;
+    ubyte unencrypted_fog;
+    for (_i = 0; _i < max0(map_height); _i++) RgeMapRow rows(map_width);
+    UmvDataList umv_data_list;
+    UnifiedVisibleMap unified_vis_map;
+};
+
+struct RgeVictoryConditionsEntry1 {
+    ubyte temp_command;
+    uint32 temp_obj_kind;
+    uint32 target_player;
+    uint32 temp_x0;
+    uint32 temp_y0;
+    uint32 temp_x1;
+    uint32 temp_y1;
+    uint32 temp_number;
+    uint32 temp_count;
+    uint32 this_obj;
+    uint32 target_obj;
+    ubyte temp_victory_group;
+    ubyte temp_ally_flag;
+    ubyte temp_state;
+};
+
+struct RgeVictoryConditionsEntry2 {
+    ubyte point_temp_command;
+    ubyte point_temp_state;
+    uint32 point_temp_attribute;
+    uint32 point_temp_amount;
+    uint32 point_temp_points;
+    uint32 point_temp_curr_points;
+    ubyte point_temp_id;
+    ubyte point_temp_group;
+    uint32 point_temp_curr_attribute_amount;
+    uint32 point_temp_attribute1;
+    uint32 point_temp_curr_attribute_amount1;
+};
+
+struct RgeVictoryConditions {
+    float version;
+    uint32 list_num;
+    ubyte victory;
+    if (list_num > 0) RgeVictoryConditionsEntry1 list[list_num] <optimize=false>;
+    uint32 temp0;
+    uint32 point_list_num;
+    uint32 starting_points;
+    uint32 starting_group;
+    if (point_list_num > 0) RgeVictoryConditionsEntry2 point_temp[point_list_num] <optimize=false>;
+};
+
+struct BaseScenarioEntry1 {
+    if (256 > 0) ubyte player_name[256];
+};
+
+struct BaseScenarioEntry2 {
+    uint32 player_active_array;
+    uint32 player_kind;
+    if (VER < SAVE_66_6) uint32 player_civilization_old;
+    if (VER >= SAVE_66_6) SigString player_civilization;
+    if (VER < SAVE_66_6) uint32 player_architecture_old;
+    if (VER >= SAVE_66_6) SigString player_architecture;
+    int32 player_posture;
+};
+
+struct BaseScenarioEntry3 {
+    int32 build_list_file_size;
+    int32 city_plan_file_size;
+    int32 ai_rules_file_size;
+    if (max0(build_list_file_size) > 0) ubyte build_list_file_data[max0(build_list_file_size)];
+    if (max0(city_plan_file_size) > 0) ubyte city_plan_file_data[max0(city_plan_file_size)];
+    if (max0(ai_rules_file_size) > 0) ubyte ai_rules_file_data[max0(ai_rules_file_size)];
+};
+
+struct PictureSize {
+    uint32 width;
+    uint32 height;
+};
+
+struct Picture {
+    uint32 version;
+    PictureSize pic_size;
+    uint16 orientation;
+};
+
+struct BaseScenario {
+    float version;
+    int32 max_players;
+    uint32 gaia_player_index;
+    if (max0(max_players) > 0) BaseScenarioEntry1 player_name[max0(max_players)] <optimize=false>;
+    if (max0(max_players) > 0) int32 player_name_string_id[max0(max_players)];
+    if (max0(max_players) > 0) BaseScenarioEntry2 player[max0(max_players)] <optimize=false>;
+    if (max0(max_players) > 0) int32 player_civ_lock_array[max0(max_players)];
+    if (max0(max_players) > 0) int32 player_personality_lock_array[max0(max_players)];
+    ubyte victory_conquest;
+    int16 list_num;
+    int16 avail_id;
+    float old_time;
+    LenString16 scenario_name;
+    uint32 description_string_id;
+    uint32 hints_string_id;
+    uint32 win_message_string_id;
+    uint32 loss_message_string_id;
+    uint32 historical_notes_string_id;
+    uint32 scout_message_string_id;
+    LenString16 description;
+    LenString16 hints;
+    LenString16 win_message;
+    LenString16 loss_message;
+    LenString16 historical_notes;
+    LenString16 scout_message;
+    LenString16 pre_game_movie_file_name;
+    LenString16 win_movie_file_name;
+    LenString16 loss_movie_file_name;
+    LenString16 mission_bmp_name;
+    Picture mupt_mission_picture;
+    if (max0(max_players) > 0) LenString16 build_list_file_name[max0(max_players)] <optimize=false>;
+    if (max0(max_players) > 0) LenString16 city_plan_file_name[max0(max_players)] <optimize=false>;
+    if (max0(max_players) > 0) LenString16 ai_rules_file_name[max0(max_players)] <optimize=false>;
+    if (max0(max_players) > 0) BaseScenarioEntry3 file_data[max0(max_players)] <optimize=false>;
+    if (max0(max_players) > 0) ubyte ai_rules_kind[max0(max_players)];
+    int32 val;
+};
+
+struct DisabledBuilding (int32 p_count) {
+    if (p_count < 0x7fff && 0 < p_count) if (max0(p_count) > 0) uint32 disabled_building[max0(p_count)];
+};
+
+struct DisabledTechnology (int32 p_count) {
+    if (p_count < 0x7fff && 0 < p_count) if (max0(p_count) > 0) uint32 disabled_technology[max0(p_count)];
+};
+
+struct DisabledUnit (int32 p_count) {
+    if (p_count < 0x7fff && 0 < p_count) if (max0(p_count) > 0) uint32 disabled_unit[max0(p_count)];
+};
+
+struct TribeScenarioEntry1 {
+    int32 player_info_gold;
+    int32 player_info_wood;
+    int32 player_info_food;
+    int32 player_info_stone;
+    int32 player_info_ore;
+    int32 player_info_trade_goods;
+    int32 player_info_color_table_index;
+};
+
+struct TribeScenarioEntry2 (int32 p_base_scenario_max_players) {
+    if (max0(p_base_scenario_max_players) > 0) int32 opponent_attitude[max0(p_base_scenario_max_players)];
+};
+
+struct TribeScenarioEntry6 {
+    uint32 temp_x;
+    uint32 temp_y;
+};
+
+struct TribeScenario {
+    local int64 _i;
+    BaseScenario base_scenario;
+    if (base_scenario.max_players > 0) TribeScenarioEntry1 player_info[base_scenario.max_players] <optimize=false>;
+    int32 checksum;
+    ubyte victory[24];
+    int32 victory_all_flag;
+    int32 mp_victory_kind;
+    int32 victory_score;
+    int32 victory_time;
+    for (_i = 0; _i < base_scenario.max_players; _i++) TribeScenarioEntry2 opponent(base_scenario.max_players);
+    if (base_scenario.max_players > 0) ubyte buffer[(base_scenario.max_players) * 720];
+    int32 checksum_2;
+    if (base_scenario.max_players > 0) int32 allied_victory[base_scenario.max_players];
+    ubyte teams_locked;
+    ubyte can_change_teams;
+    ubyte random_start_locations;
+    ubyte max_teams;
+    if (base_scenario.max_players > 0) int32 num_disable_techs[base_scenario.max_players];
+    if (base_scenario.max_players != 0)
+        for (_i = 0; _i < base_scenario.max_players; _i++) DisabledTechnology disabled_technology(num_disable_techs[_i]);
+    if (base_scenario.max_players > 0) int32 num_disable_units[base_scenario.max_players];
+    if (base_scenario.max_players != 0)
+        for (_i = 0; _i < base_scenario.max_players; _i++) DisabledUnit disabled_unit(num_disable_units[_i]);
+    if (base_scenario.max_players > 0) int32 num_disable_buildings[base_scenario.max_players];
+    if (base_scenario.max_players != 0)
+        for (_i = 0; _i < base_scenario.max_players; _i++) DisabledBuilding disabled_building(num_disable_buildings[_i]);
+    if (3 > 0) uint32 scenario_options[3];
+    if (base_scenario.max_players > 0) int32 player_age[base_scenario.max_players];
+    int32 checksum_3;
+    int32 view_x;
+    int32 view_y;
+    int32 map_kind_for_ai;
+    if (base_scenario.max_players > 0) ubyte bases_priorities[base_scenario.max_players];
+    int32 trigger_count;
+    SigString water_def_kind;
+    SigString color_correction_kind;
+    SigString xs_filename;
+    ubyte collide_and_correcting;
+    ubyte villager_force_drop;
+    if (base_scenario.max_players > 0) TribeScenarioEntry6 player_views[base_scenario.max_players] <optimize=false>;
+    ubyte block_humanity_team_change;
+    if (base_scenario.max_players > 0) uint32 pop[base_scenario.max_players];
+    int32 secondary_game_modes;
+};
+
+struct FormationEntry1 {
+    int32 slots_unit_id;
+    ubyte slots_offset[12];
+    ubyte slots_transform_position[12];
+    uint32 slots_time;
+    int32 slots_state;
+    int32 slots_depth;
+    ubyte slots_desired_transform_position[12];
+    uint32 slots_position_filled;
+    int32 slots_desired_category;
+    uint32 slots_active;
+    int32 slots_desired_sub_category;
+};
+
+struct FormationLine {
+    int32 temp_width;
+    int32 temp_depth;
+    if (max0(temp_width) > 0) uint32 line_indices[max0(temp_width)];
+    float attack_range;
+    float distance_back;
+};
+
+struct Formation {
+    int32 kind;
+    int32 number_slots;
+    if (max0(number_slots) > 0) FormationEntry1 slots[max0(number_slots)] <optimize=false>;
+    int32 number_transformed_slots;
+    int32 maximum_width;
+    int32 maximum_depth;
+    uint32 about_faced;
+    int32 temp_max_lines;
+    if (max0(temp_max_lines) > 0) FormationLine lines[max0(temp_max_lines)] <optimize=false>;
+    int32 transform_kind;
+    int32 number_lines;
+    ubyte transform_orientation[12];
+};
+
+struct Motion {
+    ubyte position[48];
+    ubyte new_position[48];
+    ubyte velocity[12];
+    ubyte acceleration[12];
+    ubyte angular_velocity[12];
+    ubyte angular_acceleration[12];
+    float turn_radius;
+    float turn_radius_speed;
+    float maximum_yaw_per_second_moving;
+    uint32 stationary_yaw_revolution_time;
+    float maximum_yaw_per_second_stationary;
+    int32 num_path_datas;
+    if (max0(num_path_datas) > 0) PathData temp_path_data[max0(num_path_datas)] <optimize=false>;
+    uint32 motion_flags_bits;
+    float maximum_velocity_forward;
+    int32 number_wait_delays;
+};
+
+struct PointLineEntry1 {
+    ubyte ve_point[12];
+    ubyte ve_forward[12];
+    ubyte ve_up[12];
+    ubyte ve_right[12];
+};
+
+struct PointLine {
+    int32 number_points;
+    if (max0(number_points) > 0) PointLineEntry1 points[max0(number_points)] <optimize=false>;
+    float length;
+    float desired_length;
+};
+
+struct TargetData {
+    int32 target;
+    int32 kind;
+    ubyte original_position[12];
+    float range;
+    float target_radius;
+    ubyte disable_retargeting;
+    int16 certain_action;
+};
+
+struct UnitGroupEntry1 {
+    int32 units;
+    uint32 specific_moves_active;
+    int32 specific_moves_path_id;
+    int32 specific_moves_reason;
+    ubyte specific_moves_goal[12];
+    float specific_moves_timer;
+    int32 specific_moves_consecutive_move_failures;
+    float specific_moves_distance;
+    ubyte specific_moves_last_position[12];
+    float seconds_since_attacking;
+};
+
+struct UnitGroupEntry2 {
+    int32 new_order_command;
+    int32 new_order_target_id;
+    float new_order_parm;
+    ubyte new_order_point[12];
+    uint32 new_order_execute_time;
+};
+
+struct UnitGroupEntry3 {
+    int32 new_command_command;
+    int32 new_command_target_id;
+    float new_command_range;
+    ubyte new_command_point[12];
+    ubyte new_command_approved;
+    ubyte new_command_disable_retargeting;
+    uint16 new_command_approved_2;
+};
+
+struct UnitKindStatistic {
+    ubyte unknown_before_formation_category[4];
+    int32 formation_category;
+    int32 number_units;
+    if (max0(number_units) > 0) int32 units[max0(number_units)];
+    uint32 used;
+    float attack_range;
+    float desired_spacing;
+    int32 number_unit_kinds;
+    ubyte unit_kinds[200];
+    ubyte unit_kind_counts[200];
+    ubyte end_marker[4];
+};
+
+struct UnitKindStatisticManager {
+    int32 number_categories;
+    if (max0(number_categories) > 0) UnitKindStatistic unit_kind_statistic[max0(number_categories)] <optimize=false>;
+};
+
+struct UnitGroup {
+    ubyte unknown_before_motion[4];
+    Motion motion;
+    int32 id;
+    float owner;
+    int32 state;
+    int32 number_units;
+    if (max0(number_units) > 0) UnitGroupEntry1 units[max0(number_units)] <optimize=false>;
+    uint32 temp_bool;
+    if (temp_bool == 1) Formation previous_formation;
+    uint32 temp_bool_2;
+    if (temp_bool_2 == 1) Formation current_formation;
+    uint32 garbage;
+    int32 formation_locked_kind;
+    uint32 group_flags_bits;
+    ubyte centroid[12];
+    float desired_height;
+    float largest_unit_radius;
+    float smallest_unit_radius;
+    float desired_spacing;
+    float smallest_unit_range;
+    float smallest_ranged_unit_range;
+    float largest_unit_range;
+    float largest_ranged_unit_range;
+    PointLine stored_positions;
+    UnitKindStatisticManager unit_kinds;
+    int32 number_waypoints;
+    if (max0(number_waypoints) > 0) ubyte waypoints[(max0(number_waypoints)) * 12];
+    int32 current_command;
+    TargetData current_target;
+    int32 attack_plan_kind;
+    uint32 idle_timer;
+    int32 order_queue_size;
+    if (max0(order_queue_size) > 0) UnitGroupEntry2 order_queue[max0(order_queue_size)] <optimize=false>;
+    ubyte hibernating;
+    int32 command_queue_size;
+    if (max0(command_queue_size) > 0) UnitGroupEntry3 command_queue[max0(command_queue_size)] <optimize=false>;
+    int32 obj_count;
+    if (max0(obj_count) > 0) int32 obj_id[max0(obj_count)];
+    int32 differentiator_id;
+    float seconds_not_under_attack;
+    int32 number_differentiator_groups;
+    if (max0(number_differentiator_groups) > 0) uint32 differentiator_groups[max0(number_differentiator_groups)];
+    float total_spacing;
+    int32 number_non_retarget_units;
+    if (max0(number_non_retarget_units) > 0) uint32 non_retarget_units[max0(number_non_retarget_units)];
+    ubyte end_marker[4];
+};
+
+struct UnitGroups {
+    int32 number_unit_groups;
+    int32 unit_group_counter;
+    if (max0(number_unit_groups) > 0) UnitGroup unit_group[max0(number_unit_groups)] <optimize=false>;
+};
+
+struct BaseWorld {
+    local int64 _i;
+    uint32 old_time;
+    uint32 world_time;
+    uint32 old_world_time;
+    uint32 world_time_delta;
+    float world_time_delta_seconds;
+    float timer;
+    float game_speed;
+    ubyte temp_pause;
+    int32 next_object_id;
+    int32 next_reusable_object_id;
+    uint32 currand;
+    uint32 current_frame_random_seed;
+    int16 local_player_index;
+    int16 num_players;
+    ubyte temp_byte;
+    ubyte temp_byte_2;
+    ubyte temp_game_state;
+    int32 campaign_index;
+    int32 campaign_player_index;
+    int32 campaign_scenario_index;
+    int32 campaign_section;
+    ubyte campaign_sub_index;
+    ubyte scenario_sub_index;
+    int32 player_turn;
+    if (max0(num_players) > 0) uint32 player_time_delta[max0(num_players)];
+    RgeMap map;
+    ParticleSystem particle_system;
+    int32 exe_id;
+    for (_i = 0; _i < max0(num_players); _i++) Player players(max0(num_players));
+    if (max0(num_players) > 0) RgeVictoryConditions victory_conditions[max0(num_players)] <optimize=false>;
+    TribeScenario tribe_scenario;
+    int32 difficulty;
+    int32 alliance_locked;
+    if (9 > 0) BaseWorldEntry1 per_player[9] <optimize=false>;
+    if (9 > 0) uint32 is_resigned[9];
+    int32 num_players_2;
+    float player_game_version;
+    uint32 battle_royale_position;
+    uint32 battle_royale_commander;
+    int32 battle_royale_team_rank_applied_number;
+    if (max0(battle_royale_team_rank_applied_number) > 0) int32 battle_royale_team_rank_applied[max0(battle_royale_team_rank_applied_number)];
+    Commands commands;
+    int32 temp_path_count;
+    if (max0(temp_path_count) > 0) Path path[max0(temp_path_count)] <optimize=false>;
+    UnitGroups unit_groups;
+    SigString color_correction_kind;
+    ubyte game_get_is_unit_deletion_allowed;
+    int32 trigger_count;
+    if (max0(trigger_count) > 0) int32 trigger_id[max0(trigger_count)];
+    int32 signal_count;
+    if (max0(signal_count) > 0) int32 multiplayer_ai_trigger_signals[max0(signal_count)];
+    int32 target_color_correction;
+    int32 color_correction_fade_interval;
+    float fade_interval_start;
+};
+
+struct WorldEntry1 {
+    int32 length;
+    if (length > 0) if (max0(length) > 0) ubyte chat_str[max0(length)];
+};
+
+struct WorldEntry2 {
+    ubyte valid_timer;
+    if (valid_timer != 0) uint32 msg_trigger_timeout;
+    if (valid_timer != 0) int32 msg_unit;
+    if (valid_timer != 0) ubyte msg_active;
+    if (valid_timer != 0) int32 msg_id;
+    if (valid_timer != 0) ubyte msg_reset_if_same_id;
+    if (valid_timer != 0) ubyte msg_display_timer_triggered;
+    if (valid_timer != 0) int32 length;
+    if (valid_timer != 0 && (exists(length) ? length : 0) > 0) if (max0((exists(length) ? length : 0)) > 0) ubyte str_[max0((exists(length) ? length : 0))];
+};
+
+struct WorldEntry3 {
+    int32 string_id;
+    int32 object_id;
+    float world_x;
+    float world_y;
+    ubyte has_button;
+    int32 button_value;
+};
+
+struct TribeTriggerCondition (double p_trigger_version) {
+    uint32 condition;
+    int32 temp_num;
+    if (max0(temp_num) > 0) uint32 temp[max0(temp_num)];
+    int32 len_;
+    if (max0(len_) > 0) ubyte script_text[max0(len_)];
+};
+
+struct TriggerEffect (double p_trigger_version) {
+    int32 effect;
+    int32 temp_num;
+    if (max0(temp_num) > 0) int32 values[max0(temp_num)];
+    int32 len_;
+    if (max0(len_) > 0) ubyte chat_text[max0(len_)];
+    int32 len_2;
+    if (max0(len_2) > 0) ubyte audio_file[max0(len_2)];
+    if (temp_num > 4 && values[4] > 0) int32 objects[values[4]];
+    int32 option1_text_length;
+    if (max0(option1_text_length) > 0) ubyte decision_option1_text[max0(option1_text_length)];
+    int32 option2_text_length;
+    if (max0(option2_text_length) > 0) ubyte decision_option2_text[max0(option2_text_length)];
+};
+
+struct TribeTrigger (double p_trigger_version) {
+    local int64 _i;
+    uint32 state;
+    ubyte loopable;
+    ubyte execute_on_load;
+    int32 description_string_id;
+    ubyte description_display_during_game;
+    int32 description_display_order;
+    ubyte make_header;
+    int32 short_description_string_id;
+    ubyte short_description_display_on_screen;
+    ubyte short_description_state;
+    int32 timer;
+    ubyte mute_objectives;
+    LenString32 description;
+    LenString32 name;
+    LenString32 short_description;
+    int32 effect_num;
+    for (_i = 0; _i < max0(effect_num); _i++) TriggerEffect effect_list(p_trigger_version);
+    if (max0(effect_num) > 0) int32 effect_order[max0(effect_num)];
+    int32 condition_num;
+    if (!(condition_num < 1) && condition_num > 0) for (_i = 0; _i < max0(condition_num); _i++) TribeTriggerCondition condition_list(p_trigger_version);
+    if (max0(condition_num) > 0) int32 condition_order[max0(condition_num)];
+};
+
+struct TriggerSystemEntry1 {
+    uint32 index;
+    uint32 size;
+    if (size > 0) if (size > 0) ubyte variable_names[size];
+};
+
+struct TriggerSystemEntry2 {
+    uint32 goal_string_id;
+    ubyte goal_goal_status;
+};
+
+struct TriggerSystemEntry3 {
+    uint32 decision_id;
+    ubyte decision_state;
+};
+
+struct TriggerSystemEntry4 {
+    uint32 attacked_data_attacked_object_id;
+    uint32 attacked_data_attacker_object_group;
+    uint32 attacked_data_attacker_object_kind;
+    uint32 attacked_data_attacker_unit_level;
+    uint32 attacked_data_attacking_player_id;
+    uint32 attacked_data_attacked_time;
+};
+
+struct TriggerSystemEntry5 {
+    uint32 unit_id;
+    uint64 num_attackers;
+    if (num_attackers != 0) if (num_attackers > 0) TriggerSystemEntry4 attacked_data[num_attackers] <optimize=false>;
+};
+
+struct TriggerSystem {
+    local int64 _i;
+    double trigger_version;
+    if (VER >= SAVE_66) ubyte objectives_updated;
+    int32 trigger_num;
+    if (!(trigger_num < 1) && trigger_num > 0) for (_i = 0; _i < max0(trigger_num); _i++) TribeTrigger trigger_list(trigger_version);
+    if (!(trigger_num < 1) && trigger_num > 0) if (max0(trigger_num) > 0) uint32 trigger_order[max0(trigger_num)];
+    if (256 > 0) uint32 variables[256];
+    uint32 size;
+    if (size > 0) uint32 enabled_techs[size];
+    uint32 size_2;
+    if (size_2 > 0) TriggerSystemEntry1 variable_names[size_2] <optimize=false>;
+    uint32 current_trigger_id;
+    uint32 last_trade_object_array_size;
+    ubyte found_trade_object;
+    uint64 total_goal_count;
+    if (total_goal_count > 0) TriggerSystemEntry2 goal[total_goal_count] <optimize=false>;
+    if (VER >= SAVE_64) uint64 decisions_count;
+    if ((exists(decisions_count) ? decisions_count : 0) > 0) TriggerSystemEntry3 decisions[(exists(decisions_count) ? decisions_count : 0)] <optimize=false>;
+    if (VER >= SAVE_64) uint64 attacked_object_size;
+    if ((exists(attacked_object_size) ? attacked_object_size : 0) > 0) TriggerSystemEntry5 attacked_object[(exists(attacked_object_size) ? attacked_object_size : 0)] <optimize=false>;
+    ubyte is_legacy_execution_order;
+};
+
+struct World {
+    uint32 load_ai_rules;
+    if (!(load_ai_rules == 0)) AiExpertEngine ai_scripts;
+    if (!(load_ai_rules == 0)) AiExpertState ai_state;
+    BaseWorld base_world;
+    int32 victory_kind;
+    int32 artifact_count;
+    int32 ruin_count;
+    ubyte countdown_victory;
+    float countdown_clock;
+    ubyte world_score_display_on;
+    ubyte world_time_display_on;
+    ubyte world_research_display_on;
+    ubyte controlling_computer_player;
+    uint32 world_start_default_price;
+    float world_min_price;
+    float world_max_price;
+    float world_price_delta;
+    float world_wood_price;
+    float world_food_price;
+    float world_stone_price;
+    float world_ore_price;
+    float wood_price_delta;
+    float old_wood_price_adj;
+    float stone_price_delta;
+    float old_stone_price_adj;
+    float food_price_delta;
+    float old_food_price_adj;
+    float ore_price_delta;
+    float old_ore_price_adj;
+    uint32 last_trade_update_time;
+    int32 world_wood_inven;
+    int32 world_food_inven;
+    int32 world_stone_inven;
+    int32 world_ore_inven;
+    ubyte temp_flag;
+    ubyte temp_flag_2;
+    ubyte relic_hun_bonus;
+    ubyte relicwarned500years;
+    ubyte relicwarned1000years;
+    ubyte timedwarned500years;
+    ubyte timedwarned1000years;
+    ubyte ruinwarned500years;
+    ubyte ruinwarned1000years;
+    float global_ruin_countdown_clock;
+    ubyte captured_first_castle;
+    int16 guard_state_id_kind;
+    int16 guard_state_resource;
+    float guard_state_delta;
+    int16 guard_state_flags;
+    TriggerSystem trigger_system_result;
+    ubyte is_xs_enabled;
+    if (is_xs_enabled != 0) BxsRuntime scripted_trigger_system;
+    uint64 size;
+    if (size > 0) SigString rms_module_filenames[size] <optimize=false>;
+    ubyte is_rmsxs_enabled;
+    if (is_rmsxs_enabled != 0) BxsRuntime scripted_rms_system;
+    if (8 > 0) ubyte player_teams[8];
+    int32 vis_set;
+    int32 fog_set;
+    int32 map_size;
+    int32 pop_limit;
+    ubyte game_kind;
+    ubyte teams_locked;
+    ubyte gb_force_nomad_treaty;
+    ubyte treaty_length;
+    uint32 cheat_codes_used;
+    uint32 forbidden_cheat_used;
+    int32 number_of_chats;
+    if (max0(number_of_chats) > 0) WorldEntry1 chats[max0(number_of_chats)] <optimize=false>;
+    uint32 saved_seed;
+    ubyte use_feature_flags;
+    if (10 > 0) WorldEntry2 count_down_clock[10] <optimize=false>;
+    int32 trade_objects;
+    if (max0(trade_objects) > 0) int32 trading_object_ids[max0(trade_objects)];
+    int32 tutorial_prompt_count;
+    if (max0(tutorial_prompt_count) > 0) WorldEntry3 tutorial_prompt[max0(tutorial_prompt_count)] <optimize=false>;
+    if (VER >= SAVE_66) int32 water_def_index;
+    if (VER >= SAVE_67) ubyte unknown_67;
+};
+
+struct Dependencies {
+    uint32 num_elements;
+    if (num_elements > 0) uint32 item[num_elements];
+};
+
+struct GameOptionsDlcs {
+    uint32 version;
+    if (!(version < 2)) uint32 mref_game_data_set;
+    Dependencies dependencies;
+};
+
+struct StarredCivilizationsIds {
+    uint32 num_elements;
+    if (num_elements > 0) uint32 item[num_elements];
+};
+
+struct PlayerCivilization {
+    uint32 civilization_mode_id;
+    int32 specific_civilization_id;
+    StarredCivilizationsIds starred_civilizations_ids;
+};
+
+struct PlayerInfo {
+    int32 version;
+    uint32 scenario_player_index;
+    ubyte override_scenario_color_table_id;
+    ubyte user_chosen_team;
+    ubyte resolved_team;
+    uint32 dat_file_crc;
+    ubyte multi_player_game_version;
+    PlayerCivilization civilization_choice;
+    SigString ai_script_base_name;
+    ubyte ai_civ_name_index;
+    SigString ai_player_name;
+    if (VER >= SAVE_66) SigString human_sanitized_player_name;
+    SigString human_unsanitized_player_name;
+    uint32 humanity;
+    uint64 rl_profile_id;
+    uint32 world_player_array_index_including_gaia;
+    ubyte prefers_random_civs;
+    ubyte is_custom_ai;
+    int32 slot_color_override;
+    int32 handicap;
+    if (VER >= SAVE_64) uint32 player_platform;
+    if (VER >= SAVE_67) SigString unknown_67;
+};
+
+struct UniqueFile {
+    uint32 crc;
+    SigString path_spec;
+};
+
+struct StandardMapPool {
+    uint32 num_elements;
+    if (num_elements > 0) uint32 item[num_elements];
+};
+
+struct GameOptionsEntry1 {
+    UniqueFile custom_map_pool;
+    uint32 raw_data;
+    UniqueFile custom_map_pool_2;
+    uint32 raw_data_2;
+};
+
+struct GameOptionsEntry2 {
+    UniqueFile custom_ai_files;
+    uint32 raw_data;
+};
+
+struct GameOptionsEntry3 {
+    UniqueFile custom_xs_files;
+    uint32 raw_data;
+};
+
+struct GameOptions (float p_version) {
+    GameOptionsDlcs game_options_dlcs;
+    uint32 difficulty;
+    uint32 map_size;
+    int32 user_chosen_map_kind;
+    int32 resolved_map_kind;
+    int32 visibility_kind;
+    int32 victory_get_kind;
+    int32 resource_level;
+    int32 starting_age;
+    int32 ending_age;
+    int32 game_mode;
+    ubyte unknown_before_game_speed[8];
+    float game_speed;
+    uint32 treaty_length;
+    uint32 population_limit;
+    uint32 num_players_excluding_gaia;
+    ubyte max_players_for_lobby;
+    uint32 unused_player_color;
+    uint32 victory_get_amount;
+    ubyte unknown_before_trading_enabled[4];
+    ubyte trading_enabled;
+    ubyte team_bonuses_disabled;
+    ubyte randomize_positions;
+    ubyte full_tech_tree_enabled;
+    ubyte number_of_starting_units;
+    ubyte teams_locked;
+    ubyte speed_locked;
+    ubyte is_multi_player;
+    ubyte cheats_enabled;
+    ubyte record_game_enabled;
+    ubyte animals_enabled;
+    ubyte predators_enabled;
+    ubyte turbo_enabled;
+    ubyte shared_exploration;
+    ubyte team_positions;
+    int32 sub_game_mode_flag;
+    int32 battle_royale_time;
+    ubyte handicap;
+    ubyte walkable_farms;
+    ubyte marker[4];
+    if (max_players_for_lobby > 0) PlayerInfo player_info[max_players_for_lobby] <optimize=false>;
+    uint32 dummy_number_of_map_tiles;
+    uint32 version;
+    ubyte dummy_is_restore_game;
+    ubyte fog_of_war_enabled;
+    ubyte cheat_notifications_enabled;
+    ubyte colored_chat_enabled;
+    ubyte unknown_before_is_ranked[4];
+    ubyte is_ranked;
+    ubyte allow_spectators;
+    uint32 lobby_visibility;
+    ubyte hide_civ_names;
+    ubyte is_automatch;
+    uint32 spectator_delay;
+    ubyte is_using_scenario_civ;
+    UniqueFile custom_scenario_or_campaign_file;
+    UniqueFile custom_random_map_file;
+    UniqueFile custom_random_map_scenario_file;
+    uint32 raw_data;
+    uint32 raw_data_2;
+    uint32 raw_data_3;
+    if (10 > 0) GameOptionsEntry1 custom_map_pool[10] <optimize=false>;
+    StandardMapPool standard_map_pool;
+    uint64 capacity;
+    if (capacity > 0) GameOptionsEntry2 custom_ai_files[capacity] <optimize=false>;
+    uint64 capacity_2;
+    if (capacity_2 > 0) GameOptionsEntry3 custom_xs_files[capacity_2] <optimize=false>;
+    ubyte game_id[16];
+    SigString game_title;
+    uint64 match_kind;
+    SigString modded_dataset_title;
+    uint64 modded_dataset_workshop_id;
+    uint32 modded_dataset_crc;
+    ubyte dataset_is_official;
+    int32 selected_content_mode;
+    ubyte is_free_host;
+    if (max_players_for_lobby > 0) ubyte player_info_get_in_lobby[max_players_for_lobby];
+    ubyte start_button_pressed;
+    SigString campaign_key;
+    uint32 map_style_kind;
+    ubyte collide_and_correcting;
+    ubyte villager_force_drop;
+    ubyte block_humanity_team_change;
+    uint32 coop_campaign_index;
+    uint32 coop_scenario_index;
+    ubyte game_session_id[16];
+    uint32 random_map_seed;
+    ubyte play_slideshows;
+    uint32 other_players;
+    if (8 > 0) ubyte map_filters_as_array[8];
+    ubyte controller_only_scenario;
+    ubyte keyboard_and_mouse_only_scenario;
+    ubyte game_was_saved;
+    uint32 campaign_difficulty_modifier;
+    ubyte is_event_scenario;
+    uint32 allowed_civs_option;
+    ubyte antiquity_mode;
+    if (VER >= SAVE_66) uint64 size;
+    if ((exists(size) ? size : 0) > 0) uint32 civ[(exists(size) ? size : 0)];
+    if (VER >= SAVE_66) uint64 size_pompeii;
+    if ((exists(size_pompeii) ? size_pompeii : 0) > 0) uint32 civ_2[(exists(size_pompeii) ? size_pompeii : 0)];
+};
+
+struct GameOptionsRead {
+    float version;
+    GameOptions game_options(version);
+};
+
+struct SaveGameFileHeader {
+    if (8 > 0) ubyte game_version[8];
+    float old_save_game_version;
+    uint32 new_save_game_version;
+    VER = new_save_game_version;
+    uint32 game_build_number;
+    uint32 date_time_played;
+    VER = new_save_game_version;
+    GameOptionsRead game_options_read;
+    SigString save_game_name;
+    if (new_save_game_version >= SAVE_67) SigString unknown_67_1;
+    if (new_save_game_version >= SAVE_67) SigString unknown_67_2;
+    int32 random_seed;
+    float game_duration;
+    uint64 time_of_save;
+};
+
+// A whole chapter header (`Save`).
+SaveGameFileHeader file_header;
+World world;

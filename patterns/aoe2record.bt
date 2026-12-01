@@ -3,7 +3,7 @@
 //
 //      File: aoe2record.bt
 //   Purpose: Age of Empires II: DE recorded games (chapters, operations and command
-//            packets; chapter headers are left compressed)
+//            packets; chapter headers are left compressed: see aoe2header.bt)
 //  Category: Game
 // File Mask: *.aoe2record
 //------------------------------------------------

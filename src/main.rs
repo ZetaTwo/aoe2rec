@@ -65,6 +65,14 @@ enum Subcmd {
         #[arg(short, long)]
         verbose: bool,
     },
+    /// Write each chapter's inflated header to `<dir>/<rec>.<chapter>.header`, for
+    /// `patterns/aoe2header.bt`.
+    Inflate {
+        /// An .aoe2record file
+        rec: PathBuf,
+        /// Directory to write the headers to
+        output: PathBuf,
+    },
     /// Extract the recs from .zip archives, skipping recs without an end marker.
     Unpack {
         /// Directory containing .zip archives
@@ -676,6 +684,18 @@ fn unpack(input: &Path, output: &Path) -> Result<(), Box<dyn std::error::Error>>
     Ok(())
 }
 
+fn inflate(rec: &Path, output: &Path) -> Result<(), Box<dyn std::error::Error>> {
+    let data = std::fs::read(rec)?;
+    let stem = rec.file_stem().unwrap_or_default().to_string_lossy();
+    std::fs::create_dir_all(output)?;
+    for (index, (header, _)) in chapter_sections(&data)?.iter().enumerate() {
+        let path = output.join(format!("{stem}.{index}.header"));
+        std::fs::write(&path, header)?;
+        println!("{} ({} bytes)", path.display(), header.len());
+    }
+    Ok(())
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     match Args::parse().command {
         Subcmd::Check { paths, jobs } => {
@@ -702,6 +722,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 std::process::exit(1);
             }
         }
+        Subcmd::Inflate { rec, output } => inflate(&rec, &output)?,
         Subcmd::Unpack { input, output } => unpack(&input, &output)?,
     }
     Ok(())

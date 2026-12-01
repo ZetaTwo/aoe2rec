@@ -51,6 +51,8 @@ upstream (aoe2ct/aoe2rec); work happens on the `roundtrip` branch.
 - `aoe2rec-tools check|roundtrip|commands <dirs|zips|files>`: parse, round-trip report
   (first differing header offset / operation per rec), and command decode stats (packets
   that fell back to `Command::Unknown`, by command byte and build).
+- `aoe2rec-tools inflate <rec> <dir>`: each chapter's inflated header as
+  `<dir>/<rec>.<chapter>.header`, for `patterns/aoe2header.bt` and byte dumps.
 - `cargo run -p dump-layout -- [--sort] [--json] <files|dirs>`: the structs and enums of
   Rust layout files as text, one field per line (types, binrw attributes, genie's command
   offsets and `BYTE`/`FIXED`), parsed with `syn` and printed in one token style. Works on
@@ -140,6 +142,8 @@ AGPL-3.0/GPL-3.0 (this repo is MIT): do not vendor its files here.
     fields (`scripts/add_field.py` does).
 - `Savegame` parses every chapter header with it (`Chapter::header`, a `world::Save`);
   `Save` has the version, game string and lobby players.
+- The 010 template `patterns/aoe2header.bt` mirrors it (a one-time port, 2026-12-01; keep
+  in sync; not yet tested in 010 Editor).
 - Workflow: `aoe2rec-tools world <recs> | scripts/world_summary.py` lists, per save
   version, how many chapter headers parse and write back, and the innermost field where
   the rest fail. It locates chapters by the file's offsets, so it also works when
@@ -277,6 +281,8 @@ AGPL-3.0/GPL-3.0 (this repo is MIT): do not vendor its files here.
   unchanged (operations dominate), memory is up by a third for multi-chapter recs. Corpus
   (2026-12-01, 1055 recs with an end marker, 63.0–68.9): all parse and round-trip, every
   chapter header reads and writes back.
+- Done: `patterns/aoe2header.bt`, the inflated chapter header for 010 Editor, and
+  `aoe2rec-tools inflate` to produce its input. Not yet tested in 010 Editor.
 
 ## Future work
 
