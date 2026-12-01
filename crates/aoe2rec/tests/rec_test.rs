@@ -1,3 +1,4 @@
+use aoe2rec::summary::MatchSummary;
 use aoe2rec::{Operation, Savegame};
 
 fn player_names(savegame: &Savegame) -> Vec<String> {
@@ -107,4 +108,35 @@ fn it_writes_recs_back() {
         );
         assert_eq!(reparsed.to_bytes().unwrap(), rewritten, "{name}");
     }
+}
+
+#[test]
+fn it_summarizes_without_the_full_model() {
+    let data = std::fs::read("Fallingstar_vs_Eden_multichapter.aoe2record").unwrap();
+    let summary = MatchSummary::from_slice(&data).unwrap();
+    let savegame = Savegame::from_slice(&data).unwrap();
+    assert_eq!(summary.chapters, 9);
+    assert_eq!(summary.duration, savegame.get_duration());
+    assert_eq!(summary.start_time, savegame.world_time());
+    assert!(summary.completed);
+    assert_eq!(
+        (summary.diplomacy.as_str(), summary.team_sizes.as_str()),
+        ("1v1", "1v1")
+    );
+    let players: Vec<_> = summary
+        .players
+        .iter()
+        .map(|p| (p.name.as_str(), p.civ, p.elo, p.resign_time.is_some()))
+        .collect();
+    assert_eq!(
+        players,
+        [
+            ("Fallingstar", 37, Some(1676), true),
+            ("Eden", 53, Some(1667), false)
+        ]
+    );
+    assert_eq!(summary.chat.len(), 34);
+    assert_eq!(summary.chat[1].message, "gg wp");
+    let winners: Vec<bool> = summary.teams.iter().map(|t| t.winner).collect();
+    assert_eq!(winners, [false, true]);
 }

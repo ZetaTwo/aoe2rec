@@ -52,9 +52,9 @@ work happens on `main`.
 - `aoe2rec-tools check|roundtrip|commands <dirs|zips|files>`: parse, round-trip report
   (first differing header offset / operation per rec), and command decode stats (packets
   that fell back to `Command::Unknown`, by command byte and build).
-- `aoe2rec-tools json [--summary|--digest] <rec>`: a rec as JSON (the whole model is
-  ~30× the rec's size; `--digest` is what match summaries use). Replaces the former
-  `aoe2js` CLI; the `aoe2js_api` HTTP server was removed with it.
+- `aoe2rec-tools json [--summary] <rec>`: a rec as JSON: the whole model (~30× the rec's
+  size) or the match summary (`summary::MatchSummary`, fast). Replaces the former `aoe2js`
+  CLI; the `aoe2js_api` HTTP server was removed with it.
 - `aoe2rec-tools inflate <rec> <dir>`: each chapter's inflated header as
   `<dir>/<rec>.<chapter>.header`, for `patterns/aoe2header.bt` and byte dumps.
 - `cargo run -p dump-layout -- [--sort] [--json] <files|dirs>`: the structs and enums of
@@ -224,8 +224,7 @@ AGPL-3.0/GPL-3.0 (this repo is MIT): do not vendor its files here.
   custom file paths. The bindings keep the old names for these.
 - Serialization: every struct derives `Serialize` (strings as text, `Positioned` as its
   value, `unknown_before_*` skipped). A full dump is large (160 MB of JSON for a 5 MB rec:
-  unit definitions, objects, map); `Savegame::get_digest` (header summary, players,
-  operations) is what match summaries use (Python `parse_rec_summary`).
+  unit definitions, objects, map); match summaries use `summary::MatchSummary` instead.
 
 ## Round trip
 
@@ -290,6 +289,18 @@ AGPL-3.0/GPL-3.0 (this repo is MIT): do not vendor its files here.
   chapter header reads and writes back.
 - Done: `patterns/aoe2header.bt`, the inflated chapter header for 010 Editor, and
   `aoe2rec-tools inflate` to produce its input. Not yet tested in 010 Editor.
+- Done: `summary::MatchSummary`, the match result read without the full model: the first
+  header up to the recording player (the AI scripts before it when there are AI players),
+  the other headers skipped uninflated, and from the operations only time, chat,
+  resignations, action counts and the PostGame leaderboard. 11× (one chapter) to 24×
+  (nine chapters) faster than a full parse (`cargo bench --bench parse`).
+- Done: the Python and JS bindings share one API: `parse_rec_summary`/`parseRecSummary`
+  (the summary classes, defined once in `summary.rs` and exposed through the `python` and
+  `js` features: `pyclass(get_all)` / `wasm_bindgen(getter_with_clone)`, plus `to_dict()` /
+  `toJSON()` in `bindings.rs`) and `parse_rec`/`parseRec` (the full model as plain data).
+  Python stubs come from PyO3's `experimental-inspect` (`maturin build --generate-stubs`),
+  TypeScript from wasm-bindgen. Keep the two bindings in step. (The digest and Python's
+  mgz-style `RecSummary` were removed: two views of the same data.)
 
 ## Future work
 

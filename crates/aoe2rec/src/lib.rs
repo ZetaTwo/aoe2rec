@@ -1,3 +1,5 @@
+#[cfg(any(feature = "python", feature = "js"))]
+mod bindings;
 pub mod commands;
 mod primitives;
 pub mod summary;
@@ -11,7 +13,6 @@ use chrono::{DateTime, Utc};
 use serde::Serialize;
 use std::error::Error;
 use std::fs::File;
-use summary::GameTeam;
 use world::{compress, decompress, PlayerInfo, Save};
 
 #[binrw]
@@ -103,7 +104,7 @@ fn write_chapters(chapters: &Vec<Chapter>) -> BinResult<()> {
 }
 
 /// The first four bytes of the end marker, read as an operation type.
-const END_OF_REPLAY_TYPE: u32 = u32::from_le_bytes(*b"\xce\xa4\x59\xb1");
+pub(crate) const END_OF_REPLAY_TYPE: u32 = u32::from_le_bytes(*b"\xce\xa4\x59\xb1");
 
 /// Reads operations until the end of the chapter: `chapter_end` for all but the
 /// last chapter, the end-of-replay marker for the last one.
@@ -275,38 +276,5 @@ impl Savegame {
                 Operation::Sync { time_increment, .. } => duration + time_increment,
                 _ => duration,
             })
-    }
-
-    pub fn get_resignations(&self) -> Vec<u8> {
-        self.chapters
-            .iter()
-            .flat_map(|chapter| {
-                chapter.operations.iter().map(|operation| match operation {
-                    Operation::Action {
-                        command: commands::Command::Resign(commands::Resign { commp_id, .. }),
-                        ..
-                    } => *commp_id,
-                    _ => 100,
-                })
-            })
-            .filter(|player_id| *player_id < 100)
-            .collect()
-    }
-
-    pub fn get_digest(&self) -> summary::SavegameDigest<'_> {
-        summary::SavegameDigest {
-            header: summary::SummaryHeader::from_save(self.header()),
-            players: self.players(),
-            operations: self.operations().collect(),
-        }
-    }
-
-    pub fn get_summary(&self) -> summary::SavegameSummary<'_> {
-        summary::SavegameSummary {
-            header: summary::SummaryHeader::from_save(self.header()),
-            duration: self.get_duration(),
-            resignations: self.get_resignations(),
-            teams: GameTeam::from_savegame(self),
-        }
     }
 }

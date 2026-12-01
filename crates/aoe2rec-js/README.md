@@ -3,34 +3,31 @@
 This is a WASM library to parse Age of Empires 2 DE save games
 
 ## Usage
-To use the library, pass a ArrayBuffer to the `parse_rec` function. Example:
 
+Two functions take the rec's bytes (a `Uint8Array`); they throw when the rec does not
+parse. The Python package (`aoe2rec-py`) has the same API.
 
-```html
-<input type="file" id="fileElem">
-```
+- `parseRecSummary(data)`: a `MatchSummary` (settings, lobby, players with civ, team, Elo,
+  resignation and eAPM, teams, chat), read without the full model. Fast.
+- `parseRec(data)`: the whole rec as plain objects (every chapter header and operation).
+  Large: about 30 times the rec.
 
 ```js
-import { parse_rec } from "aoe2rec-js";
+import { parseRecSummary } from "aoe2rec-js";
 
-const fileElem = document.getElementById("fileElem");
-fileElem.addEventListener("change", event => {
-  const files = (event.target as HTMLInputElement).files
-  if (!files) {
-    replayFile.value = null
-    return
+const input = document.getElementById("fileElem");
+input.addEventListener("change", async () => {
+  const file = input.files?.[0];
+  if (!file) return;
+  try {
+    const summary = parseRecSummary(new Uint8Array(await file.arrayBuffer()));
+    for (const player of summary.players) {
+      console.log(player.name, player.civ, player.resign_time === undefined ? "won" : "lost");
+    }
+    console.log(JSON.stringify(summary)); // the classes have toJSON()
+  } catch (error) {
+    // Not every rec is guaranteed to parse.
+    console.error("Failed to parse game", error);
   }
-  const file = files[0]
-  const reader = new FileReader();
-  reader.addEventListener('loadend', (event) => {
-    try {
-      const rec = parse_rec(event.target.result);
-    } catch (error) {
-      // It's important to catch errors because not all recs are guaranteed to parse correctly
-      console.error("Failed to parse game");
-    };
-  }, false);
-  reader.readAsArrayBuffer(file);
-
-}, false);
+});
 ```

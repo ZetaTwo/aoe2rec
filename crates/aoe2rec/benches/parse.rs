@@ -1,3 +1,4 @@
+use aoe2rec::summary::MatchSummary;
 use aoe2rec::Savegame;
 use criterion::{criterion_group, criterion_main, BenchmarkId, Criterion};
 use std::hint::black_box;
@@ -19,5 +20,17 @@ fn parse_benchmark(c: &mut Criterion) {
     group.finish();
 }
 
-criterion_group!(benches, parse_benchmark);
+fn summary_benchmark(c: &mut Criterion) {
+    let mut group = c.benchmark_group("summary");
+    group.sample_size(20);
+    for name in RECS {
+        let data = std::fs::read(name).unwrap();
+        group.bench_with_input(BenchmarkId::from_parameter(name), &data, |b, data| {
+            b.iter(|| black_box(MatchSummary::from_slice(data).unwrap()));
+        });
+    }
+    group.finish();
+}
+
+criterion_group!(benches, parse_benchmark, summary_benchmark);
 criterion_main!(benches);

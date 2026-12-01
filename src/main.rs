@@ -6,6 +6,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
 use aoe2rec::commands::Command;
+use aoe2rec::summary::MatchSummary;
 use aoe2rec::{Operation, Savegame};
 use binrw::BinWrite;
 use clap::{Parser, Subcommand};
@@ -23,7 +24,8 @@ struct Args {
 
 #[derive(Subcommand)]
 enum Subcmd {
-    /// Parse recs and report the ones that fail.
+    /// Parse recs and report the ones that fail (or whose match summary disagrees with the
+    /// full parse).
     Check {
         /// .aoe2record files, .zip archives, or directories containing either
         #[arg(required = true)]
@@ -69,12 +71,9 @@ enum Subcmd {
     Json {
         /// An .aoe2record file
         rec: PathBuf,
-        /// Only the summary (header settings, teams, duration)
-        #[arg(long, conflicts_with = "digest")]
-        summary: bool,
-        /// The summary header, the players and every operation (what match summaries use)
+        /// The match summary (settings, players, result, chat), read without the full model
         #[arg(long)]
-        digest: bool,
+        summary: bool,
     },
     /// Write each chapter's inflated header to `<dir>/<rec>.<chapter>.header`, for
     /// `patterns/aoe2header.bt`.
@@ -234,8 +233,10 @@ fn check(paths: &[PathBuf], jobs: usize) -> Result<bool, Box<dyn std::error::Err
     let start = Instant::now();
     let results = for_each_rec(paths, jobs, |data| {
         let started = Instant::now();
-        Savegame::from_slice(data).map_err(|e| e.to_string())?;
-        Ok(started.elapsed())
+        let savegame = Savegame::from_slice(data).map_err(|e| e.to_string())?;
+        let elapsed = started.elapsed();
+        let summary = MatchSummary::from_slice(data).map_err(|e| format!("summary: {e}"))?;
+        summary_mismatch(&savegame, &summary).map_or(Ok(elapsed), Err)
     })?;
 
     let (mut ok, mut failed, mut skipped) = (0, 0, 0);
@@ -259,6 +260,52 @@ fn check(paths: &[PathBuf], jobs: usize) -> Result<bool, Box<dyn std::error::Err
         start.elapsed()
     );
     Ok(failed == 0)
+}
+
+/// How the match summary disagrees with the full parse, if it does.
+fn summary_mismatch(savegame: &Savegame, summary: &MatchSummary) -> Option<String> {
+    let names: Vec<String> = savegame
+        .players()
+        .iter()
+        .map(|p| p.human_unsanitized_player_name.text().into_owned())
+        .collect();
+    let summary_names: Vec<String> = summary.players.iter().map(|p| p.name.clone()).collect();
+    let resigned: Vec<u8> = savegame
+        .operations()
+        .filter_map(|op| match op {
+            Operation::Action {
+                command: Command::Resign(resign),
+                ..
+            } => Some(resign.commp_id),
+            _ => None,
+        })
+        .collect();
+    let checks = [
+        ("duration", summary.duration == savegame.get_duration()),
+        ("start time", summary.start_time == savegame.world_time()),
+        (
+            "chapters",
+            summary.chapters as usize == savegame.chapters.len(),
+        ),
+        ("players", summary_names == names),
+        (
+            "rec player",
+            summary.rec_player == savegame.header().world.base_world.local_player_index,
+        ),
+        (
+            "resignations",
+            summary.players.iter().all(|p| {
+                p.resign_time.is_some() == resigned.iter().any(|&r| u32::from(r) == p.number)
+            }),
+        ),
+    ];
+    let wrong: Vec<&str> = checks
+        .iter()
+        .filter(|(_, ok)| !ok)
+        .map(|(n, _)| *n)
+        .collect();
+    (!wrong.is_empty())
+        .then(|| format!("summary differs from the full parse: {}", wrong.join(", ")))
 }
 
 /// The first difference in a rewritten chapter header.
@@ -695,15 +742,13 @@ fn unpack(input: &Path, output: &Path) -> Result<(), Box<dyn std::error::Error>>
     Ok(())
 }
 
-fn json(rec: &Path, summary: bool, digest: bool) -> Result<(), Box<dyn std::error::Error>> {
-    let savegame = Savegame::from_file(rec)?;
+fn json(rec: &Path, summary: bool) -> Result<(), Box<dyn std::error::Error>> {
+    let data = std::fs::read(rec)?;
     let mut out = std::io::BufWriter::new(std::io::stdout().lock());
     if summary {
-        serde_json::to_writer_pretty(&mut out, &savegame.get_summary())?;
-    } else if digest {
-        serde_json::to_writer_pretty(&mut out, &savegame.get_digest())?;
+        serde_json::to_writer_pretty(&mut out, &MatchSummary::from_slice(&data)?)?;
     } else {
-        serde_json::to_writer_pretty(&mut out, &savegame)?;
+        serde_json::to_writer_pretty(&mut out, &Savegame::from_slice(&data)?)?;
     }
     writeln!(out)?;
     Ok(())
@@ -747,11 +792,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 std::process::exit(1);
             }
         }
-        Subcmd::Json {
-            rec,
-            summary,
-            digest,
-        } => json(&rec, summary, digest)?,
+        Subcmd::Json { rec, summary } => json(&rec, summary)?,
         Subcmd::Inflate { rec, output } => inflate(&rec, &output)?,
         Subcmd::Unpack { input, output } => unpack(&input, &output)?,
     }
