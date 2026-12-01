@@ -3,7 +3,7 @@ name = "aoe2rec"
 version = "0.10.2"
 edition = "2021"
 description = "Library to parse Age of Empires II: Definitive Edition recorded games"
-license = "MIT"
+license = "MIT OR Apache-2.0"
 
 [dependencies]
 binrw = "0.15.0"

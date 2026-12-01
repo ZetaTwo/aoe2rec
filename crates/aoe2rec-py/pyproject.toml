@@ -4,6 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "aoe2rec-py"
+license = "MIT OR Apache-2.0"
 requires-python = ">=3.11"
 classifiers = [
   "Programming Language :: Rust",

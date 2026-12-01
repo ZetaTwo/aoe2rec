@@ -89,7 +89,10 @@ The same goes for `genie-save/src/generated/world.rs`.
 `--sort` compares genie's `world.rs` with our `world/` modules (different item order);
 `dump-layout <genie file>` against `dump-layout crates/aoe2rec/src/commands.rs` shows our
 own changes to a layout (version gates, renames, magics turned into fields). genie is
-AGPL-3.0/GPL-3.0 (this repo is MIT): do not vendor its files here.
+AGPL-3.0/GPL-3.0; do not vendor its files here. This repo is MIT OR Apache-2.0. The ported
+layouts are a small excerpt from genie's reverse engineering of the game; whether its GPL
+can even apply to them is open, and the use is being discussed with genie's author
+(2026-12). Until then they are treated as fine to use here.
 
 ## Corpus
 
