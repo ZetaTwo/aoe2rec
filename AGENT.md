@@ -1,7 +1,8 @@
 # AGENT.md
 
-Notes for agents working on this repository. This fork deliberately diverges from
-upstream (aoe2ct/aoe2rec); work happens on the `roundtrip` branch.
+Notes for agents working on this repository. This fork (remote `origin`,
+ZetaTwo/aoe2rec) deliberately diverges from upstream (remote `upstream`, aoe2ct/aoe2rec);
+work happens on `main`.
 
 ## Goals
 
