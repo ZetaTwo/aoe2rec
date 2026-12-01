@@ -51,18 +51,39 @@ upstream (aoe2ct/aoe2rec); work happens on the `roundtrip` branch.
 - `aoe2rec-tools check|roundtrip|commands <dirs|zips|files>`: parse, round-trip report
   (first differing header offset / operation per rec), and command decode stats (packets
   that fell back to `Command::Unknown`, by command byte and build).
-- `scripts/gen_commands.py <genie generated.rs>` regenerates `crates/aoe2rec/src/commands.rs`.
-  Never edit `commands.rs` by hand: change the genie input, `OVERRIDES` (layouts the
-  corpus contradicts), `GATES` (fields missing in older save versions), `RENAMES`,
-  `FIELD_ENUMS`/`ENUMS` or `EXTRA_COMMANDS` instead.
-  `--bt` writes `patterns/aoe2commands.bt` (the 010 template's command packets) from the
-  same tables; regenerate both together. Fetch the input (genie commit `c3672cd`) with
-  `gh api -H 'Accept: application/vnd.github.raw' 'repos/librematch/genie/contents/crates/formats/genie-rec/src/de/command/generated.rs?ref=c3672cd9c911f5f89ba089c46d12129979926c6c'`.
-  genie is AGPL-3.0 (this repo is MIT): do not vendor its files here.
+- `cargo run -p dump-layout -- [--sort] [--json] <files|dirs>`: the structs and enums of
+  Rust layout files as text, one field per line (types, binrw attributes, genie's command
+  offsets and `BYTE`/`FIXED`), parsed with `syn` and printed in one token style. Works on
+  genie's files and ours alike. See "Following genie".
 - `scripts/recwalk.py`: Python operation/packet walker for ad-hoc diagnostics.
-- `scripts/check_counts.py <genie generated.rs> <rec dirs>`: per command and save
-  version, whether `num` matches the id count. A word tail absorbs 4-byte layout
-  shifts, so this is how version differences show up.
+- `scripts/check_counts.py <rec dirs>`: per command and save version, whether `num`
+  matches the id count, for the layouts in `commands.rs` (read with `dump-layout --json`).
+  A word tail absorbs 4-byte layout shifts, so this is how version differences show up.
+
+## Following genie
+
+`commands.rs` (with `patterns/aoe2commands.bt`) and `world/` started as one-time ports of
+genie (commit `c3672cd`) and are maintained by hand; nothing is generated. To take over
+what a newer genie (a new game build) changes, diff genie's old and new layouts and apply
+the differences by hand:
+
+```sh
+# genie's commands (genie-rec) and world (genie-save) at one commit, outside the repo:
+get() { gh api -H 'Accept: application/vnd.github.raw' \
+  "repos/librematch/genie/contents/crates/formats/$1?ref=$2"; }
+get genie-rec/src/de/command/generated.rs c3672cd9c911f5f89ba089c46d12129979926c6c > old/commands.rs
+get genie-rec/src/de/command/generated.rs <new commit> > new/commands.rs
+cargo run -q -p dump-layout -- old/commands.rs > old.txt
+cargo run -q -p dump-layout -- new/commands.rs > new.txt
+diff old.txt new.txt
+```
+
+The same goes for `genie-save/src/generated/world.rs`.
+
+`--sort` compares genie's `world.rs` with our `world/` modules (different item order);
+`dump-layout <genie file>` against `dump-layout crates/aoe2rec/src/commands.rs` shows our
+own changes to a layout (version gates, renames, magics turned into fields). genie is
+AGPL-3.0/GPL-3.0 (this repo is MIT): do not vendor its files here.
 
 ## Corpus
 
@@ -96,10 +117,15 @@ upstream (aoe2ct/aoe2rec); work happens on the `roundtrip` branch.
 
 ## World layout (`crates/aoe2rec/src/world/`)
 
-- `generated.rs` and `shapes.rs` are a one-time port (2026-11-30) of genie-save's
-  `src/generated/world.rs` and `src/layout_shapes.rs` (genie commit `c3672cd`, GPL-3.0):
-  the whole chapter header (file header, world, map, players, objects) as binrw structs,
-  generated from build 158041's load code. It is edited here since; genie is not tracked.
+- A one-time port (2026-11-30) of genie-save's `src/generated/world.rs` and
+  `src/layout_shapes.rs` (`shapes.rs`; genie commit `c3672cd`, GPL-3.0): the whole chapter
+  header (file header, world, map, players, objects) as binrw structs, generated from build
+  158041's load code. Maintained by hand since, split by topic: `header` (file header, game
+  options), `base` (`BaseWorld`, `World`), `player`, `tech`, `history`, `definitions` and
+  `own_definitions` (unit definitions), `objects`, `actions`, `unit_ai`, `sprites`, `map`,
+  `scenario`, `groups`, `triggers`, `ai*` and `xs`. Items keep genie's order within a file,
+  and its expressions as written (hence the lint allows in `mod.rs`), so dumps compare
+  cleanly; `SAVE_xx` constants are in `mod.rs`.
 - As ported it reads every 66.6 header in the corpus (genie's own build). Changes so far:
   - Build-specific `assert`s (sub-structure versions such as `1122.0`) removed (goal 4).
   - Version gates for other saves, as `#[br(if(ver >= SAVE_xx))] field: Option<T>`, with
@@ -190,7 +216,7 @@ upstream (aoe2ct/aoe2rec); work happens on the `roundtrip` branch.
 2. Operations: make every operation writable (magics on both read and write, computed
    lengths with `temp` + `calc`), reaching a full operation round trip.
 3. Commands: replace `ActionData` with genie's layouts (consider generating the binrw
-   enum from `generated.rs` with a script); every packet decodes into fixed fields +
+   enum from genie's `generated.rs` with a script); every packet decodes into fixed fields +
    tail and writes back exactly.
 4. Header: make `RecHeader` writable section by section until inflated headers round
    trip; remove remaining magics/padding and `read_strings_of_length`-style loops.
@@ -206,14 +232,16 @@ upstream (aoe2ct/aoe2rec); work happens on the `roundtrip` branch.
   the first op (Pregame) in every rec, headers mostly at offset 0xc.
 - Done: step 2. All 395 corpus recs round-trip their operations. Pregame flags are u32
   (`reveal_map` is 2 in a third of the corpus); version-gated fields are `Option`.
-- Done: step 3. Commands are generated from genie (`Command` enum, one struct per command,
-  `Unknown` fallback). No packet in the corpus falls back to `Unknown`; operations still
-  round-trip in all 395 recs. Version gates: `Unload.field_0x18`,
-  `MultiQueue.button_location_id` (both from 66), `TransformObjects.field_0x08` (from 64).
-  Open: `Patrol.num` is 1–2 below the id count in ~20 of 8000 packets, in all versions
-  (data, not a layout shift?). Names from the old hand-written actions replace genie
-  placeholders only (`RENAMES`, `FIELD_ENUMS`/`ENUMS` with an `Unknown(n)` fallback,
-  `EXTRA_COMMANDS` for 0x0f/0x35/0xff); genie's real names (`tid`, `num`, `ids`) stay.
+- Done: step 3. Commands were generated once from genie (`Command` enum, one struct per
+  command, `Unknown` fallback) and are maintained by hand since. No packet in the corpus
+  falls back to `Unknown`; operations still round-trip in all 395 recs. Version gates:
+  `Unload.field_0x18`, `MultiQueue.button_location_id` (both from 66),
+  `TransformObjects.field_0x08` (from 64). Open: `Patrol.num` is 1–2 below the id count
+  in ~20 of 8000 packets, in all versions (data, not a layout shift?). Differences from
+  genie: `TransformObjects` (genie's layout does not fit the corpus), names from the old hand-written actions for genie placeholders
+  only (genie's real names such as `tid`, `num`, `ids` stay), `GameSubcommand` and
+  `OrderType` enums with an `Unknown(n)` fallback, and 0x0f/0x35/0xff, which genie lacks,
+  as raw bytes.
 - Step 4 (partial): all 395 corpus recs round-trip, inflated headers and operations.
   Fixes: raw minor version (`version_minor` is computed, not written), version-gated
   header fields are `Option`, `Bool` keeps its raw byte, `StringList` keeps each
@@ -230,7 +258,7 @@ upstream (aoe2ct/aoe2rec); work happens on the `roundtrip` branch.
 - Done: no seeking, enforced with `NoSeek` (see goal 3). `AIConfig` is a flag plus
   `Option<AIInfo>`; operations and commands dispatch on a pre-read tag; all 395 recs
   still round-trip.
-- Done: the 010 template matches the Rust operation model and includes the generated
+- Done: the 010 template matches the Rust operation model and includes the
   command packets (`patterns/aoe2commands.bt`, `VERSION_MAJOR` selects version-gated
   fields). Not yet tested in 010 Editor itself.
 - In progress: step 4 via the world layout port (see "World layout"). Chapter headers

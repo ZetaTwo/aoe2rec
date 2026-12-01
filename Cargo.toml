@@ -17,6 +17,7 @@ members = [
 	"crates/aoe2rec",
 	"crates/aoe2rec-js",
 	"crates/aoe2rec-py",
+	"crates/dump-layout",
 ]
 
 [profile.release]

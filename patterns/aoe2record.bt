@@ -8,8 +8,8 @@
 // File Mask: *.aoe2record
 //------------------------------------------------
 //
-// Mirrors crates/aoe2rec/src/lib.rs. Command packets come from aoe2commands.bt, which
-// scripts/gen_commands.py --bt generates from the same layouts as the Rust parser.
+// Mirrors crates/aoe2rec/src/lib.rs. Command packets are in aoe2commands.bt, which mirrors
+// crates/aoe2rec/src/commands.rs.
 
 // The save version decides which command fields exist, but it is stored in the
 // compressed chapter header, which a template cannot inflate. Set it for older recs.

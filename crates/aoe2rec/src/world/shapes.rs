@@ -1,4 +1,4 @@
-//! The value shapes of the world layout (`generated.rs`), ported from genie-save's
+//! The value shapes of the world layout, ported from genie-save's
 //! `src/layout_shapes.rs` (GPL-3.0) without `Unsupported`, which the layout does not use.
 //! Each writes back the bytes it read: a length is the length of what follows.
 
