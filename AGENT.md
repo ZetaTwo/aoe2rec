@@ -313,19 +313,17 @@ can even apply to them is open, and the use is being discussed with genie's auth
 ## Future work
 
 - More purpose-specific parsers (see step 6) where the full model is too slow.
-- Build profiles (proposal, 2026-12-01, not applied). `[profile.release] opt-level = "s"`
-  (from the wasm-pack template) applies to every workspace build: CLI, Python wheels, wasm.
-  Measured (`docs/performance-vs-upstream.md`, 68.9 set): native full parse 109.6 ms ("s"),
-  91.3 ms (3), 82.5 ms (3 + fat LTO + 1 codegen unit); summary 8.5 / 7.1 / 0.5 ms. Raw wasm
-  (`aoe2rec-js`, before wasm-bindgen/wasm-opt): "s" 5.93 MB, "z" 5.32, 3 5.39, "s"+LTO 5.94,
-  "z"+LTO 5.23, 3+LTO 5.15, so "s" is not even the smallest. Proposal:
-  1. Release: `opt-level = 3`, `lto = "fat"`, `codegen-units = 1` (time a clean build
-     first; `lto = "thin"` if too slow).
-  2. A `wasm-release` profile inheriting release with `panic = "abort"`, `debug = false`,
+- Build profiles. Done (2026-12-01): release is `opt-level = 3`, `lto = "thin"`,
+  `codegen-units = 1` (was `"s"`). Measured on the 68.9 set (`corpus/bench/68.9-50`): 3
+  instead of "s" makes the full parse ~30% faster; one codegen unit makes the summary ~15×
+  faster (0.8 against 11–14 ms); fat LTO is no faster than thin and takes the clean
+  workspace build from ~65 s to 190 s. Raw wasm is 5.16 MB (was 5.93). Open:
+  1. A `wasm-release` profile inheriting release with `panic = "abort"`, `debug = false`,
      `strip = true`, and wasm-opt flags via `[package.metadata.wasm-pack.profile.release]`
      in `crates/aoe2rec-js`. Choose `opt-level` ("z" or 3) by final `.wasm` size and parse
-     time in Node after wasm-bindgen + wasm-opt (needs wasm-pack/binaryen).
-  3. Optional: `[profile.dev.package."*"] opt-level = 2` to speed up the debug tests
+     time in Node after wasm-bindgen + wasm-opt. Needs the wasm tools in the README
+     ("Building"); not installed yet.
+  2. Optional: `[profile.dev.package."*"] opt-level = 2` to speed up the debug tests
      (~45 s now); measure first.
   Not for native release: `panic = "abort"` (PyO3 needs unwinding).
 - End-of-game statistics: decode the `Achievements` packet (0xff, raw bytes now).
