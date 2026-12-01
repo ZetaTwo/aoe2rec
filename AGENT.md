@@ -198,6 +198,9 @@ AGPL-3.0/GPL-3.0 (this repo is MIT): do not vendor its files here.
   earlier guess (2 bytes before the missile fields) fit only the one with the action.
 - 67 adds a byte after `RgeMasterMovingObject.obj_trail_options` (found by byte-diffing the
   same unit definition, `string_id` 21090, in a 66.6 and a 67.2 header with difflib).
+- 68.9 build 188329 adds 8 bytes after `BxsRuntime.debug_code` (`01 01 01 00 00 00 00 01`).
+  Every 68.9 rec in the corpus has an XS script, so the bytes could also belong to `World`
+  after the runtime; a 68.9 rec without XS settles it.
 - Not yet used by `Savegame`; `RecHeader` and its raw `rest` still do the parsing.
 
 ## Round trip
@@ -263,6 +266,6 @@ AGPL-3.0/GPL-3.0 (this repo is MIT): do not vendor its files here.
   fields). Not yet tested in 010 Editor itself.
 - In progress: step 4 via the world layout port (see "World layout"). Chapter headers
   read and written back: every corpus header, 63.0–68.9 (406, including mid-game
-  chapters).
+  chapters; 2026-12-01: all 1071 headers of a fresh sample, with the 68.9 XS bytes).
 - Next: extend the world layout to every version, then replace `RecHeader` with it (remaining players' `PlayerInit`,
   map, objects), then step 6 (`minimal.rs`).
