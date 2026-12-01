@@ -301,11 +301,19 @@ AGPL-3.0/GPL-3.0 (this repo is MIT): do not vendor its files here.
   Python stubs come from PyO3's `experimental-inspect` (`maturin build --generate-stubs`),
   TypeScript from wasm-bindgen. Keep the two bindings in step. (The digest and Python's
   mgz-style `RecSummary` were removed: two views of the same data.)
+- Full corpus (2026-12-01, the whole bucket: 4570 archives, 14056 recs with an end marker,
+  14194 chapter headers): every rec that parses round-trips; 9 headers do not read (see
+  "Future work"), and two archives are broken (truncated; PPMd compression).
 
 ## Future work
 
-- Purpose-specific parsers (see step 6), e.g. a match-result parser that stops after the
-  lobby settings and reads only the operations it needs.
-- With a bigger corpus: `Patrol.num` is 1–2 below the id count in ~20 of 8000 packets in
-  all versions (data or a layout difference?); the 63 placements marked "assumed" in the
-  world layout docs; the 68.9 `BxsRuntime` bytes (above).
+- More purpose-specific parsers (see step 6) where the full model is too slow.
+- End-of-game statistics: decode the `Achievements` packet (0xff, raw bytes now).
+- Test the 010 templates in 010 Editor.
+- Headers that do not read (full corpus): 60.1, 61.5 and 62.0 (one each; the layout starts
+  at 63); 63.0 in `TribeTrigger.description` (3, two from one match); 68.0 in a computer
+  player's `BxsRuntime.name` (1); 68.9 in `TribeCombatObjectEntry1` (1, a "G4b" rec, maybe
+  truncated).
+- With more data: `Patrol.num` is 1–2 below the id count in ~20 of 8000 packets in all
+  versions (data or a layout difference?); the 63 placements marked "assumed" in the world
+  layout docs; where the build 188329 `BxsRuntime` bytes belong (above).
