@@ -37,7 +37,7 @@ pub struct BaseWorldEntry1 {
 #[binrw]
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
-#[br(import(ver: u32))]
+#[br(import(ver: u32, build: u32))]
 pub struct BaseWorld {
     /// game: `&old_time`
     /// helper 0x140b4b760
@@ -125,7 +125,7 @@ pub struct BaseWorld {
     /// read at 0x14153b4ac
     pub exe_id: i32,
     /// the player list: one player per `&numPlayers` (the factory WorldPlayerFactory.cpp)
-    #[br(count = num_players.max(0) as usize, args { inner: (ver, num_players.max(0) as usize,) })]
+    #[br(count = num_players.max(0) as usize, args { inner: (ver, build, num_players.max(0) as usize,) })]
     pub players: Vec<Positioned<Player>>,
     /// the second pass over the players: each one's RGE_Victory_Conditions (slot 97)
     #[br(count = num_players.max(0) as usize, args { inner: (ver,) })]
@@ -354,7 +354,7 @@ pub struct WorldEntry3 {
 #[binrw]
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
-#[br(import(ver: u32))]
+#[br(import(ver: u32, build: u32))]
 pub struct World {
     /// game: `loadAIRules`
     /// read at 0x1415d0549
@@ -367,7 +367,7 @@ pub struct World {
     pub ai_state: Option<Box<AiExpertState>>,
     /// unnamed in the binary
     /// read by 0x141537e30
-    #[br(args(ver))]
+    #[br(args(ver, build))]
     pub base_world: BaseWorld,
     /// game: `victory_type`
     /// read at 0x1415d0d9e
@@ -512,7 +512,7 @@ pub struct World {
     /// read at 0x1415d3f55
     pub is_xs_enabled: u8,
     /// read by 0x1415c7950; named by the save's write in the same place (0x1415e25e0)
-    #[br(if(is_xs_enabled != 0), args(ver))]
+    #[br(if(is_xs_enabled != 0), args(ver, build))]
     pub scripted_trigger_system: Option<Box<BxsRuntime>>,
     /// game: `size`
     /// read at 0x1415d4035
@@ -524,7 +524,7 @@ pub struct World {
     /// read at 0x1415d4165
     pub is_rmsxs_enabled: u8,
     /// read by 0x1415c72c0; named by the save's write in the same place (0x1415e25e0)
-    #[br(if(is_rmsxs_enabled != 0), args(ver))]
+    #[br(if(is_rmsxs_enabled != 0), args(ver, build))]
     pub scripted_rms_system: Option<Box<BxsRuntime>>,
     /// game: `&playerTeams[i]`
     /// read by 0x141310780, a routine of one read

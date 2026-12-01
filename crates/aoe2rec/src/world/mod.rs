@@ -58,13 +58,16 @@ const SAVE_68: u32 = 68 << 16;
 /// 68.9: the fraction is stored as 58982 / 65536.
 const SAVE_68_9: u32 = (68 << 16) | 58982;
 
+// Game builds, for differences within a save version (the `build` some structs import).
+const BUILD_188329: u32 = 188329;
+
 /// A whole chapter header.
 #[binrw]
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 pub struct Save {
     pub file_header: SaveGameFileHeader,
-    #[br(args(file_header.new_save_game_version))]
+    #[br(args(file_header.new_save_game_version, file_header.game_build_number))]
     pub world: World,
 }
 

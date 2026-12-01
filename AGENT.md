@@ -210,9 +210,12 @@ AGPL-3.0/GPL-3.0 (this repo is MIT): do not vendor its files here.
   earlier guess (2 bytes before the missile fields) fit only the one with the action.
 - 67 adds a byte after `RgeMasterMovingObject.obj_trail_options` (found by byte-diffing the
   same unit definition, `string_id` 21090, in a 66.6 and a 67.2 header with difflib).
-- 68.9 build 188329 adds 8 bytes after `BxsRuntime.debug_code` (`01 01 01 00 00 00 00 01`).
-  Every 68.9 rec in the corpus has an XS script, so the bytes could also belong to `World`
-  after the runtime; a 68.9 rec without XS settles it.
+- Build 188329 adds 8 bytes after `BxsRuntime.debug_code` (`01 01 01 00 00 00 00 01`); the
+  earlier 68.9 build 185872 does not, and both write runtime version 3, so the gate is on
+  the build: `World` and the structs down to every `BxsRuntime` import `build` next to
+  `ver` (`BUILD_xx` constants in `mod.rs`). Every 188329 rec in the corpus has an XS
+  script, so the bytes could also belong to `World` after the runtime; a 188329 rec
+  without XS settles it.
 - genie reads `GameOptions.game_speed` as a u32; it is an f32 (1.69).
 - The old header model's names map onto genie's: `color_id` is
   `PlayerInfo.scenario_player_index`, `civ_id` is

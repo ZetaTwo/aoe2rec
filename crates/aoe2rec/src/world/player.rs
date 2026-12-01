@@ -81,7 +81,7 @@ pub struct WorldPlayerEntry1 {
 #[binrw]
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
-#[br(import(ver: u32, num_players: usize))]
+#[br(import(ver: u32, build: u32, num_players: usize))]
 pub struct WorldPlayer {
     /// the base player load FUN_14163e970 (WorldPlayerBase.cpp)
     #[br(args(ver, num_players))]
@@ -298,7 +298,7 @@ pub struct WorldPlayer {
     pub using_xs: Option<u8>,
     /// unnamed in the binary
     /// read by 0x141613020
-    #[br(if(kind == 3 && !(temp.unwrap_or_default() != 1) && using_xs.unwrap_or_default() != 0), args(ver))]
+    #[br(if(kind == 3 && !(temp.unwrap_or_default() != 1) && using_xs.unwrap_or_default() != 0), args(ver, build))]
     pub bxs_runtime: Option<Box<BxsRuntime>>,
     /// unnamed in the binary
     /// the routine's closing marker
@@ -631,10 +631,10 @@ pub struct PlayerObjects {
 #[binrw]
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
-#[br(import(ver: u32, num_players: usize))]
+#[br(import(ver: u32, build: u32, num_players: usize))]
 pub struct ScenarioEditorPhantomPlayer {
     /// read by 0x141681e80
-    #[br(args(ver, num_players))]
+    #[br(args(ver, build, num_players))]
     pub world_player_scenario_editor_phantom: WorldPlayer,
     /// unnamed in the binary
     /// read by 0x1416267a0
@@ -646,10 +646,10 @@ pub struct ScenarioEditorPhantomPlayer {
 #[binrw]
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
-#[br(import(ver: u32, num_players: usize))]
+#[br(import(ver: u32, build: u32, num_players: usize))]
 pub struct HumanOrCoopPlayer {
     /// read by 0x141681d10
-    #[br(args(ver, num_players))]
+    #[br(args(ver, build, num_players))]
     pub world_player_human_or_coop: WorldPlayer,
     /// unnamed in the binary
     /// read by 0x1416267a0
@@ -676,10 +676,10 @@ pub struct WorldPlayerGaiaEntry1 {
 #[binrw]
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
-#[br(import(ver: u32, num_players: usize))]
+#[br(import(ver: u32, build: u32, num_players: usize))]
 pub struct WorldPlayerGaia {
     /// read by 0x1415f1160
-    #[br(args(ver, num_players))]
+    #[br(args(ver, build, num_players))]
     pub world_player: WorldPlayer,
     /// game: `update_time`
     /// read at 0x14167c082; named by the save's write of this member at 0x14167fe2e
@@ -765,10 +765,10 @@ impl Default for WorldPlayerGaia {
 #[binrw]
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
-#[br(import(ver: u32, num_players: usize))]
+#[br(import(ver: u32, build: u32, num_players: usize))]
 pub struct GaiaPlayer {
     /// read by 0x14167be80
-    #[br(args(ver, num_players))]
+    #[br(args(ver, build, num_players))]
     pub world_player_gaia: WorldPlayerGaia,
     /// unnamed in the binary
     /// read by 0x1416267a0
@@ -780,10 +780,10 @@ pub struct GaiaPlayer {
 #[binrw]
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
-#[br(import(ver: u32, num_players: usize))]
+#[br(import(ver: u32, build: u32, num_players: usize))]
 pub struct ComputerPlayer {
     /// read by 0x141677a40
-    #[br(args(ver, num_players))]
+    #[br(args(ver, build, num_players))]
     pub world_player_computer: WorldPlayer,
     /// unnamed in the binary
     /// read by 0x1416267a0
@@ -795,26 +795,26 @@ pub struct ComputerPlayer {
 #[binrw]
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
-#[br(import(ver: u32, num_players: usize))]
+#[br(import(ver: u32, build: u32, num_players: usize))]
 pub struct Player {
     /// game: `&type`
     /// helper 0x1415073f0
     pub kind: u8,
     /// unnamed in the binary
     /// read by 0x14167b2d0; the creator FUN_141679be0 registers for the type; its vtable slot 1 constructs the player
-    #[br(if(kind == 0), args(ver, num_players))]
+    #[br(if(kind == 0), args(ver, build, num_players))]
     pub scenario_editor_phantom_player: Option<Box<ScenarioEditorPhantomPlayer>>,
     /// unnamed in the binary
     /// read by 0x14167aca0; the creator FUN_141679be0 registers for the type; its vtable slot 1 constructs the player
-    #[br(if(kind == 1), args(ver, num_players))]
+    #[br(if(kind == 1), args(ver, build, num_players))]
     pub human_or_coop_player: Option<Box<HumanOrCoopPlayer>>,
     /// unnamed in the binary
     /// read by 0x14167a670; the creator FUN_141679be0 registers for the type; its vtable slot 1 constructs the player
-    #[br(if(kind == 2), args(ver, num_players))]
+    #[br(if(kind == 2), args(ver, build, num_players))]
     pub gaia_player: Option<Box<GaiaPlayer>>,
     /// unnamed in the binary
     /// read by 0x14167a040; the creator FUN_141679be0 registers for the type; its vtable slot 1 constructs the player
-    #[br(if(kind == 3), args(ver, num_players))]
+    #[br(if(kind == 3), args(ver, build, num_players))]
     pub computer_player: Option<Box<ComputerPlayer>>,
 }
 

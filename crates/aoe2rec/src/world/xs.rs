@@ -1,7 +1,7 @@
 //! The XS script runtime: symbols, sources, rules, functions and data.
 
 use super::shapes::SigString;
-use super::SAVE_68_9;
+use super::BUILD_188329;
 use binrw::binrw;
 use serde::Serialize;
 
@@ -961,7 +961,7 @@ pub struct BxsRuntimeEntry1 {
 #[binrw]
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
-#[br(import(ver: u32))]
+#[br(import(ver: u32, build: u32))]
 pub struct BxsRuntime {
     /// game: `&version`
     /// read at 0x14171c543
@@ -1020,9 +1020,9 @@ pub struct BxsRuntime {
     /// game: `&mDebugCode`
     /// helper 0x140ccd170
     pub debug_code: u8,
-    /// aoe2rec: 8 bytes in 68.9 (build 188329; `01 01 01 00 00 00 00 01` in the corpus).
-    /// Assumed at the end of the runtime: every 68.9 rec in the corpus has an XS script, so
-    /// they could also follow it in `World`.
-    #[br(if(ver >= SAVE_68_9))]
+    /// aoe2rec: 8 bytes from build 188329 (68.9, but not 68.9 build 185872);
+    /// `01 01 01 00 00 00 00 01` in the corpus. Assumed at the end of the runtime: every rec
+    /// of that build in the corpus has an XS script, so they could also follow it in `World`.
+    #[br(if(build >= BUILD_188329))]
     pub unknown_68_9: Option<[u8; 8]>,
 }

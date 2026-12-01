@@ -13,19 +13,22 @@
 // A rec's chapter headers are raw-deflate compressed, which a template cannot inflate: write
 // them out with `aoe2rec-tools inflate <rec> <dir>` and run this template on those files.
 //
-// The save version (16.16, as the Rust gates compare it) is read from the file header into
-// VER. A Rust `Option` field is an `if`; a list with arguments per entry is a loop, which 010
-// turns into an array of the repeated declarations.
+// The save version (16.16, as the Rust gates compare it) and the build are read from the
+// file header into VER and BUILD. A Rust `Option` field is an `if`; a list with arguments
+// per entry is a loop, which 010 turns into an array of the repeated declarations.
 
 LittleEndian();
 
 local uint32 VER = 0;
+local uint32 BUILD = 0;
 const uint32 SAVE_64 = 64 << 16;
 const uint32 SAVE_66 = 66 << 16;
 const uint32 SAVE_66_6 = (66 << 16) | 39321;
 const uint32 SAVE_67 = 67 << 16;
 const uint32 SAVE_68 = 68 << 16;
 const uint32 SAVE_68_9 = (68 << 16) | 58982;
+// Game builds, for differences within a save version.
+const uint32 BUILD_188329 = 188329;
 
 int64 max0(int64 value) {
     return value < 0 ? 0 : value;
@@ -2519,8 +2522,9 @@ struct BxsRuntime {
     ubyte generate_listing;
     ubyte debug_tokenizer;
     ubyte debug_code;
-    // 68.9 (build 188329); assumed here rather than after the runtime in World.
-    if (VER >= SAVE_68_9) ubyte unknown_68_9[8];
+    // From build 188329 (not 68.9 build 185872); assumed here rather than after the
+    // runtime in World.
+    if (BUILD >= BUILD_188329) ubyte unknown_68_9[8];
 };
 
 struct HistoryEntry {
@@ -3828,6 +3832,7 @@ struct SaveGameFileHeader {
     uint32 new_save_game_version;
     VER = new_save_game_version;
     uint32 game_build_number;
+    BUILD = game_build_number;
     uint32 date_time_played;
     VER = new_save_game_version;
     GameOptionsRead game_options_read;
