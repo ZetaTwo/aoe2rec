@@ -2,10 +2,11 @@
 
 use super::{SAVE_64, SAVE_66, SAVE_67, SAVE_68};
 use binrw::binrw;
+use serde::Serialize;
 
 /// Read by `FUN_140a7a2f0` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
 pub struct RgeAction {
@@ -55,7 +56,7 @@ pub struct RgeAction {
 
 /// Read by `FUN_140a85700` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
 pub struct RgeActionEnter {
@@ -69,7 +70,7 @@ pub struct RgeActionEnter {
 
 /// Read by `FUN_140aa1240` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
 pub struct RgeActionMoveTo {
@@ -96,7 +97,7 @@ pub struct RgeActionMoveTo {
 
 /// Read by `FUN_140a88940` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
 pub struct RgeActionGather {
@@ -140,7 +141,7 @@ pub struct RgeActionGather {
 
 /// Read by `FUN_140a9a4d0` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
 pub struct RgeActionMissile {
@@ -184,7 +185,7 @@ pub struct RgeActionMissile {
 
 /// Read by `FUN_140a7c880` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
 pub struct RgeActionAttack {
@@ -247,7 +248,7 @@ pub struct RgeActionAttack {
 
 /// Read by `FUN_140a99480` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
 pub struct RgeActionMake {
@@ -261,7 +262,7 @@ pub struct RgeActionMake {
 
 /// Read by `FUN_140a916c0` (`ActionHeroPower.cpp`) of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
 pub struct ActionHeroPower {
@@ -305,7 +306,7 @@ pub struct ActionHeroPower {
 
 /// Read by `FUN_140a97a10` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, action_kind: i16, num_players: usize))]
 pub struct RgeActionByKind {
@@ -343,7 +344,7 @@ pub struct RgeActionByKind {
 
 /// Read by `FUN_140aad670` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
 pub struct TribeActionBuild {
@@ -357,7 +358,7 @@ pub struct TribeActionBuild {
 
 /// Read by `FUN_140acb1e0` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
 pub struct TribeActionMakeObj {
@@ -386,7 +387,7 @@ pub struct TribeActionMakeObj {
 
 /// Read by `FUN_140ad0840` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
 pub struct TribeActionMakeTech {
@@ -409,7 +410,7 @@ pub struct TribeActionMakeTech {
 
 /// Read by `FUN_140ab3b70` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
 pub struct TribeActionConvert {
@@ -447,7 +448,7 @@ pub struct TribeActionConvert {
 
 /// Read by `FUN_140ada4c0` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
 pub struct TribeActionRepair {
@@ -464,7 +465,7 @@ pub struct TribeActionRepair {
 
 /// Read by `FUN_140aa8a10` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
 pub struct TribeActionArtifact {
@@ -478,7 +479,7 @@ pub struct TribeActionArtifact {
 
 /// Read by `FUN_140abc4d0` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
 pub struct TribeActionDiscoveryArtifact {
@@ -492,7 +493,7 @@ pub struct TribeActionDiscoveryArtifact {
 
 /// Read by `FUN_140ac3010` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
 pub struct TribeActionHunt {
@@ -521,7 +522,7 @@ pub struct TribeActionHunt {
 
 /// Read by `FUN_140adea70` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
 pub struct TribeActionTrade {
@@ -553,7 +554,7 @@ pub struct TribeActionTrade {
 
 /// Read by `FUN_140ae8fa0` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
 pub struct TribeActionWonder {
@@ -570,7 +571,7 @@ pub struct TribeActionWonder {
 
 /// Read by `FUN_140abdba0` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
 pub struct TribeActionGather {
@@ -584,7 +585,7 @@ pub struct TribeActionGather {
 
 /// Read by `FUN_140ac1bc0` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
 pub struct TribeActionHousing {
@@ -598,7 +599,7 @@ pub struct TribeActionHousing {
 
 /// Read by `FUN_140ad5090` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
 pub struct TribeActionPack {
@@ -618,7 +619,7 @@ pub struct TribeActionPack {
 
 /// Read by `FUN_140ae59d0` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
 pub struct TribeActionUnpack {
@@ -641,7 +642,7 @@ pub struct TribeActionUnpack {
 
 /// Read by `FUN_140ad3080` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
 pub struct TribeActionOffboardTrade {
@@ -658,7 +659,7 @@ pub struct TribeActionOffboardTrade {
 
 /// Read by `FUN_140ae4820` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
 pub struct TribeActionUnitTransform {
@@ -672,7 +673,7 @@ pub struct TribeActionUnitTransform {
 
 /// Read by `FUN_140ae8220` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
 pub struct TribeActionWaitSolidify {
@@ -686,7 +687,7 @@ pub struct TribeActionWaitSolidify {
 
 /// Read by `FUN_140ac9b40` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, action_kind: i16, num_players: usize))]
 pub struct Action {
@@ -778,7 +779,7 @@ pub struct Action {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
 pub struct ActionListEntry1 {
@@ -792,7 +793,7 @@ pub struct ActionListEntry1 {
 
 /// Read by `FUN_140a98850` of the build.
 #[binrw]
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
 pub struct ActionList {

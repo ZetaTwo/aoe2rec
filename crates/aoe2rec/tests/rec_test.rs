@@ -1,24 +1,53 @@
 use aoe2rec::{Operation, Savegame};
 
+fn player_names(savegame: &Savegame) -> Vec<String> {
+    savegame
+        .players()
+        .iter()
+        .map(|player| player.human_unsanitized_player_name.text().into_owned())
+        .collect()
+}
+
 #[test]
 fn it_parses_recs_with_multiple_chapters() {
     let path = std::path::PathBuf::from("Fallingstar_vs_Eden_multichapter.aoe2record");
     let savegame = Savegame::from_file(&path).unwrap();
-    let player1: String = savegame.chapters[0].zheader.game_settings.players[0]
-        .name
-        .clone()
-        .into();
-    assert_eq!(player1, "Fallingstar");
+    assert_eq!(player_names(&savegame), ["Fallingstar", "Eden"]);
+    assert_eq!(savegame.header().save_version(), "67.2");
 }
 
 #[test]
 fn it_parses_recs_with_version_64_3() {
     let path = std::path::PathBuf::from("beargwyn_vs_kamlesh.aoe2record");
     let savegame = Savegame::from_file(&path).unwrap();
-    assert_eq!(64u16, savegame.chapters[0].zheader.version_major);
-    assert_eq!(3u16, savegame.chapters[0].zheader.version_minor);
-    let player1 = &savegame.chapters[0].zheader.game_settings.players[0];
-    assert_eq!(String::from(player1.name.clone()), "Beargwyn");
+    let header = savegame.header();
+    assert_eq!(header.game(), "VER 9.4");
+    assert_eq!((header.version_major(), header.version_minor()), (64, 3));
+    assert_eq!(player_names(&savegame), ["Beargwyn", "Kamlesh"]);
+    let civs: Vec<i32> = savegame
+        .players()
+        .iter()
+        .map(|player| player.civilization_choice.specific_civilization_id)
+        .collect();
+    assert_eq!(civs, [21, 1]);
+    let map = &header.world.base_world.map;
+    assert_eq!((map.map_width, map.map_height), (120, 120));
+}
+
+#[test]
+fn it_writes_renamed_players() {
+    let mut savegame =
+        Savegame::from_file(std::path::Path::new("beargwyn_vs_kamlesh.aoe2record")).unwrap();
+    let options = &mut savegame.chapters[0]
+        .header
+        .file_header
+        .game_options_read
+        .game_options;
+    for (index, player) in (1..).zip(options.player_info.iter_mut().take(2)) {
+        player.human_unsanitized_player_name.bytes = format!("Player {index}").into_bytes();
+    }
+    let reparsed = Savegame::from_slice(&savegame.to_bytes().unwrap()).unwrap();
+    assert_eq!(player_names(&reparsed), ["Player 1", "Player 2"]);
 }
 
 #[test]

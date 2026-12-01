@@ -2,9 +2,10 @@
 
 use super::objects::PathData;
 use binrw::binrw;
+use serde::Serialize;
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct CommandsEntry1 {
     /// game: `&selUnitCount`
@@ -18,7 +19,7 @@ pub struct CommandsEntry1 {
 
 /// Read by `FUN_140e6baf0` (`command.cpp`) of the build.
 #[binrw]
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct Commands {
@@ -50,15 +51,17 @@ impl Default for Commands {
 
 /// Read by `FUN_141046660` of the build.
 #[binrw]
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct Motion {
     /// game: `mPosition`
     /// read at 0x1410466f1
+    #[serde(serialize_with = "super::shapes::serialize_array")]
     pub position: [u8; 48],
     /// game: `mNewPosition`
     /// read at 0x14104688d
+    #[serde(serialize_with = "super::shapes::serialize_array")]
     pub new_position: [u8; 48],
     /// game: `mVelocity`
     /// read at 0x141046a21
@@ -129,7 +132,7 @@ impl Default for Motion {
 
 /// Read by `FUN_14101b290` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct FormationLine {
@@ -152,7 +155,7 @@ pub struct FormationLine {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct FormationEntry1 {
     /// game: `(mSlots[i].mUnitID)`
@@ -192,7 +195,7 @@ pub struct FormationEntry1 {
 
 /// Read by `FUN_1410180b0` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct Formation {
@@ -236,7 +239,7 @@ pub struct Formation {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct PointLineEntry1 {
     /// game: `(ve->mPoint)`
@@ -255,7 +258,7 @@ pub struct PointLineEntry1 {
 
 /// Read by `FUN_14101bb60` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct PointLine {
@@ -275,10 +278,11 @@ pub struct PointLine {
 
 /// Read by `FUN_141023570` (`group.cpp`) of the build.
 #[binrw]
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct UnitKindStatistic {
+    #[serde(skip_serializing)]
     pub unknown_before_formation_category: [u8; 4],
     /// game: `mFormationCategory`
     /// read at 0x1410237bb
@@ -304,9 +308,11 @@ pub struct UnitKindStatistic {
     pub number_unit_kinds: i32,
     /// game: `mUnitTypes`
     /// read at 0x1410243c0
+    #[serde(serialize_with = "super::shapes::serialize_array")]
     pub unit_kinds: [u8; 200],
     /// game: `mUnitTypeCounts`
     /// read at 0x141024573
+    #[serde(serialize_with = "super::shapes::serialize_array")]
     pub unit_kind_counts: [u8; 200],
     /// unnamed in the binary
     /// the routine's closing marker
@@ -333,7 +339,7 @@ impl Default for UnitKindStatistic {
 
 /// Read by `FUN_141024960` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct UnitKindStatisticManager {
@@ -348,7 +354,7 @@ pub struct UnitKindStatisticManager {
 
 /// Read by `FUN_14101c7d0` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct TargetData {
@@ -376,7 +382,7 @@ pub struct TargetData {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct UnitGroupEntry1 {
     /// game: `(mUnits[i])`
@@ -412,7 +418,7 @@ pub struct UnitGroupEntry1 {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct UnitGroupEntry2 {
     /// game: `(newOrder->mCommand)`
@@ -433,7 +439,7 @@ pub struct UnitGroupEntry2 {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct UnitGroupEntry3 {
     /// game: `(newCommand->mCommand)`
@@ -461,10 +467,11 @@ pub struct UnitGroupEntry3 {
 
 /// Read by `FUN_14101d350` (`group.cpp`) of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct UnitGroup {
+    #[serde(skip_serializing)]
     pub unknown_before_motion: [u8; 4],
     /// unnamed in the binary
     /// read by 0x141046660
@@ -613,7 +620,7 @@ pub struct UnitGroup {
 
 /// Read by `FUN_141536ef0` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct UnitGroups {

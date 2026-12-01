@@ -4,9 +4,10 @@
 use super::ai_information::TribeInformationAiState;
 use super::ai_tactical::TribeTacticalAiState;
 use binrw::binrw;
+use serde::Serialize;
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(xsize_value: i32))]
 pub struct TribeInformationAiModuleEntry1 {
@@ -18,7 +19,7 @@ pub struct TribeInformationAiModuleEntry1 {
 
 /// Read by `FUN_140f4c080` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct TribeInformationAiModule {
@@ -44,10 +45,11 @@ pub struct TribeInformationAiModule {
 
 /// Read by `FUN_140b43640` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct MainDecisionAiModule {
+    #[serde(skip_serializing)]
     pub unknown_before_unnamed_at_0x140b43817: [u8; 2],
     /// unnamed in the binary
     /// read at 0x140b43817 into a local (local_50)
@@ -62,9 +64,10 @@ pub struct MainDecisionAiModule {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct BuildAiModuleEntry1 {
+    #[serde(skip_serializing)]
     pub unknown_before_unnamed_at_0x140b27ea5: [u8; 2],
     /// unnamed in the binary
     /// read at 0x140b27ea5 into a local (local_220)
@@ -158,10 +161,11 @@ pub struct BuildAiModuleEntry1 {
 
 /// Read by `FUN_140b275c0` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct BuildAiModule {
+    #[serde(skip_serializing)]
     pub unknown_before_unnamed_at_0x140b27738: [u8; 2],
     /// unnamed in the binary
     /// read into piVar3
@@ -194,6 +198,7 @@ pub struct BuildAiModule {
     /// read at 0x140b27b89
     #[br(count = unnamed_at_0x140b27b0d as usize)]
     pub unnamed_at_0x140b27b89: Vec<u8>,
+    #[serde(skip_serializing)]
     pub unknown_before_unnamed_0x578: [u8; 2],
     /// unnamed in the binary
     /// read at 0x140b27c8e
@@ -212,13 +217,14 @@ pub struct BuildAiModule {
 
 /// Read by `FUN_140b45890` of the build.
 #[binrw]
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct TribeBuildAiModule {
     /// read by 0x140b275c0
     #[br(args(ver))]
     pub build_ai_module: BuildAiModule,
+    #[serde(skip_serializing)]
     pub unknown_before_unnamed_at_0x140b45a99: [u8; 2],
     /// unnamed in the binary
     /// read into (longlong)param_1+(longlong)iVar9*4+0x5c8
@@ -254,7 +260,7 @@ impl Default for TribeBuildAiModule {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct ConstructionAiModuleEntry1 {
     /// unnamed in the binary
@@ -306,7 +312,7 @@ pub struct ConstructionAiModuleEntry1 {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct ConstructionAiModuleEntry2 {
     /// unnamed in the binary
@@ -359,10 +365,11 @@ pub struct ConstructionAiModuleEntry2 {
 
 /// Read by `FUN_140b33b50` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct ConstructionAiModule {
+    #[serde(skip_serializing)]
     pub unknown_before_unnamed_0xb0: [u8; 2],
     /// unnamed in the binary
     /// read at 0x140b33d43
@@ -396,6 +403,7 @@ pub struct ConstructionAiModule {
     /// a loop of 15 reads; unnamed in the binary
     #[br(count = unnamed_0xb0.max(0) as usize)]
     pub unnamed_list_at_0x140b3423c: Vec<ConstructionAiModuleEntry1>,
+    #[serde(skip_serializing)]
     pub unknown_before_unnamed_0x148: [u8; 2],
     /// unnamed in the binary
     /// read at 0x140b34f08
@@ -410,7 +418,7 @@ pub struct ConstructionAiModule {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct DiplomacyAiModuleEntry1 {
     /// unnamed in the binary
@@ -426,10 +434,11 @@ pub struct DiplomacyAiModuleEntry1 {
 
 /// Read by `FUN_140b40830` of the build.
 #[binrw]
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct DiplomacyAiModule {
+    #[serde(skip_serializing)]
     pub unknown_before_ai_marker3: [u8; 2],
     /// a loop of 3 reads; named after its entries' only member (`AiMarker3`)
     #[br(count = 10)]
@@ -451,10 +460,11 @@ impl Default for DiplomacyAiModule {
 
 /// Read by `FUN_140b429b0` of the build.
 #[binrw]
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct EmotionalAiModule {
+    #[serde(skip_serializing)]
     pub unknown_before_unnamed_at_0x140b42ad1: [u8; 2],
     /// unnamed in the binary
     /// read into (longlong)param_1+((longlong)iVar7+0x2e)*4
@@ -477,10 +487,11 @@ impl Default for EmotionalAiModule {
 
 /// Read by `FUN_140c6f9e0` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct Unnamed140c6f9e0 {
+    #[serde(skip_serializing)]
     pub unknown_before_unnamed_0x8: [u8; 2],
     /// unnamed in the binary
     /// read at 0x140c6fad7
@@ -534,10 +545,11 @@ pub struct Unnamed140c6f9e0 {
 
 /// Read by `FUN_140c6d5d0` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct Unnamed140c6d5d0 {
+    #[serde(skip_serializing)]
     pub unknown_before_unnamed_at_0x140c6d71c: [u8; 2],
     /// unnamed in the binary
     /// read at 0x140c6d71c into a local (local_68)
@@ -568,7 +580,7 @@ pub struct Unnamed140c6d5d0 {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct Unnamed140c697e0Entry1 {
     /// game: `&num`
@@ -582,10 +594,11 @@ pub struct Unnamed140c697e0Entry1 {
 
 /// Read by `FUN_140c697e0` of the build.
 #[binrw]
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct Unnamed140c697e0 {
+    #[serde(skip_serializing)]
     pub unknown_before_unnamed140c6f9e0: [u8; 2],
     /// unnamed in the binary
     /// read by 0x140c6f9e0
@@ -622,10 +635,11 @@ impl Default for Unnamed140c697e0 {
 
 /// Read by `FUN_140ba5a40` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct TribeResourceAiModule {
+    #[serde(skip_serializing)]
     pub unknown_before_unnamed_0xb8: [u8; 2],
     /// unnamed in the binary
     /// read at 0x140ba5b48
@@ -637,7 +651,7 @@ pub struct TribeResourceAiModule {
 
 /// Read by `FUN_1409327a0` (`strings.cpp`) of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct AiStdString {
@@ -651,10 +665,11 @@ pub struct AiStdString {
 
 /// Read by `FUN_140ba69b0` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct TribeStrategyAiState {
+    #[serde(skip_serializing)]
     pub unknown_before_unnamed_0xb8: [u8; 2],
     /// unnamed in the binary
     /// read at 0x140ba6b75
@@ -686,6 +701,7 @@ pub struct TribeStrategyAiState {
     /// unnamed in the binary
     /// read at 0x140ba6fd2
     pub unnamed_0x968: u32,
+    #[serde(skip_serializing)]
     pub unknown_before_ai_std_string: [u8; 2],
     /// read by 0x1409327a0
     #[br(args(ver))]
@@ -721,7 +737,7 @@ pub struct TribeStrategyAiState {
 
 /// Read by `FUN_140b452e0` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct TradeAiModule {
@@ -732,7 +748,7 @@ pub struct TradeAiModule {
 
 /// Read by `FUN_140b9cae0` of the build.
 #[binrw]
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
 pub struct TribeMainDecisionAi {
@@ -766,6 +782,7 @@ pub struct TribeMainDecisionAi {
     /// read by 0x140b452e0
     #[br(args(ver))]
     pub trade_ai_module: TradeAiModule,
+    #[serde(skip_serializing)]
     pub unknown_before_unnamed_0x28f48: [u8; 2],
     /// unnamed in the binary
     /// read at 0x140b9cf3d
@@ -803,6 +820,7 @@ pub struct TribeMainDecisionAi {
     /// one word per player (`local_3f0 * 4` bytes, local_3f0 = the player count)
     #[br(count = num_players)]
     pub player_words: Vec<u32>,
+    #[serde(skip_serializing)]
     pub unknown_before_unnamed_at_0x140b9d6b4: [u8; 2],
     /// unnamed in the binary
     /// read into (longlong)param_1+((longlong)(int)uVar11+0xa3e4)*4

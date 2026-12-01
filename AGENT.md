@@ -138,9 +138,13 @@ AGPL-3.0/GPL-3.0 (this repo is MIT): do not vendor its files here.
     kept as data, so a new version that misaligns now fails later than at the marker.
   - Its manual `Default` impls encode 158041's constants; keep them in sync when adding
     fields (`scripts/add_field.py` does).
+- `Savegame` parses every chapter header with it (`Chapter::header`, a `world::Save`);
+  `Save` has the version, game string and lobby players.
 - Workflow: `aoe2rec-tools world <recs> | scripts/world_summary.py` lists, per save
   version, how many chapter headers parse and write back, and the innermost field where
-  the rest fail. `scripts/add_field.py` inserts a gated field (and its `Default` entry).
+  the rest fail. It locates chapters by the file's offsets, so it also works when
+  `Savegame` does not parse. `scripts/add_field.py` inserts a gated field (and its
+  `Default` entry).
 - Finding a version difference: with `-v`, take a failing rec and the error's offset (binrw
   reports the position after the failing read); dump the inflated header's bytes there
   and compare with a 66.6 rec at the same structure. To see where each field starts,
@@ -201,7 +205,16 @@ AGPL-3.0/GPL-3.0 (this repo is MIT): do not vendor its files here.
 - 68.9 build 188329 adds 8 bytes after `BxsRuntime.debug_code` (`01 01 01 00 00 00 00 01`).
   Every 68.9 rec in the corpus has an XS script, so the bytes could also belong to `World`
   after the runtime; a 68.9 rec without XS settles it.
-- Not yet used by `Savegame`; `RecHeader` and its raw `rest` still do the parsing.
+- genie reads `GameOptions.game_speed` as a u32; it is an f32 (1.69).
+- The old header model's names map onto genie's: `color_id` is
+  `PlayerInfo.scenario_player_index`, `civ_id` is
+  `civilization_choice.specific_civilization_id`, the players are the first
+  `num_players_excluding_gaia` of the 8 `player_info` slots, `rms_strings` were the three
+  custom file paths. The bindings keep the old names for these.
+- Serialization: every struct derives `Serialize` (strings as text, `Positioned` as its
+  value, `unknown_before_*` skipped). A full dump is large (160 MB of JSON for a 5 MB rec:
+  unit definitions, objects, map); `Savegame::get_digest` (header summary, players,
+  operations) is what match summaries use (Python `parse_rec_summary`).
 
 ## Round trip
 
@@ -221,11 +234,12 @@ AGPL-3.0/GPL-3.0 (this repo is MIT): do not vendor its files here.
 3. Commands: replace `ActionData` with genie's layouts (consider generating the binrw
    enum from genie's `generated.rs` with a script); every packet decodes into fixed fields +
    tail and writes back exactly.
-4. Header: make `RecHeader` writable section by section until inflated headers round
-   trip; remove remaining magics/padding and `read_strings_of_length`-style loops.
+4. Header: model the whole chapter header (done with the world layout, which replaced
+   the hand-written `RecHeader`).
 5. Chapter framing on write: compress headers, compute `header_end`/`next_chapter`.
-6. Decide what to do with `minimal.rs` (a second partial header model).
-7. Throughout: update `patterns/aoe2record.bt`, bindings (JS, Python) and tests.
+6. Removed `minimal.rs`. Instead: small parsers for specific purposes and performance
+   (e.g. only what a match result needs), on top of the full model.
+7. Throughout: update the 010 templates, bindings (JS, Python) and tests.
 
 ## Status
 
@@ -239,33 +253,35 @@ AGPL-3.0/GPL-3.0 (this repo is MIT): do not vendor its files here.
   command, `Unknown` fallback) and are maintained by hand since. No packet in the corpus
   falls back to `Unknown`; operations still round-trip in all 395 recs. Version gates:
   `Unload.field_0x18`, `MultiQueue.button_location_id` (both from 66),
-  `TransformObjects.field_0x08` (from 64). Open: `Patrol.num` is 1–2 below the id count
-  in ~20 of 8000 packets, in all versions (data, not a layout shift?). Differences from
-  genie: `TransformObjects` (genie's layout does not fit the corpus), names from the old hand-written actions for genie placeholders
-  only (genie's real names such as `tid`, `num`, `ids` stay), `GameSubcommand` and
-  `OrderType` enums with an `Unknown(n)` fallback, and 0x0f/0x35/0xff, which genie lacks,
-  as raw bytes.
-- Step 4 (partial): all 395 corpus recs round-trip, inflated headers and operations.
-  Fixes: raw minor version (`version_minor` is computed, not written), version-gated
-  header fields are `Option`, `Bool` keeps its raw byte, `StringList` keeps each
-  string's `u32` prefix and the terminating entry, `AIConfig` tag is written.
-  `RecHeader` models only the start of the header (one `PlayerInit`); the rest is
-  `RecHeader::rest`, raw bytes read with `until_eof`. That costs ~12% parse time and
-  makes debug-build tests slow; it shrinks as more of the header is modeled.
+  `TransformObjects.field_0x08` (from 64). Open: `Patrol.num` (see "Future work").
+  Differences from genie: `TransformObjects` (genie's layout does not fit the corpus),
+  names from the old hand-written actions for genie placeholders only (genie's real names
+  such as `tid`, `num`, `ids` stay), `GameSubcommand` and `OrderType` enums with an
+  `Unknown(n)` fallback, and 0x0f/0x35/0xff, which genie lacks, as raw bytes.
+- Step 4, first part (since replaced): the hand-written `RecHeader` modeled the start of
+  the header and kept the rest as raw bytes; with it all 395 corpus recs round-tripped.
 - Done: step 5. `Savegame::to_bytes`/`write_to` write whole files; `write_chapters` (the
   one custom writer: offsets need the compressed header and operation sizes, which binrw
   can only get by seeking back) re-compresses headers and recomputes chapter offsets.
   `aoe2rec-tools roundtrip` also writes each rec, reads it back and compares headers and
-  operations per chapter: all 395 pass. `it_writes_recs_back` covers the repo recs
-  (slow in debug builds because of `RecHeader::rest`).
+  operations per chapter: all 395 pass. `it_writes_recs_back` covers the repo recs.
 - Done: no seeking, enforced with `NoSeek` (see goal 3). `AIConfig` is a flag plus
   `Option<AIInfo>`; operations and commands dispatch on a pre-read tag; all 395 recs
   still round-trip.
 - Done: the 010 template matches the Rust operation model and includes the
   command packets (`patterns/aoe2commands.bt`, `VERSION_MAJOR` selects version-gated
   fields). Not yet tested in 010 Editor itself.
-- In progress: step 4 via the world layout port (see "World layout"). Chapter headers
-  read and written back: every corpus header, 63.0–68.9 (406, including mid-game
-  chapters; 2026-12-01: all 1071 headers of a fresh sample, with the 68.9 XS bytes).
-- Next: extend the world layout to every version, then replace `RecHeader` with it (remaining players' `PlayerInit`,
-  map, objects), then step 6 (`minimal.rs`).
+- Done: step 4. `Savegame` parses chapter headers with the world layout; `RecHeader` (the
+  hand-written model with a raw `rest`), `minimal.rs` and the ImHex patterns are gone
+  (new ImHex patterns can be derived from the 010 templates if needed). Parse time is
+  unchanged (operations dominate), memory is up by a third for multi-chapter recs. Corpus
+  (2026-12-01, 1055 recs with an end marker, 63.0–68.9): all parse and round-trip, every
+  chapter header reads and writes back.
+
+## Future work
+
+- Purpose-specific parsers (see step 6), e.g. a match-result parser that stops after the
+  lobby settings and reads only the operations it needs.
+- With a bigger corpus: `Patrol.num` is 1–2 below the id count in ~20 of 8000 packets in
+  all versions (data or a layout difference?); the 63 placements marked "assumed" in the
+  world layout docs; the 68.9 `BxsRuntime` bytes (above).

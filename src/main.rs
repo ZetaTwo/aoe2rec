@@ -268,43 +268,62 @@ struct RoundTrip {
 /// A chapter's inflated header and its operation bytes.
 type ChapterSection<'a> = (Vec<u8>, &'a [u8]);
 
-/// Each chapter's inflated header and operation bytes, located by the file's own offsets.
-fn chapter_sections<'a>(
-    data: &'a [u8],
-    savegame: &Savegame,
-) -> Result<Vec<ChapterSection<'a>>, String> {
+/// Each chapter's inflated header and operation bytes, located by the file's own offsets
+/// (so this works for recs whose headers do not parse).
+fn chapter_sections(data: &[u8]) -> Result<Vec<ChapterSection<'_>>, String> {
+    let word = |at: usize| {
+        data.get(at..at + 4)
+            .map(|bytes| u32::from_le_bytes(bytes.try_into().unwrap()) as usize)
+            .ok_or_else(|| format!("chapter offsets at {at:#x} are past the end"))
+    };
     let mut sections = Vec::new();
     let mut start = 0usize;
-    for chapter in &savegame.chapters {
-        let header_end = chapter.header_end as usize;
-        let end = match chapter.next_chapter_address {
+    loop {
+        let header_end = word(start)?;
+        let end = match word(start + 4)? {
             0 => data.len(),
-            next => next as usize,
+            next => next,
+        };
+        let (Some(compressed), Some(operations)) =
+            (data.get(start + 8..header_end), data.get(header_end..end))
+        else {
+            return Err(format!("chapter at {start:#x} has bad offsets"));
         };
         let mut inflated = Vec::new();
-        flate2::read::DeflateDecoder::new(&data[start + 8..header_end])
+        flate2::read::DeflateDecoder::new(compressed)
             .read_to_end(&mut inflated)
             .map_err(|e| e.to_string())?;
-        sections.push((inflated, &data[header_end..end]));
+        sections.push((inflated, operations));
+        if end == data.len() {
+            return Ok(sections);
+        }
         start = end;
     }
-    Ok(sections)
+}
+
+/// The save version (`major.minor`) of an inflated chapter header: the 16.16 version after
+/// the 8-byte game string and the f32 old version.
+fn header_version(inflated: &[u8]) -> String {
+    match inflated.get(12..16) {
+        Some(bytes) => {
+            let ver = u32::from_le_bytes(bytes.try_into().unwrap());
+            format!("{}.{}", ver >> 16, ((ver & 0xffff) as f32 / 6553.6).round())
+        }
+        None => "?".to_string(),
+    }
 }
 
 /// Writes the whole rec, reads it back and compares it with the original, section by section.
 fn compare_rewritten_file(data: &[u8], savegame: &Savegame) -> Result<Option<String>, String> {
     let rewritten = savegame.to_bytes().map_err(|e| format!("write: {e}"))?;
-    let reparsed = match Savegame::from_slice(&rewritten) {
-        Ok(reparsed) => reparsed,
-        Err(err) => {
-            return Ok(Some(format!(
-                "rewritten file does not parse: {}",
-                summary_line(&err.to_string())
-            )))
-        }
-    };
-    let original = chapter_sections(data, savegame)?;
-    let written = chapter_sections(&rewritten, &reparsed)?;
+    if let Err(err) = Savegame::from_slice(&rewritten) {
+        return Ok(Some(format!(
+            "rewritten file does not parse: {}",
+            summary_line(&err.to_string())
+        )));
+    }
+    let original = chapter_sections(data)?;
+    let written = chapter_sections(&rewritten)?;
     if original.len() != written.len() {
         return Ok(Some(format!(
             "{} chapters, rewritten {}",
@@ -364,7 +383,7 @@ fn roundtrip_rec(data: &[u8]) -> Result<RoundTrip, String> {
                 .map_err(|e| e.to_string())?;
             // A write error still leaves the bytes written so far, which locate the problem.
             let mut written = binrw::io::Cursor::new(Vec::new());
-            let _ = chapter.zheader.write_le(&mut written);
+            let _ = chapter.header.write_le(&mut written);
             let written = written.into_inner();
             if written != inflated {
                 let at = inflated
@@ -490,7 +509,7 @@ fn roundtrip(
 fn command_stats(paths: &[PathBuf], jobs: usize) -> Result<(), Box<dyn std::error::Error>> {
     let results = for_each_rec(paths, jobs, |data| {
         let savegame = Savegame::from_slice(data).map_err(|e| e.to_string())?;
-        let build = savegame.chapters[0].zheader.build;
+        let build = savegame.header().file_header.game_build_number;
         let mut decoded: BTreeMap<String, usize> = BTreeMap::new();
         let mut unknown: BTreeMap<u8, usize> = BTreeMap::new();
         for operation in savegame.operations() {
@@ -602,10 +621,9 @@ fn world(
     verbose: bool,
 ) -> Result<bool, Box<dyn std::error::Error>> {
     let results = for_each_rec(paths, jobs, |data| {
-        let savegame = Savegame::from_slice(data).map_err(|e| e.to_string())?;
-        let header = &savegame.chapters[0].zheader;
-        let version = format!("{}.{}", header.version_major, header.version_minor);
-        let outcomes: Vec<String> = chapter_sections(data, &savegame)?
+        let sections = chapter_sections(data)?;
+        let version = header_version(&sections[0].0);
+        let outcomes: Vec<String> = sections
             .iter()
             .map(|(inflated, _)| world_header(inflated))
             .collect();

@@ -3,10 +3,11 @@
 use super::shapes::SigString;
 use super::SAVE_68_9;
 use binrw::binrw;
+use serde::Serialize;
 
 /// Read by `FUN_1416b3320` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct XsActivationRecordVersion {
@@ -17,7 +18,7 @@ pub struct XsActivationRecordVersion {
 
 /// Read by `FUN_1416e41e0` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct XsDataVersion {
@@ -28,7 +29,7 @@ pub struct XsDataVersion {
 
 /// Read by `FUN_1416e4530` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct XsDataVersion2 {
@@ -39,7 +40,7 @@ pub struct XsDataVersion2 {
 
 /// Read by `FUN_14174d040` of the build.
 #[binrw]
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct XsVariableEntryVersion {
@@ -56,7 +57,7 @@ impl Default for XsVariableEntryVersion {
 
 /// Read by `FUN_1416f1ee0` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct XsFileEntryVersion {
@@ -67,7 +68,7 @@ pub struct XsFileEntryVersion {
 
 /// Read by `FUN_1416fcb10` of the build.
 #[binrw]
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct XsFunctionEntryVersion {
@@ -84,7 +85,7 @@ impl Default for XsFunctionEntryVersion {
 
 /// Read by `FUN_141734cf0` of the build.
 #[binrw]
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct XsSymbolTableVersion {
@@ -101,7 +102,7 @@ impl Default for XsSymbolTableVersion {
 
 /// Read by `FUN_141735010` of the build.
 #[binrw]
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct XsSymbolTableVersion2 {
@@ -118,7 +119,7 @@ impl Default for XsSymbolTableVersion2 {
 
 /// Read by `FUN_14173ae90` of the build.
 #[binrw]
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct XsSyscallEntryVersion {
@@ -135,7 +136,7 @@ impl Default for XsSyscallEntryVersion {
 
 /// Read by `FUN_14174c300` (`xsvariableentry.cpp`) of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct XsVariableEntry {
@@ -163,7 +164,7 @@ pub struct XsVariableEntry {
 
 /// Read by `FUN_141739d30` (`xssyscallentry.cpp`) of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct BxsSyscallEntry {
@@ -193,7 +194,7 @@ pub struct BxsSyscallEntry {
 
 /// Read by `FUN_141732ca0` (`xssymboltable.cpp`) of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct BxsSymbol {
@@ -216,7 +217,7 @@ pub struct BxsSymbol {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct BxsSymbolTableEntry1 {
@@ -231,7 +232,7 @@ pub struct BxsSymbolTableEntry1 {
 
 /// Read by `FUN_141733980` (`xssymboltable.cpp`) of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct BxsSymbolTable {
@@ -257,7 +258,7 @@ pub struct BxsSymbolTable {
 
 /// Read by `FUN_14173fde0` (`xssyscallmodule.cpp`) of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct BxsSyscallModule {
@@ -326,7 +327,7 @@ pub struct BxsSyscallModule {
 
 /// Read by `FUN_1416f0f00` (`xsfileentry.cpp`) of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct XsFileEntry {
@@ -358,7 +359,7 @@ pub struct XsFileEntry {
 
 /// Read by `FUN_14172bb40` (`xssource.cpp`) of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct BxsSource {
@@ -387,7 +388,7 @@ pub struct BxsSource {
 
 /// Read by `FUN_14170c7d0` of the build.
 #[binrw]
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct XsRuleEntryVersion {
@@ -404,7 +405,7 @@ impl Default for XsRuleEntryVersion {
 
 /// Read by `FUN_14170ca50` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct XsRuleEntryVersion2 {
@@ -415,7 +416,7 @@ pub struct XsRuleEntryVersion2 {
 
 /// Read by `FUN_14170a7e0` (`xsruleentry.cpp`) of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct BxsRuleEntry {
@@ -454,7 +455,7 @@ pub struct BxsRuleEntry {
 
 /// Read by `FUN_14170bcb0` (`xsruleentry.cpp`) of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct BxsRuleGroupEntry {
@@ -478,7 +479,7 @@ pub struct BxsRuleGroupEntry {
 
 /// Read by `FUN_1417120a0` (`xsrulemodule.cpp`) of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct BxsRuleModule {
@@ -521,7 +522,7 @@ pub struct BxsRuleModule {
 
 /// Read by `FUN_1416fb1d0` (`xsfunctionentry.cpp`) of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct BxsFunctionEntry {
@@ -560,7 +561,7 @@ pub struct BxsFunctionEntry {
 
 /// Read by `FUN_141748b30` (`xsuserclassentry.cpp`) of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct BxsUserClassEntry {
@@ -581,7 +582,7 @@ pub struct BxsUserClassEntry {
 
 /// Read by `FUN_1416e2ab0` (`xsdata.cpp`) of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct BxsEvent {
@@ -595,7 +596,7 @@ pub struct BxsEvent {
 
 /// Read by `FUN_1416b25b0` (`xsactivationrecord.cpp`) of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct XsActivationRecord {
@@ -624,7 +625,7 @@ pub struct XsActivationRecord {
 
 /// Read by `FUN_1416db640` (`xsdata.cpp`) of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct BxsBreakpoint {
@@ -637,7 +638,7 @@ pub struct BxsBreakpoint {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct BxsDataEntry1 {
     /// game: `mOutput[i]`
@@ -655,7 +656,7 @@ pub struct BxsDataEntry1 {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct BxsDataEntry2 {
     /// game: `&(info->mName)`
@@ -670,7 +671,7 @@ pub struct BxsDataEntry2 {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct BxsDataEntry3 {
     /// game: `&length2`
@@ -683,7 +684,7 @@ pub struct BxsDataEntry3 {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct BxsDataEntry4 {
     /// game: `&length2`
@@ -696,7 +697,7 @@ pub struct BxsDataEntry4 {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct BxsDataEntry5 {
     /// game: `&length2`
@@ -709,7 +710,7 @@ pub struct BxsDataEntry5 {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct BxsDataEntry6 {
     /// game: `array->getNumber()`
@@ -722,7 +723,7 @@ pub struct BxsDataEntry6 {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct BxsDataEntry7 {
     /// game: `array->getNumber()`
@@ -735,7 +736,7 @@ pub struct BxsDataEntry7 {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct BxsDataEntry8 {
     /// game: `&type`
@@ -758,7 +759,7 @@ pub struct BxsDataEntry8 {
 
 /// Read by `FUN_1416dbab0` (`xsdata.cpp`) of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct BxsData {
@@ -943,7 +944,7 @@ pub struct BxsData {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct BxsRuntimeEntry1 {
@@ -958,7 +959,7 @@ pub struct BxsRuntimeEntry1 {
 
 /// Read by `FUN_14171c470` (`xsruntime.cpp`) of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct BxsRuntime {

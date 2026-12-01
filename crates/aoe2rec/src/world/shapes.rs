@@ -7,6 +7,8 @@
 
 use binrw::io::{Read, Seek, Write};
 use binrw::{binrw, BinRead, BinResult, BinWrite, Endian};
+use serde::{Serialize, Serializer};
+use std::borrow::Cow;
 use std::ops::Deref;
 
 /// A u16 length, then that many bytes (158041: `0x140933990`, `SRead<short> &requiredBufSize`).
@@ -188,4 +190,88 @@ impl<T: BinWrite> BinWrite for Positioned<T> {
     ) -> BinResult<()> {
         self.val.write_options(writer, endian, args)
     }
+}
+
+/// Bytes that hold text, as a string (invalid UTF-8 replaced).
+fn text(bytes: &[u8]) -> Cow<'_, str> {
+    String::from_utf8_lossy(bytes)
+}
+
+impl LenString16 {
+    /// The text, invalid UTF-8 replaced.
+    pub fn text(&self) -> Cow<'_, str> {
+        text(&self.bytes)
+    }
+}
+
+impl LenString32 {
+    /// The text, invalid UTF-8 replaced.
+    pub fn text(&self) -> Cow<'_, str> {
+        text(&self.bytes)
+    }
+}
+
+impl SigString {
+    /// The text, invalid UTF-8 replaced.
+    pub fn text(&self) -> Cow<'_, str> {
+        text(&self.bytes)
+    }
+}
+
+impl Serialize for LenString16 {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        serializer.serialize_str(&self.text())
+    }
+}
+
+impl Serialize for LenString32 {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        serializer.serialize_str(&self.text())
+    }
+}
+
+impl Serialize for SigString {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        serializer.serialize_str(&self.text())
+    }
+}
+
+impl<T: Serialize> Serialize for LenVec32<T> {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        self.0.serialize(serializer)
+    }
+}
+
+/// Serializes the value only; the position is for diagnostics.
+impl<T: Serialize> Serialize for Positioned<T> {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        self.val.serialize(serializer)
+    }
+}
+
+/// Serializes a byte array longer than serde's 32 elements.
+pub(super) fn serialize_array<S: Serializer, const N: usize>(
+    bytes: &[u8; N],
+    serializer: S,
+) -> Result<S::Ok, S::Error> {
+    serializer.collect_seq(bytes)
+}
+
+/// Serializes an optional byte array longer than serde's 32 elements.
+pub(super) fn serialize_option_array<S: Serializer, const N: usize>(
+    bytes: &Option<[u8; N]>,
+    serializer: S,
+) -> Result<S::Ok, S::Error> {
+    match bytes {
+        Some(bytes) => serializer.collect_seq(bytes),
+        None => serializer.serialize_none(),
+    }
+}
+
+/// Serializes a list of byte arrays longer than serde's 32 elements.
+pub(super) fn serialize_array_vec<S: Serializer, const N: usize>(
+    arrays: &[[u8; N]],
+    serializer: S,
+) -> Result<S::Ok, S::Error> {
+    serializer.collect_seq(arrays.iter().map(|bytes| bytes.as_slice()))
 }

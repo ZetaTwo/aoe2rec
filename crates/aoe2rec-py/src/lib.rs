@@ -5,15 +5,27 @@ mod aoe2rec_py {
     use std::sync::Arc;
 
     use chrono::{DateTime, Utc};
+    use pyo3::exceptions::PyValueError;
     use pyo3::{pyclass, pyfunction, pymethods, Bound, PyAny, PyResult, Python};
     use pythonize::pythonize;
 
+    fn parse(data: &[u8]) -> PyResult<aoe2rec::Savegame> {
+        aoe2rec::Savegame::from_slice(data).map_err(|err| PyValueError::new_err(err.to_string()))
+    }
+
+    /// The whole rec as dicts and lists, the world in every chapter header included (some
+    /// hundred MB as Python objects; `parse_rec_summary` is much smaller).
     #[pyfunction]
     #[pyo3(signature = (data: "bytes") -> "Any")]
     fn parse_rec(py: Python<'_>, data: Vec<u8>) -> PyResult<Bound<'_, PyAny>> {
-        let rec = aoe2rec::Savegame::from_slice(&data).unwrap();
-        let pyrec = pythonize(py, &rec).unwrap();
-        Ok(pyrec)
+        Ok(pythonize(py, &parse(&data)?)?)
+    }
+
+    /// The summary header (`game_options`, `replay`), the players and every operation.
+    #[pyfunction]
+    #[pyo3(signature = (data: "bytes") -> "Any")]
+    fn parse_rec_summary(py: Python<'_>, data: Vec<u8>) -> PyResult<Bound<'_, PyAny>> {
+        Ok(pythonize(py, &parse(&data)?.get_digest())?)
     }
 
     #[pyclass]
@@ -24,7 +36,7 @@ mod aoe2rec_py {
     impl Savegame {
         #[new]
         fn from_bytes(data: Vec<u8>) -> PyResult<Self> {
-            let savegame = Arc::new(aoe2rec::Savegame::from_slice(&data).unwrap());
+            let savegame = Arc::new(parse(&data)?);
             Ok(Savegame { rec_info: savegame })
         }
         #[getter]
@@ -35,7 +47,7 @@ mod aoe2rec_py {
         }
 
         #[getter]
-        fn played_at(&self) -> DateTime<Utc> {
+        fn played_at(&self) -> Option<DateTime<Utc>> {
             self.rec_info.played_at()
         }
 
@@ -60,8 +72,6 @@ mod aoe2rec_py {
         #[getter]
         fn players(&self) -> Vec<Player> {
             self.rec_info
-                .header()
-                .unwrap()
                 .players()
                 .iter()
                 .enumerate()
@@ -74,8 +84,7 @@ mod aoe2rec_py {
 
         #[getter]
         fn save_version(&self) -> String {
-            let header = self.rec_info.header().unwrap();
-            format!("{}.{}", header.version_major, header.version_minor)
+            self.rec_info.header().save_version()
         }
 
         #[getter]
@@ -109,7 +118,10 @@ mod aoe2rec_py {
         }
         #[getter]
         fn name(&self) -> std::string::String {
-            String::from(&self.rec_info.players()[self.index].name)
+            self.rec_info.players()[self.index]
+                .human_unsanitized_player_name
+                .text()
+                .into_owned()
         }
     }
 
@@ -118,39 +130,44 @@ mod aoe2rec_py {
         rec_info: Arc<aoe2rec::Savegame>,
     }
 
+    impl MapInfo {
+        fn map(&self) -> &aoe2rec::world::map::RgeMap {
+            &self.rec_info.header().world.base_world.map
+        }
+    }
+
     #[pymethods]
     impl MapInfo {
         #[getter]
-        fn size_x(&self) -> u32 {
-            self.rec_info.header().unwrap().map_info.size_x
+        fn size_x(&self) -> i32 {
+            self.map().map_width
         }
 
         #[getter]
-        fn size_y(&self) -> u32 {
-            self.rec_info.header().unwrap().map_info.size_y
+        fn size_y(&self) -> i32 {
+            self.map().map_height
         }
 
         #[getter]
         fn all_visible(&self) -> bool {
-            self.rec_info.header().unwrap().map_info.all_visible.into()
+            self.map().unencrypted_visible != 0
         }
 
         #[getter]
         fn fog_of_war(&self) -> bool {
-            self.rec_info.header().unwrap().map_info.fog_of_war.into()
+            self.map().unencrypted_fog != 0
         }
 
+        /// The tiles row by row.
         #[getter]
         fn tiles(&self) -> Vec<Tile> {
-            self.rec_info
-                .header()
-                .unwrap()
-                .map_info
-                .tiles
+            self.map()
+                .rows
                 .iter()
+                .flat_map(|row| &row.tiles)
                 .map(|t| Tile {
-                    terrain_type: t.terrain_type,
-                    terrain_subtype: t.terrain_type_2,
+                    terrain_type: t.terrain_kind,
+                    terrain_subtype: t.terrain_kind_2,
                     elevation: t.elevation,
                 })
                 .collect()
@@ -176,7 +193,12 @@ mod aoe2rec_py {
     impl GameSettings {
         #[getter]
         fn lobby_name(&self) -> String {
-            String::from(&self.rec_info.header().unwrap().game_settings.lobby_name)
+            self.rec_info
+                .header()
+                .game_options()
+                .game_title
+                .text()
+                .into_owned()
         }
     }
 }

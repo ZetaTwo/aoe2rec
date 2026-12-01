@@ -4,10 +4,11 @@
 use super::shapes::{LenString32, SigString};
 use super::{SAVE_64, SAVE_66, SAVE_67, SAVE_68_9};
 use binrw::binrw;
+use serde::Serialize;
 
 /// Read by `FUN_141120780` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct OverrideDescription {
@@ -20,7 +21,7 @@ pub struct OverrideDescription {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct RgeMasterStaticObjectEntry1 {
     /// game: `attribute_type_held[index]`
@@ -35,7 +36,7 @@ pub struct RgeMasterStaticObjectEntry1 {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct RgeMasterStaticObjectEntry2 {
     /// game: `&tempId`
@@ -51,7 +52,7 @@ pub struct RgeMasterStaticObjectEntry2 {
 
 /// Read by `FUN_1411319f0` (`MasterStaticObject.cpp`) of the build.
 #[binrw]
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct RgeMasterStaticObject {
@@ -72,6 +73,7 @@ pub struct RgeMasterStaticObject {
     pub read_temp_5: i16,
     /// Before 66, 4 bytes after read_temp_5 (80 3e 00 00 in the corpus).
     #[br(if(ver < SAVE_66))]
+    #[serde(skip_serializing)]
     pub unknown_before_66: Option<[u8; 4]>,
     /// game: `available`
     /// read at 0x141132afc
@@ -227,6 +229,7 @@ pub struct RgeMasterStaticObject {
     pub name: SigString,
     /// From 68.9, 44 bytes after the name (16-bit -1s, zeros, f32 0.5s in the corpus).
     #[br(if(ver >= SAVE_68_9))]
+    #[serde(serialize_with = "super::shapes::serialize_option_array")]
     pub unknown_68_9: Option<[u8; 44]>,
 }
 
@@ -291,7 +294,7 @@ impl Default for RgeMasterStaticObject {
 
 /// Read by `FUN_1410a9400` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct RgeMasterAnimatedObject {
@@ -305,7 +308,7 @@ pub struct RgeMasterAnimatedObject {
 
 /// Read by `FUN_1410e5440` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct RgeMasterMovingObject {
@@ -344,7 +347,7 @@ pub struct RgeMasterMovingObject {
 
 /// Read by `FUN_141062470` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct Task {
@@ -446,7 +449,7 @@ pub struct Task {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct TaskListEntry1 {
@@ -461,7 +464,7 @@ pub struct TaskListEntry1 {
 
 /// Read by `FUN_1411a8f80` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct TaskList {
@@ -476,7 +479,7 @@ pub struct TaskList {
 
 /// Read by `FUN_1410a3510` (`MasterActionObject.cpp`) of the build.
 #[binrw]
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct RgeMasterActionObject {
@@ -542,7 +545,7 @@ impl Default for RgeMasterActionObject {
 
 /// Read by `FUN_1410c8520` (`MasterCombatObject.cpp`) of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct RgeMasterCombatObject {
@@ -652,7 +655,7 @@ pub struct RgeMasterCombatObject {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct TribeMasterCombatObjectEntry1 {
     /// game: `trainTime`
@@ -671,7 +674,7 @@ pub struct TribeMasterCombatObjectEntry1 {
 
 /// Read by `FUN_14126f2a0` (`TribeMasterCombatObject.cpp`) of the build.
 #[binrw]
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct TribeMasterCombatObject {
@@ -693,6 +696,7 @@ pub struct TribeMasterCombatObject {
     pub train_location: Vec<TribeMasterCombatObjectEntry1>,
     /// Before 66, 2 bytes before volley_fire_amount (zero in the corpus).
     #[br(if(ver < SAVE_66))]
+    #[serde(skip_serializing)]
     pub unknown_before_66: Option<[u8; 2]>,
     /// game: `volley_fire_amount`
     /// read at 0x14127003f
@@ -705,6 +709,7 @@ pub struct TribeMasterCombatObject {
     pub hero_flag: u8,
     /// Before 66, 3 bytes after hero_flag (ff ff 00 in the corpus).
     #[br(if(ver < SAVE_66))]
+    #[serde(skip_serializing)]
     pub unknown_before_66_2: Option<[u8; 3]>,
     /// game: `orig_pierce_armor`
     /// read at 0x141270fa5
@@ -851,7 +856,7 @@ impl Default for TribeMasterCombatObject {
 
 /// Read by `FUN_1410d7320` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct RgeMasterMissileObject {
@@ -874,7 +879,7 @@ pub struct RgeMasterMissileObject {
 
 /// Read by `FUN_141665db0` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, master_kind: u8))]
 pub struct RgeMaster {
@@ -903,7 +908,7 @@ pub struct RgeMaster {
 
 /// Read by `FUN_1412439d0` (`TribeMasterBuildingObject.cpp`) of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct TribeMasterBuildingObject {
@@ -968,12 +973,13 @@ pub struct TribeMasterBuildingObject {
     pub open_close_sound_event_event_id: Option<u32>,
     /// From 68.9, 52 bytes at the end (in the corpus: 00 84 00, sixteen 0xff, zeros, 01).
     #[br(if(ver >= SAVE_68_9))]
+    #[serde(serialize_with = "super::shapes::serialize_option_array")]
     pub unknown_68_9: Option<[u8; 52]>,
 }
 
 /// Read by `FUN_14162bef0` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, master_kind: u8))]
 pub struct Master {

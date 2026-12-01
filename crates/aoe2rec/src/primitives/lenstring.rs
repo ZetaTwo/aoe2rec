@@ -43,7 +43,6 @@ pub struct LenPrefixedString<L: LengthPrefix> {
 }
 
 pub type LenString = LenPrefixedString<u32>;
-pub type LenString16 = LenPrefixedString<u16>;
 
 impl<L: LengthPrefix> From<&LenPrefixedString<L>> for String {
     fn from(value: &LenPrefixedString<L>) -> Self {

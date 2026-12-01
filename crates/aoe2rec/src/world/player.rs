@@ -10,9 +10,10 @@ use super::tech::{TechTree, TribePlayerTech};
 use super::xs::BxsRuntime;
 use super::{SAVE_67, SAVE_68, SAVE_68_9};
 use binrw::binrw;
+use serde::Serialize;
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct WorldPlayerEntry1 {
@@ -78,13 +79,14 @@ pub struct WorldPlayerEntry1 {
 
 /// Read by `FUN_1415f1160` (`WorldPlayer.cpp`) of the build.
 #[binrw]
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
 pub struct WorldPlayer {
     /// the base player load FUN_14163e970 (WorldPlayerBase.cpp)
     #[br(args(ver, num_players))]
     pub base: WorldPlayerBase,
+    #[serde(skip_serializing)]
     pub unknown_before_kind: [u8; 1],
     /// game: `&type`
     /// helper 0x1415073f0
@@ -143,6 +145,7 @@ pub struct WorldPlayer {
     /// game: `artifact_held_time`
     /// read at 0x1415f204a; named by the save's write of this member at 0x141633126
     pub artifact_held_time: f32,
+    #[serde(skip_serializing)]
     pub unknown_before_per_player: [u8; 1],
     /// a loop of 18 reads; one entry per player slot (`diplomacy[i]`, `trade[i]`, `offer[i]` for i < 9: arrays of 9 bytes at +0xe12, +0xe1b, +0xe24)
     #[br(count = 9, args { inner: (ver,) })]
@@ -150,6 +153,7 @@ pub struct WorldPlayer {
     /// game: `fealty`
     /// read at 0x1415f2c69; named by the save's write in the same place (0x141631420, write at 0x1416339c0)
     pub fealty: u16,
+    #[serde(skip_serializing)]
     pub unknown_before_offboard_trade_route_explored: [u8; 1],
     /// game: `offboard_trade_route_explored`
     /// read at 0x1415f2d4f; named by the save's write in the same place (0x141631420, write at 0x141633bd1)
@@ -157,6 +161,7 @@ pub struct WorldPlayer {
     /// game: `offboard_trade_route_being_explored`
     /// read at 0x1415f2dbd; named by the save's write in the same place (0x141631420, write at 0x141633d16)
     pub offboard_trade_route_being_explored: [u8; 20],
+    #[serde(skip_serializing)]
     pub unknown_before_max_trade_amount: [u8; 1],
     /// game: `max_trade_amount`
     /// read at 0x1415f2e76; named by the save's write of this member at 0x141633ed6
@@ -218,6 +223,7 @@ pub struct WorldPlayer {
     /// game: `cp_nomad_tc_build_lock`
     /// read at 0x1415f3441; named by the save's write of this member at 0x141634d04
     pub cp_nomad_tc_build_lock: u32,
+    #[serde(skip_serializing)]
     pub unknown_before_sudden_death_can_be_eliminated: [u8; 1],
     /// game: `mSuddenDeathCanBeEliminated`
     /// read at 0x1415f34e1; named by the save's write of this member at 0x141634e22
@@ -389,7 +395,7 @@ impl Default for WorldPlayer {
 
 /// Read by `FUN_141282780` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct RgeVisibleMap {
@@ -412,7 +418,7 @@ pub struct RgeVisibleMap {
 
 /// Read by `FUN_141289120` of the build.
 #[binrw]
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct VisibleResourceRec {
@@ -447,7 +453,7 @@ impl Default for VisibleResourceRec {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct VisibleResourceListSize {
     /// HD Visible_Resource_Manager::VR_ListSize\[i\]
@@ -457,7 +463,7 @@ pub struct VisibleResourceListSize {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, vr_list_used: i32))]
 pub struct VisibleResourceList {
@@ -469,7 +475,7 @@ pub struct VisibleResourceList {
 
 /// Read by `FUN_141287720` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct VisibleResourceManager {
@@ -484,10 +490,11 @@ pub struct VisibleResourceManager {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct PlayerMaster {
+    #[serde(skip_serializing)]
     pub unknown_before_master_kind: [u8; 1],
     /// game: `obj_type`
     /// the type the master factory (param_5) switches on
@@ -503,10 +510,11 @@ pub struct PlayerMaster {
 
 /// Read by `FUN_1416267a0` (`WorldPlayer.cpp`) of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
 pub struct PlayerObjects {
+    #[serde(skip_serializing)]
     pub unknown_before_master_object_num: [u8; 1],
     /// game: `master_object_num`
     /// read at 0x1416269ed
@@ -521,6 +529,7 @@ pub struct PlayerObjects {
     /// an enabled master: marker, type, the master, marker
     #[br(if(!(master_object_num < 1) && master_object_num > 0), count = enabled.iter().filter(|&&flag| flag != 0).count() as usize, args { inner: (ver,) })]
     pub masters: Option<Vec<PlayerMaster>>,
+    #[serde(skip_serializing)]
     pub unknown_before_rge_visible_map: [u8; 1],
     /// unnamed in the binary
     /// read by 0x141282780
@@ -530,18 +539,22 @@ pub struct PlayerObjects {
     /// read by 0x141287720
     #[br(args(ver))]
     pub visible_resource_manager: VisibleResourceManager,
+    #[serde(skip_serializing)]
     pub unknown_before_objects: [u8; 1],
     /// HD RGE_Player::objects, the live objects
     #[br(args(ver, num_players))]
     pub objects: ObjectList,
+    #[serde(skip_serializing)]
     pub unknown_before_sleeping_objects: [u8; 1],
     /// HD RGE_Player::sleeping_objects
     #[br(args(ver, num_players))]
     pub sleeping_objects: ObjectList,
+    #[serde(skip_serializing)]
     pub unknown_before_doppleganger_objects: [u8; 1],
     /// HD RGE_Player::doppleganger_objects
     #[br(args(ver, num_players))]
     pub doppleganger_objects: ObjectList,
+    #[serde(skip_serializing)]
     pub unknown_before_have_stat_modifiers: [u8; 1],
     /// game: `&haveStatModifiers`
     /// helper 0x140ccd170
@@ -586,6 +599,7 @@ pub struct PlayerObjects {
     /// helper 0x140a91160
     #[br(if(!(have_stat_modifiers == 0)))]
     pub stat_modifiers_monk_convert_rate: Option<f32>,
+    #[serde(skip_serializing)]
     pub unknown_before_preset_mask: [u8; 1],
     /// game: `&presetMask`
     /// helper 0x140b4b760
@@ -615,7 +629,7 @@ pub struct PlayerObjects {
 
 /// Read by `FUN_14167b2d0` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
 pub struct ScenarioEditorPhantomPlayer {
@@ -630,7 +644,7 @@ pub struct ScenarioEditorPhantomPlayer {
 
 /// Read by `FUN_14167aca0` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
 pub struct HumanOrCoopPlayer {
@@ -644,7 +658,7 @@ pub struct HumanOrCoopPlayer {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct WorldPlayerGaiaEntry1 {
     /// game: `(creatures[index].growth_rate)`
@@ -660,7 +674,7 @@ pub struct WorldPlayerGaiaEntry1 {
 
 /// Read by `FUN_14167be80` of the build.
 #[binrw]
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
 pub struct WorldPlayerGaia {
@@ -691,15 +705,18 @@ pub struct WorldPlayerGaia {
     pub min_villager_distance: u32,
     /// game: `mTcPositionX`
     /// read at 0x14167c778; named by the save's write in the same place (0x14167fc40, write at 0x1416809b2)
+    #[serde(serialize_with = "super::shapes::serialize_array")]
     pub tc_position_x: [u8; 36],
     /// game: `mTcPositionY`
     /// read at 0x14167c7ee; named by the save's write in the same place (0x14167fc40, write at 0x141680b60)
+    #[serde(serialize_with = "super::shapes::serialize_array")]
     pub tc_position_y: [u8; 36],
     /// game: `mWolfCurrentPlayer`
     /// read at 0x14167c89e; named by the save's write in the same place (0x14167fc40, write at 0x141680d21)
     pub wolf_current_player: u32,
     /// game: `mWolfCurrentVillagerList`
     /// read at 0x14167c914; named by the save's write in the same place (0x14167fc40, write at 0x141680ed0)
+    #[serde(serialize_with = "super::shapes::serialize_array")]
     pub wolf_current_villager_list: [u8; 40],
     /// game: `mWolfCurrentVillager`
     /// read at 0x14167c989; named by the save's write in the same place (0x14167fc40, write at 0x14168109e)
@@ -709,12 +726,14 @@ pub struct WorldPlayerGaia {
     pub wolf_villager_count: u32,
     /// game: `mWolfList`
     /// read at 0x14167ca75; named by the save's write in the same place (0x14167fc40, write at 0x1416813fe)
+    #[serde(serialize_with = "super::shapes::serialize_array")]
     pub wolf_list: [u8; 200],
     /// game: `mCurrentWolf`
     /// read at 0x14167caea; named by the save's write in the same place (0x14167fc40, write at 0x1416815ce)
     pub current_wolf: u32,
     /// game: `mWolfCount`
     /// read at 0x14167cb5d; named by the save's write in the same place (0x14167fc40, write at 0x14168177e)
+    #[serde(serialize_with = "super::shapes::serialize_array")]
     pub wolf_count: [u8; 40],
 }
 
@@ -744,7 +763,7 @@ impl Default for WorldPlayerGaia {
 
 /// Read by `FUN_14167a670` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
 pub struct GaiaPlayer {
@@ -759,7 +778,7 @@ pub struct GaiaPlayer {
 
 /// Read by `FUN_14167a040` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
 pub struct ComputerPlayer {
@@ -774,7 +793,7 @@ pub struct ComputerPlayer {
 
 /// Read by `FUN_14167b900` (`WorldPlayerFactory.cpp`) of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
 pub struct Player {
@@ -800,7 +819,7 @@ pub struct Player {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct SavedView {
     /// HD RGE_View_Stack entry, first float
@@ -811,10 +830,11 @@ pub struct SavedView {
 
 /// Read by `FUN_14163e970` (`WorldPlayerBase.cpp`) of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
 pub struct WorldPlayerBase {
+    #[serde(skip_serializing)]
     pub unknown_before_relation: [u8; 1],
     /// game: `&relation`
     /// read at 0x14163f09e
@@ -831,6 +851,7 @@ pub struct WorldPlayerBase {
     pub allied_victory: u8,
     /// HD RGE_Player::name (char*)
     pub name: LenString16,
+    #[serde(skip_serializing)]
     pub unknown_before_attribute_num: [u8; 1],
     /// HD RGE_Player::attribute_num (int32), counts the attributes
     pub attribute_num: i32,
@@ -843,6 +864,7 @@ pub struct WorldPlayerBase {
     /// a second attribute array of DE (save > 0x140f5b), unnamed
     #[br(count = attribute_num.max(0) as usize)]
     pub attributes_2: Vec<u32>,
+    #[serde(skip_serializing)]
     pub unknown_before_view_x: [u8; 1],
     /// game: `view_x`
     /// read at 0x1416406ee; named by the save's write of this member at 0x14166cd1e
@@ -880,10 +902,12 @@ pub struct WorldPlayerBase {
     pub game_status: u8,
     /// HD RGE_Player::resigned (uchar), culture + 3
     pub resigned: u8,
+    #[serde(skip_serializing)]
     pub unknown_before_color_table_id: [u8; 1],
     /// game: `&colorTableId`
     /// helper 0x140c94e10
     pub color_table_id: u8,
+    #[serde(skip_serializing)]
     pub unknown_before_pathing_attempt_cap_value: [u8; 1],
     /// game: `pathingAttemptCapValue`
     /// read at 0x141640c43; named by the save's write of this member at 0x14166e040

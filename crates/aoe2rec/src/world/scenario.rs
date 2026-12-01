@@ -3,9 +3,10 @@
 use super::shapes::{LenString16, SigString};
 use super::SAVE_66_6;
 use binrw::binrw;
+use serde::Serialize;
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct RgeVictoryConditionsEntry1 {
     /// game: `(temp->command)`
@@ -53,7 +54,7 @@ pub struct RgeVictoryConditionsEntry1 {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct RgeVictoryConditionsEntry2 {
     /// game: `(point_temp->command)`
@@ -93,7 +94,7 @@ pub struct RgeVictoryConditionsEntry2 {
 
 /// Read by `FUN_1414e6270` of the build.
 #[binrw]
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct RgeVictoryConditions {
@@ -144,7 +145,7 @@ impl Default for RgeVictoryConditions {
 
 /// Read by `FUN_1408d0450` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct PictureSize {
@@ -158,7 +159,7 @@ pub struct PictureSize {
 
 /// Read by `FUN_1408d0e80` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct Picture {
@@ -175,7 +176,7 @@ pub struct Picture {
 }
 
 #[binrw]
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 pub struct BaseScenarioEntry1 {
     /// game: `playerName`
@@ -193,7 +194,7 @@ impl Default for BaseScenarioEntry1 {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct BaseScenarioEntry2 {
@@ -223,7 +224,7 @@ pub struct BaseScenarioEntry2 {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct BaseScenarioEntry3 {
     /// game: `&buildListFileSize`
@@ -251,7 +252,7 @@ pub struct BaseScenarioEntry3 {
 
 /// Read by `FUN_140ca6c50` (`BaseScenario.cpp`) of the build.
 #[binrw]
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct BaseScenario {
@@ -416,7 +417,7 @@ impl Default for BaseScenario {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct TribeScenarioEntry1 {
     /// game: `&player_info[i].Gold`
@@ -443,7 +444,7 @@ pub struct TribeScenarioEntry1 {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(base_scenario_max_players: i32))]
 pub struct TribeScenarioEntry2 {
@@ -454,7 +455,7 @@ pub struct TribeScenarioEntry2 {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(count: i32))]
 pub struct DisabledTechnology {
@@ -465,7 +466,7 @@ pub struct DisabledTechnology {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(count: i32))]
 pub struct DisabledUnit {
@@ -476,7 +477,7 @@ pub struct DisabledUnit {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(count: i32))]
 pub struct DisabledBuilding {
@@ -487,7 +488,7 @@ pub struct DisabledBuilding {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct TribeScenarioEntry6 {
     /// game: `&tempX`
@@ -500,7 +501,7 @@ pub struct TribeScenarioEntry6 {
 
 /// Read by `FUN_140ce4640` (`TribeScenario.cpp`) of the build.
 #[binrw]
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct TribeScenario {
@@ -535,6 +536,7 @@ pub struct TribeScenario {
     /// game: `buffer`
     /// read at 0x140ce7519
     #[br(count = base_scenario.max_players as usize)]
+    #[serde(serialize_with = "super::shapes::serialize_array_vec")]
     pub buffer: Vec<[u8; 720]>,
     /// game: `checksum`
     /// read at 0x140ce7e10

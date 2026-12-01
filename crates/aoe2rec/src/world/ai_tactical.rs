@@ -1,10 +1,11 @@
 //! The tactical AI's state: unit groups, their targets, gather locations and paths.
 
 use binrw::binrw;
+use serde::Serialize;
 
 /// Read by `FUN_140f961e0` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct Path {
@@ -41,7 +42,7 @@ pub struct Path {
 
 /// Read by `FUN_140bd2ff0` of the build.
 #[binrw]
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct TribeTacticalRecord {
@@ -105,6 +106,7 @@ pub struct TribeTacticalRecord {
     pub number_objects_to_destroy_value: i32,
     /// game: `objectsToDestroyValue`
     /// read at 0x140bd5f1b
+    #[serde(serialize_with = "super::shapes::serialize_array")]
     pub objects_to_destroy_value: [u8; 80],
     /// game: `objectsToDestroyOwnerValue`
     /// read at 0x140bd608b
@@ -174,7 +176,7 @@ impl Default for TribeTacticalRecord {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct TribeTacticalAiStateEntry1 {
     /// unnamed in the binary
@@ -187,10 +189,11 @@ pub struct TribeTacticalAiStateEntry1 {
 
 /// Read by `FUN_140bb1040` of the build.
 #[binrw]
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
 pub struct TribeTacticalAiState {
+    #[serde(skip_serializing)]
     pub unknown_before_unnamed_at_0x140bb15be: [u8; 2],
     /// unnamed in the binary
     /// read at 0x140bb15be into a local (local_234)
@@ -215,6 +218,7 @@ pub struct TribeTacticalAiState {
     /// 250 records of 0x18 bytes at +0x9f4 (`lVar13 * 0x18`; the oracle reads 6000 bytes)
     #[br(count = 6000)]
     pub records: Vec<u8>,
+    #[serde(skip_serializing)]
     pub unknown_before_unnamed_at_0x140bb2042: [u8; 2],
     /// unnamed in the binary
     /// read at 0x140bb2042 into a local (local_234)
@@ -279,12 +283,14 @@ pub struct TribeTacticalAiState {
     /// read at 0x140bb2d5a into a local (local_230)
     #[br(count = unnamed_at_0x140bb2ced as usize)]
     pub unnamed_at_0x140bb2d5a: Vec<u32>,
+    #[serde(skip_serializing)]
     pub unknown_before_slot_times_count: [u8; 2],
     /// the count of the words read into +0x1f8 of the tactical module (`(iVar29 + 0x7e) * 4`)
     pub slot_times_count: u32,
     /// the words at +0x1f8 of the tactical module: FUN_140c09de0 gives slot i of them (-1 past 0x1ff); the hear logic's explore case reads slot 0x100 in seconds
     #[br(count = slot_times_count as usize)]
     pub slot_times: Vec<i32>,
+    #[serde(skip_serializing)]
     pub unknown_before_unnamed_at_0x140bb2fb5: [u8; 2],
     /// unnamed in the binary
     /// read at 0x140bb2fb5 into a local (local_234)
@@ -314,6 +320,7 @@ pub struct TribeTacticalAiState {
     /// read at 0x140bb33ca into a local (local_1f8)
     #[br(count = unnamed_at_0x140bb32ac as usize)]
     pub unnamed_at_0x140bb33ca: Vec<[u8; 24]>,
+    #[serde(skip_serializing)]
     pub unknown_before_unnamed_at_0x140bb34b4: [u8; 2],
     /// unnamed in the binary
     /// read into (longlong)param_1+((longlong)iVar29+0xab2)*4
@@ -335,6 +342,7 @@ pub struct TribeTacticalAiState {
     /// read into (longlong)param_1+((longlong)iVar29+0xac0)*4
     #[br(count = 4)]
     pub unnamed_at_0x140bb37d4: Vec<u32>,
+    #[serde(skip_serializing)]
     pub unknown_before_unnamed_0x2990: [u8; 2],
     /// unnamed in the binary
     /// read at 0x140bb3948
@@ -377,6 +385,7 @@ pub struct TribeTacticalAiState {
     /// unnamed in the binary
     /// read at 0x140bb3da0
     pub unnamed_0x2b14: u32,
+    #[serde(skip_serializing)]
     pub unknown_before_unnamed_0x2c88: [u8; 2],
     /// unnamed in the binary
     /// read at 0x140bb3ec9
@@ -414,9 +423,11 @@ pub struct TribeTacticalAiState {
     /// unnamed in the binary
     /// read at 0x140bb426a
     pub unnamed_0x2cb4: u32,
+    #[serde(skip_serializing)]
     pub unknown_before_unnamed_0x2cb8: [u8; 2],
     /// unnamed in the binary
     /// read at 0x140bb4309
+    #[serde(serialize_with = "super::shapes::serialize_array")]
     pub unnamed_0x2cb8: [u8; 44],
     /// one word per player (`(longlong)iVar29 * 4` bytes, iVar29 = the player count)
     #[br(count = num_players)]

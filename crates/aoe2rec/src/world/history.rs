@@ -1,9 +1,10 @@
 //! A player's history: the events and the running military and economy statistics.
 
 use binrw::binrw;
+use serde::Serialize;
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct HistoryEntry {
     /// game: `(history[i].civilian_pop)`
@@ -15,7 +16,7 @@ pub struct HistoryEntry {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct HistoryEvent {
     /// game: `temp->event`
@@ -40,10 +41,11 @@ pub struct HistoryEvent {
 
 /// Read by `FUN_141560f20` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct History {
+    #[serde(skip_serializing)]
     pub unknown_before_number_of_entries: [u8; 1],
     /// game: `number_of_entries`
     /// read at 0x141561160
@@ -54,6 +56,7 @@ pub struct History {
     /// game: `max_number_of_entries`
     /// read at 0x141561480
     pub max_number_of_entries: i32,
+    #[serde(skip_serializing)]
     pub unknown_before_history: [u8; 1],
     /// `(history[i].civilian_pop)`, `(history[i].military_pop)`
     #[br(count = number_of_entries.max(0) as usize)]

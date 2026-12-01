@@ -3,10 +3,11 @@
 use super::shapes::SigString;
 use super::{SAVE_64, SAVE_66, SAVE_67};
 use binrw::binrw;
+use serde::Serialize;
 
 /// Read by `FUN_140cba350` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct Dependencies {
@@ -21,7 +22,7 @@ pub struct Dependencies {
 
 /// Read by `FUN_140ea28c0` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct GameOptionsDlcs {
@@ -40,7 +41,7 @@ pub struct GameOptionsDlcs {
 
 /// Read by `FUN_1412d1a30` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct StarredCivilizationsIds {
@@ -55,7 +56,7 @@ pub struct StarredCivilizationsIds {
 
 /// Read by `FUN_1412d2de0` (`CivilizationChoice.cpp`) of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct PlayerCivilization {
@@ -73,7 +74,7 @@ pub struct PlayerCivilization {
 
 /// Read by `FUN_14131a930` (`GameOptionsPlayer.cpp`) of the build.
 #[binrw]
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct PlayerInfo {
@@ -179,7 +180,7 @@ impl Default for PlayerInfo {
 
 /// Read by `FUN_140d074c0` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct UniqueFile {
@@ -191,7 +192,7 @@ pub struct UniqueFile {
 
 /// Read by `FUN_140d45910` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct StandardMapPool {
@@ -205,7 +206,7 @@ pub struct StandardMapPool {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct GameOptionsEntry1 {
@@ -226,7 +227,7 @@ pub struct GameOptionsEntry1 {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct GameOptionsEntry2 {
@@ -240,7 +241,7 @@ pub struct GameOptionsEntry2 {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct GameOptionsEntry3 {
@@ -255,7 +256,7 @@ pub struct GameOptionsEntry3 {
 
 /// Read by `FUN_141305310` (`GameOptions.cpp`) of the build.
 #[binrw]
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, version: f32))]
 pub struct GameOptions {
@@ -293,10 +294,12 @@ pub struct GameOptions {
     /// game: `&mGameMode`
     /// read by 0x1412dde90, a routine of one read
     pub game_mode: i32,
+    #[serde(skip_serializing)]
     pub unknown_before_game_speed: [u8; 8],
     /// game: `&mGameSpeed`
     /// read by 0x140f4dea0, a routine of one read
-    pub game_speed: u32,
+    /// aoe2rec: an f32 (1.69 in the corpus); genie reads it as a u32.
+    pub game_speed: f32,
     /// game: `&mTreatyLength`
     /// read by 0x140ee45b0, a routine of one read
     pub treaty_length: u32,
@@ -315,6 +318,7 @@ pub struct GameOptions {
     /// game: `&mVictory.getAmount()`
     /// read by 0x140ee45b0, a routine of one read
     pub victory_get_amount: u32,
+    #[serde(skip_serializing)]
     pub unknown_before_trading_enabled: [u8; 4],
     /// game: `&mTradingEnabled`
     /// read by 0x140f4dc90, a routine of one read
@@ -398,6 +402,7 @@ pub struct GameOptions {
     /// game: `&mColoredChatEnabled`
     /// read by 0x140ee46c0, a routine of one read
     pub colored_chat_enabled: u8,
+    #[serde(skip_serializing)]
     pub unknown_before_is_ranked: [u8; 4],
     /// game: `&mIsRanked`
     /// read by 0x1412dd820, a routine of one read
@@ -681,7 +686,7 @@ impl Default for GameOptions {
 
 /// Read by `FUN_1412ff850` of the build.
 #[binrw]
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct GameOptionsRead {
@@ -705,7 +710,7 @@ impl Default for GameOptionsRead {
 
 /// Read by `FUN_140edcb10` (`SaveGameFileHeader.cpp`) of the build.
 #[binrw]
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 pub struct SaveGameFileHeader {
     /// game: `&mGameVersion`

@@ -1,9 +1,10 @@
 //! The AI script (expert) engine and its state.
 
 use binrw::binrw;
+use serde::Serialize;
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct AiString {
     /// the string's length: the next read takes that many bytes
@@ -14,7 +15,7 @@ pub struct AiString {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(script_debugging: u8))]
 pub struct AiRule {
@@ -35,7 +36,7 @@ pub struct AiRule {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(script_debugging: u8))]
 pub struct AiList {
@@ -55,7 +56,7 @@ pub struct AiList {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(in_use: i32))]
 pub struct AiGroupTable {
@@ -72,7 +73,7 @@ pub struct AiGroupTable {
 
 /// Read by `FUN_140af5c60` (`AIExpertEngine.cpp`) of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct AiExpertEngine {
@@ -103,7 +104,7 @@ pub struct AiExpertEngine {
 }
 
 #[binrw]
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 pub struct Unnamed140b0ce60Entry1 {
     /// game: `triggerTime[i][j]`
@@ -122,7 +123,7 @@ impl Default for Unnamed140b0ce60Entry1 {
 
 /// Read by `FUN_140b0ce60` of the build.
 #[binrw]
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct TimerManager {
@@ -140,7 +141,7 @@ impl Default for TimerManager {
 }
 
 #[binrw]
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 pub struct AiExpertStateEntry1 {
     /// `&DAT_143e5b870 + j + i * 0x100`: 8 rows of 0x100 bytes
@@ -158,7 +159,7 @@ impl Default for AiExpertStateEntry1 {
 
 /// Read by `FUN_140b0e060` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct AiExpertState {

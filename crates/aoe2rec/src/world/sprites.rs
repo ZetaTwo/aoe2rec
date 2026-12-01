@@ -3,10 +3,11 @@
 use super::shapes::SigString;
 use super::SAVE_68_9;
 use binrw::binrw;
+use serde::Serialize;
 
 /// Read by `FUN_1413b0c50` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct RgeActiveSprite {
@@ -29,7 +30,7 @@ pub struct RgeActiveSprite {
 
 /// Read by `FUN_1413b07d0` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct RgeActiveAnimatedSprite {
@@ -61,7 +62,7 @@ pub struct RgeActiveAnimatedSprite {
 
 /// Read by `FUN_1413b8a90` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, sprite_kind: u8))]
 pub struct ActiveSprite {
@@ -98,7 +99,7 @@ pub struct ActiveSprite {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct ActiveSpriteListEntry1 {
@@ -113,7 +114,7 @@ pub struct ActiveSpriteListEntry1 {
 
 /// Read by `FUN_1413b87c0` of the build.
 #[binrw]
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct ActiveSpriteList {
@@ -137,7 +138,7 @@ impl Default for ActiveSpriteList {
 
 /// Read by `FUN_1408cb520` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct Particle {
@@ -183,7 +184,7 @@ pub struct Particle {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct ParticleSystemEntry1 {
     /// game: `start_time`
@@ -214,7 +215,7 @@ pub struct ParticleSystemEntry1 {
 
 /// Read by `FUN_1413bf460` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct ParticleSystem {

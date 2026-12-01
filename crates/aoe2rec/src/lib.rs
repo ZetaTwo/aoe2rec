@@ -1,25 +1,18 @@
 pub mod commands;
-pub mod header;
-pub mod minimal;
 mod primitives;
 pub mod summary;
 pub mod world;
 
-pub use primitives::{
-    Bool, DeString, LenPrefixedString, LenString, LenString16, LengthPrefix, MyNullString,
-    StringList, StringListEntry,
-};
+pub use primitives::{LenPrefixedString, LenString, LengthPrefix};
 
 use binrw::io::{Cursor, NoSeek};
 use binrw::{binread, binrw, BinRead, BinResult, BinWrite};
 use chrono::{DateTime, Utc};
-use header::{compress, decompress, RecHeader};
 use serde::Serialize;
 use std::error::Error;
 use std::fs::File;
 use summary::GameTeam;
-
-use crate::header::Player;
+use world::{compress, decompress, PlayerInfo, Save};
 
 #[binrw]
 #[derive(Serialize)]
@@ -30,31 +23,32 @@ pub struct Savegame {
 }
 
 impl Savegame {
-    pub fn header(&self) -> Option<&RecHeader> {
-        if self.chapters.is_empty() {
-            None
-        } else {
-            Some(&self.chapters[0].zheader)
-        }
+    /// The first chapter's header. A rec has at least one chapter.
+    pub fn header(&self) -> &Save {
+        &self.chapters[0].header
     }
 
     pub fn operations(&self) -> impl Iterator<Item = &Operation> {
         self.chapters.iter().flat_map(|c| c.operations.iter())
     }
-    pub fn played_at(&self) -> DateTime<Utc> {
-        DateTime::from_timestamp_secs(self.header().unwrap().timestamp.into()).unwrap()
+
+    /// When the game was played, from the header's `date_time_played`.
+    pub fn played_at(&self) -> Option<DateTime<Utc>> {
+        DateTime::from_timestamp_secs(self.header().file_header.date_time_played.into())
     }
 
     pub fn is_restored(&self) -> bool {
         self.world_time() > 0
     }
 
+    /// The world time (ms) the first chapter starts at; above 0 for a restored game.
     pub fn world_time(&self) -> u32 {
-        self.header().unwrap().replay.world_time
+        self.header().world.base_world.world_time
     }
 
-    pub fn players(&self) -> &Vec<Player> {
-        self.header().unwrap().players()
+    /// The lobby's players.
+    pub fn players(&self) -> &[PlayerInfo] {
+        self.header().players()
     }
 }
 
@@ -80,7 +74,7 @@ fn read_chapters() -> BinResult<Vec<Chapter>> {
 fn write_chapters(chapters: &Vec<Chapter>) -> BinResult<()> {
     let mut pos = writer.stream_position()?;
     for (index, chapter) in chapters.iter().enumerate() {
-        let header = compress(&chapter.zheader)?;
+        let header = compress(&chapter.header)?;
         let mut operations = Cursor::new(Vec::new());
         chapter
             .operations
@@ -151,9 +145,10 @@ pub struct Chapter {
     pub next_chapter_address: u32,
     #[br(temp, try_calc = u64::from(header_end).checked_sub(s.stream_position()?).ok_or("header ends before it starts"))]
     header_len: u64,
+    /// The inflated header.
     #[br(count = header_len, try_map = decompress)]
-    pub zheader: RecHeader,
-    #[br(parse_with = read_operations, args(next_chapter_address, zheader.version_major))]
+    pub header: Save,
+    #[br(parse_with = read_operations, args(next_chapter_address, header.version_major()))]
     pub operations: Vec<Operation>,
 }
 
@@ -275,13 +270,11 @@ impl Savegame {
     }
 
     pub fn get_duration(&self) -> u32 {
-        self.operations().fold(
-            self.chapters[0].zheader.replay.world_time,
-            |duration, operation| match operation {
+        self.operations()
+            .fold(self.world_time(), |duration, operation| match operation {
                 Operation::Sync { time_increment, .. } => duration + time_increment,
                 _ => duration,
-            },
-        )
+            })
     }
 
     pub fn get_resignations(&self) -> Vec<u8> {
@@ -300,17 +293,17 @@ impl Savegame {
             .collect()
     }
 
+    pub fn get_digest(&self) -> summary::SavegameDigest<'_> {
+        summary::SavegameDigest {
+            header: summary::SummaryHeader::from_save(self.header()),
+            players: self.players(),
+            operations: self.operations().collect(),
+        }
+    }
+
     pub fn get_summary(&self) -> summary::SavegameSummary<'_> {
         summary::SavegameSummary {
-            header: summary::SummaryHeader {
-                game: &self.chapters[0].zheader.game,
-                version_minor: self.chapters[0].zheader.version_minor,
-                version_major: self.chapters[0].zheader.version_major,
-                build: self.chapters[0].zheader.build,
-                timestamp: self.chapters[0].zheader.timestamp,
-                game_settings: &self.chapters[0].zheader.game_settings,
-                replay: &self.chapters[0].zheader.replay,
-            },
+            header: summary::SummaryHeader::from_save(self.header()),
             duration: self.get_duration(),
             resignations: self.get_resignations(),
             teams: GameTeam::from_savegame(self),

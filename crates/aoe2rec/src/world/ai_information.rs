@@ -2,9 +2,10 @@
 
 use super::ai::{TribeInformationAiModule, Unnamed140c697e0};
 use binrw::binrw;
+use serde::Serialize;
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct TribeInformationAiStateEntry1 {
     /// unnamed in the binary
@@ -16,7 +17,7 @@ pub struct TribeInformationAiStateEntry1 {
 }
 
 #[binrw]
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 pub struct TribeInformationAiStateEntry2 {
     /// unnamed in the binary
@@ -34,7 +35,7 @@ impl Default for TribeInformationAiStateEntry2 {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct TribeInformationAiStateEntry3 {
     /// unnamed in the binary
@@ -47,7 +48,7 @@ pub struct TribeInformationAiStateEntry3 {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct TribeInformationAiStateEntry4 {
     /// unnamed in the binary
@@ -104,7 +105,7 @@ pub struct TribeInformationAiStateEntry4 {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct TribeInformationAiStateEntry5 {
     /// unnamed in the binary
@@ -134,7 +135,7 @@ pub struct TribeInformationAiStateEntry5 {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct TribeInformationAiStateEntry6 {
     /// unnamed in the binary
@@ -171,7 +172,7 @@ pub struct TribeInformationAiStateEntry6 {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct TribeInformationAiStateEntry7 {
     /// unnamed in the binary
@@ -210,7 +211,7 @@ pub struct TribeInformationAiStateEntry7 {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(count: i32))]
 pub struct InformationList {
@@ -221,7 +222,7 @@ pub struct InformationList {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(read_count: i32))]
 pub struct TribeInformationAiStateEntry9 {
@@ -231,7 +232,7 @@ pub struct TribeInformationAiStateEntry9 {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct TribeInformationAiStateEntry10 {
     /// unnamed in the binary
@@ -258,7 +259,7 @@ pub struct TribeInformationAiStateEntry10 {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct TribeInformationAiStateEntry11 {
     /// unnamed in the binary
@@ -270,7 +271,7 @@ pub struct TribeInformationAiStateEntry11 {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct TribeInformationAiStateEntry12 {
     /// unnamed in the binary
@@ -286,10 +287,11 @@ pub struct TribeInformationAiStateEntry12 {
 
 /// Read by `FUN_140b4c880` (`TribeInformationAIModule.cpp`) of the build.
 #[binrw]
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
 pub struct TribeInformationAiState {
+    #[serde(skip_serializing)]
     pub unknown_before_unnamed_0x4e0: [u8; 2],
     /// unnamed in the binary
     /// read at 0x140b4d040
@@ -308,6 +310,7 @@ pub struct TribeInformationAiState {
     /// a loop of 1 reads; unnamed in the binary
     #[br(count = num_players)]
     pub unnamed_list_at_0x140b4d3e2: Vec<TribeInformationAiStateEntry2>,
+    #[serde(skip_serializing)]
     pub unknown_before_unnamed_list_at_0x140b4d74e: [u8; 2],
     /// unnamed in the binary
     /// a loop of 2 reads; unnamed in the binary
@@ -330,6 +333,7 @@ pub struct TribeInformationAiState {
     /// a loop of 17 reads; unnamed in the binary
     #[br(count = unnamed_at_0x140b4db06 as usize)]
     pub unnamed_list_at_0x140b4dd9c: Vec<TribeInformationAiStateEntry4>,
+    #[serde(skip_serializing)]
     pub unknown_before_count_192fc: [u8; 2],
     /// the count read into +0x192fc of the information module: the records read next, 16 bytes each
     pub count_192fc: i32,
@@ -337,17 +341,20 @@ pub struct TribeInformationAiState {
     /// read into (longlong)local_3548*0x10+puVar23\[0x3260\]
     #[br(count = count_192fc.max(0) as usize)]
     pub unnamed_at_0x140b4e9d2: Vec<[u8; 16]>,
+    #[serde(skip_serializing)]
     pub unknown_before_unnamed_list_at_0x140b4ebdb: [u8; 2],
     /// unnamed in the binary
     /// a loop of 10 reads; unnamed in the binary
     #[br(count = 2)]
     pub unnamed_list_at_0x140b4ebdb: Vec<TribeInformationAiStateEntry6>,
+    #[serde(skip_serializing)]
     pub unknown_before_count_326e: [u8; 2],
     /// the count read into puVar23\[0x326e\]: the 40-byte records read next
     pub count_326e: i32,
     /// unnamed in the binary
     /// read into local_3538\[0x326f\]+(longlong)local_3548*0x28
     #[br(count = count_326e.max(0) as usize)]
+    #[serde(serialize_with = "super::shapes::serialize_array_vec")]
     pub unnamed_at_0x140b4f91e: Vec<[u8; 40]>,
     /// unnamed in the binary
     /// read at 0x140b4fb04 into a local (local_39c)
@@ -391,11 +398,13 @@ pub struct TribeInformationAiState {
     /// read at 0x140b5001e into a local (local_3a8)
     #[br(count = unnamed_at_0x140b4ffc1 as usize)]
     pub unnamed_at_0x140b5001e: Vec<u32>,
+    #[serde(skip_serializing)]
     pub unknown_before_unnamed_at_0x140b5017a: [u8; 2],
     /// unnamed in the binary
     /// read into (longlong)local_3538+(longlong)iVar30*4+0x10648
     #[br(count = 9000)]
     pub unnamed_at_0x140b5017a: Vec<u32>,
+    #[serde(skip_serializing)]
     pub unknown_before_unnamed_at_0x140b5026b: [u8; 2],
     /// unnamed in the binary
     /// read at 0x140b5026b into a local (local_3448)
@@ -422,6 +431,7 @@ pub struct TribeInformationAiState {
     pub unnamed_at_0x140b5054c: Vec<u8>,
     /// 16 records of 3 words at +0x19484 of the information module (`FUN_140b71990`'s punt search scores record i by `a + draw % 100 + b * 25` over the map's 4 by 4 quadrants, i = 4 * column + row; the third word is not read)
     pub quadrant_scores: [[i32; 3]; 16],
+    #[serde(skip_serializing)]
     pub unknown_before_list_counts: [u8; 2],
     /// 16 bytes: the entry count of each of the four lists below (`*local_34e8`, advanced by one per list)
     pub list_counts: [i32; 4],
@@ -430,9 +440,11 @@ pub struct TribeInformationAiState {
     /// the four lists of `count` entries each
     #[br(parse_with = binrw::helpers::args_iter(list_counts.iter().copied().map(|value| (value as i32,)).collect::<Vec<_>>()))]
     pub lists: Vec<InformationList>,
+    #[serde(skip_serializing)]
     pub unknown_before_unnamed_at_0x140b510d4: [u8; 2],
     /// unnamed in the binary
     /// read at 0x140b510d4 into a local (local_2b8)
+    #[serde(serialize_with = "super::shapes::serialize_array")]
     pub unnamed_at_0x140b510d4: [u8; 64],
     /// unnamed in the binary
     /// read at 0x140b51126 into a local (local_3480)
@@ -464,6 +476,7 @@ pub struct TribeInformationAiState {
     /// unnamed in the binary
     /// read into puVar23+0x32e8
     pub unnamed_at_0x140b514cb: u32,
+    #[serde(skip_serializing)]
     pub unknown_before_last_player_count_refresh_time: [u8; 2],
     /// game: `&mLastPlayerCountRefreshTime`
     /// helper 0x140b4b760
@@ -490,6 +503,7 @@ pub struct TribeInformationAiState {
     /// unnamed in the binary
     /// read into (longlong)puVar23+0x197ac
     pub unnamed_at_0x140b51a6f: u32,
+    #[serde(skip_serializing)]
     pub unknown_before_unnamed_at_0x140b51b9f: [u8; 2],
     /// unnamed in the binary
     /// read at 0x140b51b9f into a local (local_388)

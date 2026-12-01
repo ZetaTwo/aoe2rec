@@ -3,9 +3,10 @@
 use super::shapes::SigString;
 use super::{SAVE_64, SAVE_66, SAVE_68, SAVE_68_9};
 use binrw::binrw;
+use serde::Serialize;
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct TribePlayerTechEntry1 {
     /// game: `(tech_player_tree[index].mCostAmountOverride[j])`
@@ -20,7 +21,7 @@ pub struct TribePlayerTechEntry1 {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct TribePlayerTechEntry2 {
     /// game: `location.mResearchLocationID`
@@ -41,7 +42,7 @@ pub struct TribePlayerTechEntry2 {
 }
 
 #[binrw]
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct TechPlayerTree {
@@ -57,6 +58,7 @@ pub struct TechPlayerTree {
     pub tech_player_tree_times_researched: u16,
     /// Before 66, 5 bytes before allow_multiple_research (zero in the corpus).
     #[br(if(ver < SAVE_66))]
+    #[serde(skip_serializing)]
     pub unknown_before_66: Option<[u8; 5]>,
     /// game: `(tech_player_tree[index].mAllowMultipleResearch)`
     /// read at 0x1413c34d9; named by the save's write in the same place (0x1413d1a60, write at 0x1413d1f1e)
@@ -138,7 +140,7 @@ impl Default for TechPlayerTree {
 
 /// Read by `FUN_1413c2a40` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct TribePlayerTech {
@@ -150,7 +152,7 @@ pub struct TribePlayerTech {
 }
 
 #[binrw]
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 pub struct TechTreeEntry1 {
     /// game: `(mTech_tree_ages[cntr1].age_id)`
@@ -182,6 +184,7 @@ pub struct TechTreeEntry1 {
     pub tech_tree_ages_dependent_tech_ids: Vec<u32>,
     /// game: `(mTech_tree_ages[cntr1].age_preregs)`
     /// read at 0x1413ea82f
+    #[serde(serialize_with = "super::shapes::serialize_array")]
     pub tech_tree_ages_age_preregs: [u8; 84],
     /// game: `(mTech_tree_ages[cntr1].num_building_levels)`
     /// read at 0x1413ea8b3
@@ -224,7 +227,7 @@ impl Default for TechTreeEntry1 {
 }
 
 #[binrw]
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 pub struct TechTreeEntry2 {
     /// game: `(mTech_tree_buildings[cntr1].building_id)`
@@ -256,6 +259,7 @@ pub struct TechTreeEntry2 {
     pub tech_tree_buildings_dependent_tech_ids: Vec<u32>,
     /// game: `(mTech_tree_buildings[cntr1].building_preregs)`
     /// read at 0x1413ec86b
+    #[serde(serialize_with = "super::shapes::serialize_array")]
     pub tech_tree_buildings_building_preregs: [u8; 84],
     /// game: `(mTech_tree_buildings[cntr1].level_no)`
     /// read at 0x1413ec8de
@@ -296,7 +300,7 @@ impl Default for TechTreeEntry2 {
 }
 
 #[binrw]
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 pub struct TechTreeEntry3 {
     /// game: `(mTech_tree_units[cntr1].unit_id)`
@@ -310,6 +314,7 @@ pub struct TechTreeEntry3 {
     pub tech_tree_units_build_from: i32,
     /// game: `(mTech_tree_units[cntr1].unit_preregs)`
     /// read at 0x1413ecc5f
+    #[serde(serialize_with = "super::shapes::serialize_array")]
     pub tech_tree_units_unit_preregs: [u8; 84],
     /// game: `(mTech_tree_units[cntr1].grp_id)`
     /// read at 0x1413ecccb
@@ -354,7 +359,7 @@ impl Default for TechTreeEntry3 {
 }
 
 #[binrw]
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 pub struct TechTreeEntry4 {
     /// game: `(mTech_tree_techs[cntr1].tech_id)`
@@ -389,6 +394,7 @@ pub struct TechTreeEntry4 {
     pub tech_tree_techs_dependent_tech_ids: Vec<u32>,
     /// game: `(mTech_tree_techs[cntr1].tech_preregs)`
     /// read at 0x1413efb32
+    #[serde(serialize_with = "super::shapes::serialize_array")]
     pub tech_tree_techs_tech_preregs: [u8; 84],
     /// game: `(mTech_tree_techs[cntr1].grp_id)`
     /// read at 0x1413efb9e
@@ -423,7 +429,7 @@ impl Default for TechTreeEntry4 {
 
 /// Read by `FUN_1413e9790` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct TechTree {

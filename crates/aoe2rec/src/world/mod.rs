@@ -1,5 +1,6 @@
 //! The chapter header as the game saves it: the save-game file header, then the world (map,
-//! players and their objects), to the header's last byte.
+//! players and their objects), to the header's last byte. Each chapter of a rec has one,
+//! compressed with raw deflate.
 //!
 //! The layout started as a one-time port of genie-save's `src/generated/world.rs`
 //! (https://github.com/librematch/genie, commit c3672cd, GPL-3.0), which genie generates from
@@ -39,10 +40,13 @@ pub mod unit_ai;
 pub mod xs;
 
 pub use base::World;
-pub use header::SaveGameFileHeader;
+pub use header::{GameOptions, PlayerInfo, SaveGameFileHeader};
 pub use shapes::{LenString16, LenString32, LenVec32, Positioned, SigString};
 
-use binrw::binrw;
+use binrw::io::NoSeek;
+use binrw::{binrw, BinRead, BinResult, BinWrite};
+use serde::Serialize;
+use std::borrow::Cow;
 
 // Save versions as the 16.16 `ver` the gates compare.
 const SAVE_64: u32 = 64 << 16;
@@ -56,10 +60,62 @@ const SAVE_68_9: u32 = (68 << 16) | 58982;
 
 /// A whole chapter header.
 #[binrw]
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 pub struct Save {
     pub file_header: SaveGameFileHeader,
     #[br(args(file_header.new_save_game_version))]
     pub world: World,
+}
+
+impl Save {
+    /// The game string, such as `VER 9.4`.
+    pub fn game(&self) -> Cow<'_, str> {
+        let bytes = &self.file_header.game_version;
+        let end = bytes.iter().position(|&b| b == 0).unwrap_or(bytes.len());
+        String::from_utf8_lossy(&bytes[..end])
+    }
+
+    /// The save version's major part (the 16.16 `new_save_game_version`'s upper half).
+    pub fn version_major(&self) -> u16 {
+        (self.file_header.new_save_game_version >> 16) as u16
+    }
+
+    /// The save version's minor part. Stored as a fraction of 65536 that the game rounds
+    /// inconsistently (3 is 19661, 6 is 39321), so it is rounded back here.
+    pub fn version_minor(&self) -> u16 {
+        let fraction = self.file_header.new_save_game_version & 0xffff;
+        (fraction as f32 / 6553.6).round() as u16
+    }
+
+    /// The save version as `major.minor`, such as `64.3`.
+    pub fn save_version(&self) -> String {
+        format!("{}.{}", self.version_major(), self.version_minor())
+    }
+
+    /// The lobby settings.
+    pub fn game_options(&self) -> &GameOptions {
+        &self.file_header.game_options_read.game_options
+    }
+
+    /// The lobby's players: the first `num_players_excluding_gaia` of its slots.
+    pub fn players(&self) -> &[PlayerInfo] {
+        let options = self.game_options();
+        let count = (options.num_players_excluding_gaia as usize).min(options.player_info.len());
+        &options.player_info[..count]
+    }
+}
+
+/// Parses a raw-deflate compressed chapter header.
+pub fn decompress(compressed: Vec<u8>) -> BinResult<Save> {
+    let reader = flate2::read::DeflateDecoder::new(&compressed[..]);
+    Save::read(&mut NoSeek::new(std::io::BufReader::new(reader)))
+}
+
+/// Serializes and raw-deflate compresses a chapter header.
+pub fn compress(save: &Save) -> BinResult<Vec<u8>> {
+    let mut encoder =
+        flate2::write::DeflateEncoder::new(Vec::new(), flate2::Compression::default());
+    save.write(&mut NoSeek::new(&mut encoder))?;
+    Ok(encoder.finish()?)
 }

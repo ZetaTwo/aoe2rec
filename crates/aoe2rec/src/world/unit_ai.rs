@@ -3,9 +3,10 @@
 use super::ai_tactical::Path;
 use super::SAVE_67;
 use binrw::binrw;
+use serde::Serialize;
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct UnitAiModuleEntry1 {
     /// game: `(newOH->mOrder)`
@@ -32,7 +33,7 @@ pub struct UnitAiModuleEntry1 {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct UnitAiModuleEntry2 {
     /// game: `targetID`
@@ -45,7 +46,7 @@ pub struct UnitAiModuleEntry2 {
 
 /// Read by `FUN_140c4efc0` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct UnitAiModule {
@@ -127,6 +128,7 @@ pub struct UnitAiModule {
     /// game: `tempOrder`
     /// read at 0x140c517ec
     #[br(count = number_orders.max(0) as usize)]
+    #[serde(serialize_with = "super::shapes::serialize_array_vec")]
     pub temp_order: Vec<[u8; 52]>,
     /// game: `numberNotifies`
     /// read at 0x140c519a5
@@ -210,7 +212,7 @@ pub struct UnitAiModule {
 
 /// Read by `FUN_140c1d860` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct TribeElephantUnitAiModule {
@@ -234,7 +236,7 @@ pub struct TribeElephantUnitAiModule {
 
 /// Read by `FUN_140c1df80` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct TribeTowerUnitAiModule {
@@ -248,12 +250,13 @@ pub struct TribeTowerUnitAiModule {
     /// game: `savedOrder`
     /// read at 0x140c1e214
     #[br(count = building_command_queue_size.max(0) as usize)]
+    #[serde(serialize_with = "super::shapes::serialize_array_vec")]
     pub saved_order: Vec<[u8; 52]>,
 }
 
 /// Read by `FUN_140c1d3c0` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct TribeBuildingUnitAiModule {
@@ -267,5 +270,6 @@ pub struct TribeBuildingUnitAiModule {
     /// game: `savedOrder`
     /// read at 0x140c1d674
     #[br(count = building_command_queue_size.max(0) as usize)]
+    #[serde(serialize_with = "super::shapes::serialize_array_vec")]
     pub saved_order: Vec<[u8; 52]>,
 }

@@ -3,10 +3,11 @@
 use super::shapes::LenString32;
 use super::{SAVE_64, SAVE_66};
 use binrw::binrw;
+use serde::Serialize;
 
 /// Read by `FUN_141570220` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, trigger_version: f64))]
 pub struct TriggerEffect {
@@ -44,7 +45,7 @@ pub struct TriggerEffect {
 
 /// Read by `FUN_14156d0b0` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, trigger_version: f64))]
 pub struct TribeTriggerCondition {
@@ -68,7 +69,7 @@ pub struct TribeTriggerCondition {
 
 /// Read by `FUN_14156bd00` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, trigger_version: f64))]
 pub struct TribeTrigger {
@@ -136,7 +137,7 @@ pub struct TribeTrigger {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct TriggerSystemEntry1 {
     /// a variable's index (`i`): its name `mVariableNames[i]` follows
@@ -151,7 +152,7 @@ pub struct TriggerSystemEntry1 {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct TriggerSystemEntry2 {
     /// game: `goal.m_stringId`
@@ -163,7 +164,7 @@ pub struct TriggerSystemEntry2 {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct TriggerSystemEntry3 {
     /// game: `decisionId`
@@ -175,7 +176,7 @@ pub struct TriggerSystemEntry3 {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct TriggerSystemEntry4 {
     /// game: `attackedData.mAttackedObjectID`
@@ -199,7 +200,7 @@ pub struct TriggerSystemEntry4 {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct TriggerSystemEntry5 {
     /// game: `unitID`
@@ -216,7 +217,7 @@ pub struct TriggerSystemEntry5 {
 
 /// Read by `FUN_14156dbc0` of the build.
 #[binrw]
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct TriggerSystem {

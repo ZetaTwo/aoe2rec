@@ -13,9 +13,10 @@ use super::unit_ai::{
 };
 use super::{SAVE_64, SAVE_66, SAVE_68, SAVE_68_9};
 use binrw::binrw;
+use serde::Serialize;
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct RgeStaticObjectEntry1 {
     /// game: `&attributeType`
@@ -28,7 +29,7 @@ pub struct RgeStaticObjectEntry1 {
 
 /// Read by `FUN_14119df60` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct RgeStaticObject {
@@ -284,7 +285,7 @@ pub struct RgeStaticObject {
 
 /// Read by `FUN_141072310` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct RgeAnimatedObject {
@@ -298,7 +299,7 @@ pub struct RgeAnimatedObject {
 
 /// Read by `FUN_140f97360` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct PathData {
@@ -342,7 +343,7 @@ pub struct PathData {
 
 /// Read by `FUN_14115d480` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct RgeMovingObject {
@@ -455,7 +456,7 @@ pub struct RgeMovingObject {
 
 /// Read by `FUN_14106ec00` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
 pub struct RgeActionObject {
@@ -483,7 +484,7 @@ pub struct RgeActionObject {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct RgeCombatObjectEntry1 {
     /// game: `taskId`
@@ -499,7 +500,7 @@ pub struct RgeCombatObjectEntry1 {
 
 /// Read by `FUN_141089880` (`CombatObject.cpp`) of the build.
 #[binrw]
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
 pub struct RgeCombatObject {
@@ -604,7 +605,7 @@ impl Default for RgeCombatObject {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct TribeCombatObjectEntry1 {
     /// game: `attributeIdx`
@@ -617,7 +618,7 @@ pub struct TribeCombatObjectEntry1 {
 
 /// Read by `FUN_14121ec90` of the build.
 #[binrw]
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
 pub struct TribeCombatObject {
@@ -860,7 +861,7 @@ impl Default for TribeCombatObject {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct TribeBuildingObjectEntry1 {
@@ -889,7 +890,7 @@ pub struct TribeBuildingObjectEntry1 {
 
 /// Read by `FUN_1411df160` (`TribeBuildingObject.cpp`) of the build.
 #[binrw]
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
 pub struct TribeBuildingObject {
@@ -1134,7 +1135,7 @@ impl Default for TribeBuildingObject {
 
 /// Read by `FUN_14108dda0` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct RgeDopplegangerObject {
@@ -1166,7 +1167,7 @@ pub struct RgeDopplegangerObject {
 
 /// Read by `FUN_141140610` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
 pub struct RgeMissileObject {
@@ -1188,7 +1189,7 @@ pub struct RgeMissileObject {
 
 /// Read by `FUN_141165e30` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, object_kind: u8, num_players: usize))]
 pub struct RgeObject {
@@ -1217,7 +1218,7 @@ pub struct RgeObject {
 
 /// Read by `FUN_141278040` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, object_kind: u8, num_players: usize))]
 pub struct Object {
@@ -1234,7 +1235,7 @@ pub struct Object {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
 pub struct ObjectListEntry1 {
@@ -1248,7 +1249,7 @@ pub struct ObjectListEntry1 {
 
 /// Read by `FUN_141168280` of the build.
 #[binrw]
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
 pub struct ObjectList {

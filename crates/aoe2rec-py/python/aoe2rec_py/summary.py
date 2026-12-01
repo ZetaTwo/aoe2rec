@@ -13,7 +13,7 @@ except ImportError:
         return f
 
 
-from aoe2rec_py import parse_rec
+from aoe2rec_py import parse_rec_summary
 
 DiplomacyTypes: TypeAlias = Literal["1v1", "TG", "FFA", "Other"]
 
@@ -34,17 +34,29 @@ class Chat:
         return f"{self.timestamp} - {self.player}: {self.message}"
 
 
+def _player(info):
+    """A lobby player (`PlayerInfo`) under the names this summary uses."""
+    return {
+        "name": info["human_unsanitized_player_name"],
+        "civ_id": info["civilization_choice"]["specific_civilization_id"],
+        # genie: scenario_player_index; the player's color in the corpus.
+        "color_id": info["scenario_player_index"],
+        "resolved_team_id": info["resolved_team"],
+        "player_type": info["humanity"],
+        "profile_id": info["rl_profile_id"],
+        "prefer_random": bool(info["prefers_random_civs"]),
+    }
+
+
 class RecSummary:
     chats: list[Chat]
 
     def __init__(self, handle: IO[bytes]):
         data = handle.read()
-        self._cache = parse_rec(data)
+        self._cache = parse_rec_summary(data)
         self.players = {
-            player_id + 1: {"resigned": False, "elo": 0, "eapm": 0, **player}
-            for player_id, player in enumerate(
-                self.get_header()["game_settings"]["players"]
-            )
+            player_id + 1: {"resigned": False, "elo": 0, "eapm": 0, **_player(info)}
+            for player_id, info in enumerate(self._cache["players"])
         }
         self.duration: float = 0
         self.chats: list[Chat] = []
@@ -52,8 +64,7 @@ class RecSummary:
         self._parse_operations()
 
     def _get_operations(self):
-        for chapter in self._cache["chapters"]:
-            yield from chapter["operations"]
+        yield from self._cache["operations"]
 
     def _parse_operations(self):
         eapm_counter = collections.Counter()
@@ -92,7 +103,7 @@ class RecSummary:
         return False
 
     def get_header(self):
-        return self._cache["chapters"][0]["zheader"]
+        return self._cache["header"]
 
     def get_start_time(self):
         return self.get_header()["replay"]["world_time"]
@@ -117,7 +128,7 @@ class RecSummary:
         )
 
     def get_owner(self):
-        return self.get_header()["replay"]["rec_player"]
+        return self.get_header()["replay"]["local_player_index"]
 
     def get_teams(self) -> set[frozenset[int]]:
         teams: defaultdict[int, list[int]] = defaultdict(list)
@@ -161,16 +172,16 @@ class RecSummary:
         raise NotImplementedError()
 
     def get_platform(self):
-        settings = self.get_header()["game_settings"]
-        guid = settings["guid"]
+        settings = self.get_header()["game_options"]
+        guid = settings["game_id"]
         guid_str = f"{guid[0]:02x}{guid[1]:02x}{guid[2]:02x}{guid[3]:02x}-{guid[4]:02x}{guid[5]:02x}-{guid[6]:02x}{guid[7]:02x}-{guid[8]:02x}{guid[9]:02x}-{guid[10]:02x}{guid[11]:02x}{guid[12]:02x}{guid[13]:02x}{guid[14]:02x}{guid[15]:02x}"
         return {
             "platform_id": "de",
             "platform_match_id": guid_str,
-            "rated": settings["ranked"],
-            "lobby_name": settings["lobby_name"],
-            "spec_delay": settings["spec_delay"],
-            "allow_specs": settings["allow_specs"],
+            "rated": bool(settings["is_ranked"]),
+            "lobby_name": settings["game_title"],
+            "spec_delay": settings["spectator_delay"],
+            "allow_specs": bool(settings["allow_spectators"]),
             "private": settings["lobby_visibility"] == 2,
         }
 
@@ -186,27 +197,27 @@ class RecSummary:
         return "Other"
 
     def get_settings(self):
-        settings = self.get_header()["game_settings"]
+        settings = self.get_header()["game_options"]
         # TODO: Add missing names from constants in aocref
         return {
-            "type": (settings["game_type"], "<Missing>"),
+            "type": (settings["game_mode"], "<Missing>"),
             "difficulty": (settings["difficulty"], "<Missing>"),
             "population_limit": settings["population_limit"],
-            "speed": (settings["speed"], "<Missing>"),
-            "cheats": settings["cheats"],
-            "team_together": settings["team_positions"],
-            "all_technologies": settings["all_techs"],
-            "lock_speed": settings["lock_speed"],
-            "lock_teams": settings["lock_teams"],
-            "map_reveal_choice": (settings["reveal_map"], "<Missing>"),
+            "speed": (settings["game_speed"], "<Missing>"),
+            "cheats": bool(settings["cheats_enabled"]),
+            "team_together": bool(settings["team_positions"]),
+            "all_technologies": bool(settings["full_tech_tree_enabled"]),
+            "lock_speed": bool(settings["speed_locked"]),
+            "lock_teams": bool(settings["teams_locked"]),
+            "map_reveal_choice": (settings["visibility_kind"], "<Missing>"),
             "diplomacy_type": self._get_diplomacy_type(),
-            "starting_resouces": (settings["starting_resources_id"], "<Missing>"),
-            "starting_age": (settings["starting_age_id"], "<Missing>"),
-            "ending_age": (settings["ending_age_id"], "<Missing>"),
-            "victory_condition": (settings["victory_type_id"], "<Missing>"),
+            "starting_resouces": (settings["resource_level"], "<Missing>"),
+            "starting_age": (settings["starting_age"], "<Missing>"),
+            "ending_age": (settings["ending_age"], "<Missing>"),
+            "victory_condition": (settings["victory_get_kind"], "<Missing>"),
             "treaty_length": settings["treaty_length"],
             "multiqueue": True,  # Always true for DE
-            "hidden_civs": settings["hidden_civs"],
+            "hidden_civs": bool(settings["hide_civ_names"]),
         }
 
     def get_file_hash(self):
@@ -237,7 +248,7 @@ class RecSummary:
         raise NotImplementedError()
 
     def get_played(self):
-        return datetime.fromtimestamp(self.get_header()["game_settings"]["timestamp"])
+        return datetime.fromtimestamp(self.get_header()["timestamp"])
 
 
 class NotImplementedError(Exception):

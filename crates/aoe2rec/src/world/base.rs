@@ -12,9 +12,10 @@ use super::triggers::TriggerSystem;
 use super::xs::BxsRuntime;
 use super::{SAVE_66, SAVE_67};
 use binrw::binrw;
+use serde::Serialize;
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct BaseWorldEntry1 {
     /// game: `&worldPlayerArrayIndex`
@@ -34,7 +35,7 @@ pub struct BaseWorldEntry1 {
 
 /// Read by `FUN_141537e30` (`BaseWorld.cpp`) of the build.
 #[binrw]
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct BaseWorld {
@@ -272,7 +273,7 @@ impl Default for BaseWorld {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct WorldEntry1 {
     /// game: `length`
@@ -285,7 +286,7 @@ pub struct WorldEntry1 {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct WorldEntry2 {
     /// game: `validTimer`
@@ -326,7 +327,7 @@ pub struct WorldEntry2 {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct WorldEntry3 {
     /// game: `stringId`
@@ -351,7 +352,7 @@ pub struct WorldEntry3 {
 
 /// Read by `FUN_1415d0440` (`World.cpp`) of the build.
 #[binrw]
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct World {

@@ -4,9 +4,10 @@ use super::definitions::{OverrideDescription, TaskList};
 use super::shapes::SigString;
 use super::{SAVE_64, SAVE_66};
 use binrw::binrw;
+use serde::Serialize;
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct OwnRgeMasterStaticObjectEntry1 {
     /// game: `attribute_type_held[index]`
@@ -21,7 +22,7 @@ pub struct OwnRgeMasterStaticObjectEntry1 {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct OwnRgeMasterStaticObjectEntry2 {
     /// game: `temp_damage_sprite`
@@ -40,7 +41,7 @@ pub struct OwnRgeMasterStaticObjectEntry2 {
 
 /// Read by `FUN_14112c560` of the build.
 #[binrw]
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct OwnRgeMasterStaticObject {
@@ -187,6 +188,7 @@ pub struct OwnRgeMasterStaticObject {
     pub help_page_id: i32,
     /// Before 66, an i32 after help_page_id; a string id in the corpus (string_id + 11000, maybe a hotkey).
     #[br(if(ver < SAVE_66))]
+    #[serde(skip_serializing)]
     pub unknown_before_66: Option<i32>,
     /// game: `recyclable`
     /// read at 0x14112fdfb
@@ -360,7 +362,7 @@ impl Default for OwnRgeMasterStaticObject {
 
 /// Read by `FUN_1410a9070` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct OwnRgeMasterAnimatedObject {
@@ -374,7 +376,7 @@ pub struct OwnRgeMasterAnimatedObject {
 
 /// Read by `FUN_1410e3b00` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct OwnRgeMasterMovingObject {
@@ -427,7 +429,7 @@ pub struct OwnRgeMasterMovingObject {
 
 /// Read by `FUN_1410a14e0` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct OwnRgeMasterActionObject {
@@ -475,7 +477,7 @@ pub struct OwnRgeMasterActionObject {
 
 /// Read by `FUN_1410c50b0` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct OwnRgeMasterCombatObject {
@@ -585,7 +587,7 @@ pub struct OwnRgeMasterCombatObject {
 
 /// Read by `FUN_1410d6760` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct OwnRgeMasterMissileObject {
@@ -613,7 +615,7 @@ pub struct OwnRgeMasterMissileObject {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct OwnTribeMasterCombatObjectEntry1 {
     /// game: `trainTime`
@@ -632,7 +634,7 @@ pub struct OwnTribeMasterCombatObjectEntry1 {
 
 /// Read by `FUN_14126ae20` of the build.
 #[binrw]
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct OwnTribeMasterCombatObject {
@@ -654,6 +656,7 @@ pub struct OwnTribeMasterCombatObject {
     pub train_location: Vec<OwnTribeMasterCombatObjectEntry1>,
     /// Before 66, 5 bytes in place of the train location list (00 00 ff ff 00 in the corpus: like one entry without a hotkey).
     #[br(if(ver < SAVE_66))]
+    #[serde(skip_serializing)]
     pub unknown_before_66: Option<[u8; 5]>,
     /// game: `regeneration_rate`
     /// read at 0x14126c3ac
@@ -804,7 +807,7 @@ impl Default for OwnTribeMasterCombatObject {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct OwnTribeMasterBuildingObjectEntry1 {
     /// game: `linked_id[i]`
@@ -820,7 +823,7 @@ pub struct OwnTribeMasterBuildingObjectEntry1 {
 
 /// Read by `FUN_141240660` of the build.
 #[binrw]
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct OwnTribeMasterBuildingObject {

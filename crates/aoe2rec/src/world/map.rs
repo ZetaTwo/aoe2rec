@@ -1,10 +1,11 @@
 //! The map: zones, the unified visible map and the tiles.
 
 use binrw::binrw;
+use serde::Serialize;
 
 /// Read by `FUN_141410870` of the build.
 #[binrw]
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, map_width: i32, map_height: i32))]
 pub struct ZoneMap {
@@ -41,7 +42,7 @@ impl Default for ZoneMap {
 
 /// Read by `FUN_1414110f0` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, map_width: i32, map_height: i32))]
 pub struct ZoneMaps {
@@ -55,7 +56,7 @@ pub struct ZoneMaps {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct UmvDataListEntry1 {
     /// game: `n`
@@ -68,7 +69,7 @@ pub struct UmvDataListEntry1 {
 
 /// Read by `FUN_140f69c40` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct UmvDataList {
@@ -89,7 +90,7 @@ pub struct UmvDataList {
 
 /// Read by `FUN_1412853e0` of the build.
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct UnifiedVisibleMap {
@@ -106,7 +107,7 @@ pub struct UnifiedVisibleMap {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct RgeTile {
     /// game: `terrainType`
@@ -133,7 +134,7 @@ pub struct RgeTile {
 }
 
 #[binrw]
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(map_width: i32))]
 pub struct RgeMapRow {
@@ -144,7 +145,7 @@ pub struct RgeMapRow {
 
 /// Read by `FUN_140f6a610` of the build.
 #[binrw]
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct RgeMap {
