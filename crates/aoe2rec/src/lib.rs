@@ -216,11 +216,17 @@ pub struct Chapter {
 #[br(import(kind: u32, major: u16, first: bool))]
 #[allow(clippy::large_enum_variant)]
 pub enum Operation {
+    /// A per-player state checkpoint, directly after every `checksum_interval`-th sync
+    /// (genie-rec's `de/body.rs`: `Op::Checkpoint`). aoe2rec: genie reads the zero that
+    /// precedes it as a marker after the sync; here it is the operation type, so nothing
+    /// is peeked.
     #[br(pre_assert(kind == 0))]
     #[bw(magic = 0u32)]
-    Checksum {
-        unknown: u32,
-        players: [PlayerChecksum; 8],
+    Checkpoint {
+        /// 11 words per lobby slot; unused slots are zero.
+        lanes: [[u32; 11]; 8],
+        /// The absolute world time (ms): also in a restored game, which starts later.
+        world_time: u32,
     },
     #[br(pre_assert(kind == 1))]
     #[bw(magic = 1u32)]
@@ -244,7 +250,8 @@ pub enum Operation {
     #[br(pre_assert(kind == 4))]
     #[bw(magic = 4u32)]
     Chat {
-        padding: [u8; 4],
+        /// -1 in every rec (genie-rec: the chat channel; not the JSON's `channel`).
+        channel: i32,
         #[br(args(major))]
         text: ChatText,
     },
@@ -260,13 +267,19 @@ pub enum Operation {
         number_of_chapters: u32,
         aok_or_de: u32,
     },
-    /// Type 5 after the rec's first operation: 8 bytes. Seen only in the three 63.0 recs
-    /// with triggers in the corpus, once a second of game time. The second value is a
-    /// trigger's index (assumed: in one rec the three triggers with an AI signal condition,
-    /// in another a trigger with object conditions); the first is -1 or 0.
+    /// Type 5 after the rec's first operation: the recorded outcome of a trigger
+    /// condition (genie-rec's `de/body.rs`: `TriggerSync`). In the corpus only in the three
+    /// single-player campaign recs with triggers (63.0), in the first tick of every second
+    /// of game time, for exactly the triggers with an AI-signal (12) or object-visible (15)
+    /// condition: conditions the replay cannot work out for itself.
     #[br(pre_assert(kind == 5 && !first))]
     #[bw(magic = 5u32)]
-    TriggerEvent { unknown: i32, trigger_id: i32 },
+    TriggerSync {
+        /// The index of the condition within its trigger, or -1 when it does not hold.
+        condition: i32,
+        /// The index of the trigger.
+        trigger: i32,
+    },
     #[br(pre_assert(kind == 6))]
     #[bw(magic = 6u32)]
     PostGame {
@@ -285,12 +298,6 @@ pub enum Operation {
     #[br(pre_assert(kind == END_OF_REPLAY_TYPE), magic = b"\x05\xdb\x7b\x43")]
     #[bw(magic = b"\xce\xa4\x59\xb1\x05\xdb\x7b\x43")]
     EndOfReplay,
-}
-
-#[binrw]
-#[derive(Serialize, Debug)]
-pub struct PlayerChecksum {
-    pub values: [u32; 11],
 }
 
 #[binrw]

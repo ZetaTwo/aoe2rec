@@ -94,7 +94,10 @@ cargo run -q -p dump-layout -- new/commands.rs > new.txt
 diff old.txt new.txt
 ```
 
-The same goes for `genie-save/src/generated/world.rs`.
+The same goes for `genie-save/src/generated/world.rs`, and for the operations in
+`genie-rec/src/de/body.rs` (hand-written there, compare by reading: `Pregame`,
+`Checkpoint`, `TriggerSync`; ours differ only in reading the checkpoint's zero marker as
+operation type 0).
 
 Deliberate differences from genie (a type, a reading) carry a doc paragraph starting
 `aoe2rec:` on the field, variant or item; `dump-layout` prints it as a trailing
@@ -136,19 +139,24 @@ can even apply to them is open, and the use is being discussed with genie's auth
   (absolute, 0 for the last), raw-deflate header up to `header_end`, then operations up
   to `next_chapter`; the last chapter's operations end with the end marker.
 - Operation: `u32 type`, then
-  - 0 Checksum: 356 bytes (`u32`, 8 × `[u32; 11]`)
+  - 0 Checkpoint: 8 lanes × `[u32; 11]` (one per lobby slot), `u32 world_time` (absolute);
+    directly after every 500th sync (`checksum_interval`). genie reads the type word as a
+    zero marker after the sync. Until 2026-12-02 it was read as `u32` + 8 × `[u32; 11]`,
+    one word off.
   - 1 Action: `u32 length`, command packet (`length` bytes), `u32 world_time`
   - 2 Sync: `u32 time_increment`
   - 3 Viewlock: `f32 x, f32 y, u32 player_id`
-  - 4 Chat: `u32` (0xFFFFFFFF), `u32 length`, JSON text (`player`, `channel`, `message`,
+  - 4 Chat: `i32 channel` (-1 in every rec), `u32 length`, JSON text (`player`, `channel`, `message`,
     `tauntNumber`, `messageAGP`, from 64 `destinationMap`). UTF-8, except that before 68
     a message rewritten by the profanity filter can be Windows-1252 (4 of 270000 in the
     corpus, all censored, 63.0 and 67.2; censored non-ASCII messages in 68.0 are UTF-8).
     No flag marks it: `ChatText` keeps the bytes and decodes with a fallback before 68.
   - 5 PreGame: 7 × `u32`, only as the rec's first operation (once per file, not per
-    chapter). Any later type 5 is 8 bytes, `TriggerEvent` (`i32` -1 or 0, `i32` trigger
-    index, assumed): about once a second in the three 63.0 recs with triggers, nowhere
-    else in the corpus.
+    chapter; always `checksum_interval` 500). Any later type 5 is 8 bytes, `TriggerSync`
+    (`i32 condition`, -1 or the condition's index in the trigger; `i32 trigger`): the
+    outcome of a trigger condition the replay cannot recompute (AI signal, object
+    visible), in the first tick of each second. Only in the three single-player campaign
+    recs (63.0) in the corpus. genie-rec has the same rule and names.
   - 6 PostGame: `u32 game_length, u32, u32, u32 count`, `count` leaderboards
     (`u32 id, [u8; 2], u32 n, n × (i32 player, i32 rank, i32 elo)`), `[u32; 4]`
   - end marker: 8 bytes, no type word.
@@ -231,7 +239,7 @@ can even apply to them is open, and the use is being discussed with genie's auth
     found from the three 63.0 recs with triggers (2026-12-02). In recs without triggers the
     first two cancel out (the zeros in between read either way), so the earlier gates had
     them the wrong way round. 64 (trigger version 4.1) is unconfirmed: no 64 rec in the
-    corpus has triggers. Their operations also hold type-5 `TriggerEvent`s (see "Format").
+    corpus has triggers. Their operations also hold type-5 `TriggerSync`s (see "Format").
 - 61.5 and 62.0 have no `allowed_civs_option`/`antiquity_mode` at the end of `GameOptions`
   (the save name's signature follows `is_event_scenario`). That is as far as they go: 62.0
   then fails in gaia's unit definitions, 61.5 in a player's `WorldPlayerBase`; 60.1 fails
@@ -360,7 +368,7 @@ can even apply to them is open, and the use is being discussed with genie's auth
   14194 chapter headers): every rec that parses round-trips; 9 headers do not read (see
   "Future work"), and two archives are broken (truncated; PPMd compression). Four more
   recs failed on Windows-1252 chat until 2026-12-02 (see "Format"). Since 2026-12-02 (63.0
-  triggers and `TriggerEvent`): 14049 of 14056 recs round-trip; the 5 others are the
+  triggers and `TriggerSync`): 14049 of 14056 recs round-trip; the 5 others are the
   headers in "Future work".
 
 ## Future work

@@ -24,13 +24,14 @@ struct LengthString {
 
 // Operations
 
-struct PlayerChecksum {
+// A per-player state checkpoint after every checksum_interval-th sync.
+struct Lane {
     uint32 values[11];
 };
 
-struct OperationChecksum {
-    uint32 unknown;
-    PlayerChecksum players[8];
+struct OperationCheckpoint {
+    Lane lanes[8];  // one per lobby slot; unused slots are zero
+    uint32 world_time;
 };
 
 struct OperationAction {
@@ -53,7 +54,7 @@ struct OperationViewlock {
 };
 
 struct OperationChat {
-    uint32 padding;
+    int32 channel;  // -1 in every rec
     LengthString text;  // JSON; UTF-8, or Windows-1252 for some censored messages before 68
 };
 
@@ -67,10 +68,10 @@ struct OperationPreGame {
     uint32 aok_or_de;
 };
 
-// Type 5 after the rec's first operation (seen in 63.0 recs with triggers).
-struct OperationTriggerEvent {
-    int32 unknown;
-    int32 trigger_id;  // assumed
+// Type 5 after the rec's first operation: the recorded outcome of a trigger condition.
+struct OperationTriggerSync {
+    int32 condition;  // index within the trigger, or -1
+    int32 trigger;
 };
 
 struct LeaderboardPlayer {
@@ -102,14 +103,14 @@ local int FIRST_OPERATION = 1;
 struct Operation {
     uint32 type <format=hex>;
     switch (type) {
-        case 0: OperationChecksum checksum; break;
+        case 0: OperationCheckpoint checkpoint; break;
         case 1: OperationAction action; break;
         case 2: OperationSync sync; break;
         case 3: OperationViewlock viewlock; break;
         case 4: OperationChat chat; break;
         case 5:
             if (FIRST_OPERATION) OperationPreGame pre_game;
-            else OperationTriggerEvent trigger_event;
+            else OperationTriggerSync trigger_sync;
             break;
         case 6: OperationPostGame post_game; break;
         // The end marker CE A4 59 B1 05 DB 7B 43; its first four bytes read as the type.

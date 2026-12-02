@@ -155,3 +155,22 @@ fn it_reports_the_error_rather_than_the_refused_rewind() {
         assert!(!error.contains("rewinding"), "{len}: {error}");
     }
 }
+
+#[test]
+fn it_reads_checkpoints_with_the_world_time_last() {
+    let savegame =
+        Savegame::from_file(std::path::Path::new("beargwyn_vs_kamlesh.aoe2record")).unwrap();
+    let mut time = 0;
+    let mut checkpoints = 0;
+    for operation in savegame.operations() {
+        match operation {
+            Operation::Sync { time_increment } => time += time_increment,
+            Operation::Checkpoint { world_time, .. } => {
+                assert_eq!(*world_time, time);
+                checkpoints += 1;
+            }
+            _ => {}
+        }
+    }
+    assert!(checkpoints > 0);
+}
