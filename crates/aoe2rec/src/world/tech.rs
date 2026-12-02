@@ -462,6 +462,7 @@ pub struct TechTree {
     pub tech_tree_buildings: Vec<TechTreeEntry2>,
     /// game: `mTech_tree_units`
     /// a loop of 11 reads; named by the save's write in the same place (0x1413f15e0)
+    /// aoe2rec: counted by `number_units_68` (a u16, from 68) or `number_units` (a u8).
     #[br(count = number_units_68.map_or(usize::from(number_units.unwrap_or(0)), usize::from))]
     pub tech_tree_units: Vec<TechTreeEntry3>,
     /// game: `mTech_tree_techs`

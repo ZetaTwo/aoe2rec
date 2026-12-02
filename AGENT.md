@@ -70,6 +70,8 @@ work happens on `main`.
   offsets and `BYTE`/`FIXED`), parsed with `syn` and printed in one token style. Works on
   genie's files and ours alike. See "Following genie".
 - `scripts/recwalk.py`: Python operation/packet walker for ad-hoc diagnostics.
+- `scripts/genie_diff.py <genie.json> <ours.json>`: the differences from genie's world
+  layout that no documented kind explains (see "Following genie").
 - `scripts/check_counts.py <rec dirs>`: per command and save version, whether `num`
   matches the id count, for the layouts in `commands.rs` (read with `dump-layout --json`).
   A word tail absorbs 4-byte layout shifts, so this is how version differences show up.
@@ -98,7 +100,17 @@ Deliberate differences from genie (a type, a reading) carry a doc paragraph star
 `aoe2rec:` on the field, variant or item; `dump-layout` prints it as a trailing
 `// aoe2rec: ...`, so in a diff against genie every intended difference shows its reason
 and anything without one is unexplained. Version gates (`if(ver >= SAVE_xx)`) and
-`unknown_before_*` fields explain themselves and need no note.
+`unknown_before_*` fields explain themselves and need no note. `scripts/genie_diff.py`
+does that sorting: given both layouts as `dump-layout --json`, it counts each documented
+kind of difference (gates, `unknown_*` fields, genie's magics and asserts read as fields,
+`ver`/`build` passed down, notes) and lists the rest; it exits with 1 if anything is
+unexplained (0 since 2026-12-02):
+
+```sh
+cargo run -q -p dump-layout -- --json new/world.rs > genie.json
+cargo run -q -p dump-layout -- --json crates/aoe2rec/src/world > ours.json
+python3 scripts/genie_diff.py genie.json ours.json
+```
 
 `--sort` compares genie's `world.rs` with our `world/` modules (different item order);
 `dump-layout <genie file>` against `dump-layout crates/aoe2rec/src/commands.rs` shows our

@@ -714,6 +714,9 @@ impl Default for GameOptionsRead {
 }
 
 /// Read by `FUN_140edcb10` (`SaveGameFileHeader.cpp`) of the build.
+///
+/// aoe2rec: takes no `ver` (genie imports it); the game options are read with its own
+/// `new_save_game_version`.
 #[binrw]
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
@@ -736,6 +739,7 @@ pub struct SaveGameFileHeader {
     pub date_time_played: u32,
     /// unnamed in the binary
     /// read by 0x1412ff850
+    /// aoe2rec: with this header's `new_save_game_version` (genie: an imported `ver`).
     #[br(args(new_save_game_version))]
     pub game_options_read: GameOptionsRead,
     /// game: `&mSaveGameName`

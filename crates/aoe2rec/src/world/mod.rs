@@ -63,6 +63,9 @@ const SAVE_68_9: u32 = (68 << 16) | 58982;
 const BUILD_188329: u32 = 188329;
 
 /// A whole chapter header.
+///
+/// aoe2rec: not in genie, which reads the file header and the world separately; the
+/// world takes the version and build from the file header.
 #[binrw]
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
