@@ -7,7 +7,10 @@
 //!
 //! Kept: binrw attributes (`br`, `bw`, `brw`, without `little`), field offsets (genie's
 //! command docs start with `` `+0x04` ``) and the `const`s of a type's inherent `impl`
-//! (genie's `BYTE`, `FIXED`). Left out: other docs, derives, serde and lint attributes.
+//! (genie's `BYTE`, `FIXED`), and notes on where this repo deliberately differs from genie:
+//! a doc paragraph starting `aoe2rec:` on an item, field or variant, printed as a trailing
+//! `// aoe2rec: ...`, so a diff against genie shows the reason next to each intended
+//! difference. Left out: other docs, derives, serde and lint attributes.
 //! Tokens are printed in one normalized style, so source formatting never shows in a diff.
 
 use std::collections::BTreeMap;
@@ -41,6 +44,8 @@ struct Layout {
     kind: &'static str,
     name: String,
     attrs: Vec<String>,
+    /// The `aoe2rec:` note of the item's docs.
+    note: Option<String>,
     consts: BTreeMap<String, String>,
     /// The fields of a struct, the variants of an enum.
     fields: Vec<Field>,
@@ -58,6 +63,8 @@ struct Field {
     attrs: Vec<String>,
     /// The offset in genie's command docs, `0x04` (`0x18..` for a tail).
     offset: Option<String>,
+    /// The `aoe2rec:` note of the field's docs.
+    note: Option<String>,
 }
 
 fn main() -> ExitCode {
@@ -122,6 +129,7 @@ fn file_layouts(file: &syn::File) -> Vec<Layout> {
                 kind: "struct",
                 name: type_name(&item.ident, &item.generics),
                 attrs: binrw_attrs(&item.attrs),
+                note: note(&item.attrs),
                 consts: BTreeMap::new(),
                 fields: item
                     .fields
@@ -136,6 +144,7 @@ fn file_layouts(file: &syn::File) -> Vec<Layout> {
                         value: None,
                         attrs: binrw_attrs(&field.attrs),
                         offset: offset(&field.attrs),
+                        note: note(&field.attrs),
                     })
                     .collect(),
             }),
@@ -143,6 +152,7 @@ fn file_layouts(file: &syn::File) -> Vec<Layout> {
                 kind: "enum",
                 name: type_name(&item.ident, &item.generics),
                 attrs: binrw_attrs(&item.attrs),
+                note: note(&item.attrs),
                 consts: BTreeMap::new(),
                 fields: item
                     .variants
@@ -172,6 +182,7 @@ fn file_layouts(file: &syn::File) -> Vec<Layout> {
                                 .map(|(_, expr)| print_tokens(expr.to_token_stream(), false)),
                             attrs,
                             offset: offset(&variant.attrs),
+                            note: note(&variant.attrs),
                         }
                     })
                     .collect(),
@@ -241,9 +252,9 @@ fn binrw_attrs(attrs: &[Attribute]) -> Vec<String> {
         .collect()
 }
 
-/// The `` `+0x04` `` offset a genie command doc starts with.
-fn offset(attrs: &[Attribute]) -> Option<String> {
-    attrs.iter().find_map(|attr| {
+/// The lines of the doc comments, in order.
+fn doc_lines(attrs: &[Attribute]) -> impl Iterator<Item = String> + '_ {
+    attrs.iter().filter_map(|attr| {
         let Meta::NameValue(doc) = &attr.meta else {
             return None;
         };
@@ -256,10 +267,29 @@ fn offset(attrs: &[Attribute]) -> Option<String> {
         let Lit::Str(text) = &lit.lit else {
             return None;
         };
-        let text = text.value();
-        let rest = text.trim_start().strip_prefix("`+")?;
+        Some(text.value().trim().to_string())
+    })
+}
+
+/// The `` `+0x04` `` offset a genie command doc starts with.
+fn offset(attrs: &[Attribute]) -> Option<String> {
+    doc_lines(attrs).find_map(|line| {
+        let rest = line.strip_prefix("`+")?;
         Some(rest[..rest.find('`')?].to_string())
     })
+}
+
+/// The doc paragraph starting `aoe2rec:`, joined into one line.
+fn note(attrs: &[Attribute]) -> Option<String> {
+    let mut lines = doc_lines(attrs).skip_while(|line| !line.starts_with("aoe2rec:"));
+    let first = lines.next()?;
+    let rest = lines.take_while(|line| !line.is_empty());
+    Some(
+        std::iter::once(first)
+            .chain(rest)
+            .collect::<Vec<_>>()
+            .join(" "),
+    )
 }
 
 fn print_type(ty: &Type) -> String {
@@ -418,6 +448,9 @@ fn dump(layout: &Layout) -> String {
     for attr in &layout.attrs {
         head += &format!("  {attr}");
     }
+    if let Some(note) = &layout.note {
+        head += &format!("  // {note}");
+    }
     let width = layout
         .fields
         .iter()
@@ -438,6 +471,9 @@ fn dump(layout: &Layout) -> String {
         }
         for attr in &field.attrs {
             line += &format!("  {attr}");
+        }
+        if let Some(note) = &field.note {
+            line += &format!("  // {note}");
         }
         lines.push(line.trim_end().to_string());
     }

@@ -39,6 +39,11 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Build
         run: cargo build -p aoe2rec-js --target wasm32-unknown-unknown --locked
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-pack
+      - name: Test
+        run: wasm-pack test --node crates/aoe2rec-js
 
   python:
     runs-on: ubuntu-latest

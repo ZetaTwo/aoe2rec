@@ -39,7 +39,8 @@ work happens on `main`.
   than nightly's:
   - rust: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets --locked --
     -D warnings`, `cargo build --workspace --locked`, `cargo test --workspace --locked`
-  - wasm: `cargo build -p aoe2rec-js --target wasm32-unknown-unknown --locked`
+  - wasm: `cargo build -p aoe2rec-js --target wasm32-unknown-unknown --locked`,
+    `wasm-pack test --node crates/aoe2rec-js` (`parseRec` on the repo recs in Node)
   - python (in `crates/aoe2rec-py`): `uvx ruff format --check python tests ../../scripts`,
     `uvx ruff check python tests ../../scripts`, `uv run --locked pytest`
   - dependencies: `cargo machete`, `cargo audit` (`chrono` is flagged unmaintained, a
@@ -52,6 +53,10 @@ work happens on `main`.
 - `aoe2rec-tools check|roundtrip|commands <dirs|zips|files>`: parse, round-trip report
   (first differing header offset / operation per rec), and command decode stats (packets
   that fell back to `Command::Unknown`, by command byte and build).
+- `aoe2rec-tools ints <dirs|zips|files>`: every 64-bit integer field of the model by
+  path: range, how many values are above 2^53 (beyond JavaScript numbers), examples. Shows
+  whether a u64 is a count, a timestamp or two 32-bit values. Directories are not read
+  recursively: pass `corpus/*/`.
 - `aoe2rec-tools json [--summary] <rec>`: a rec as JSON: the whole model (~30× the rec's
   size) or the match summary (`summary::MatchSummary`, fast). Replaces the former `aoe2js`
   CLI; the `aoe2js_api` HTTP server was removed with it.
@@ -85,6 +90,12 @@ diff old.txt new.txt
 ```
 
 The same goes for `genie-save/src/generated/world.rs`.
+
+Deliberate differences from genie (a type, a reading) carry a doc paragraph starting
+`aoe2rec:` on the field, variant or item; `dump-layout` prints it as a trailing
+`// aoe2rec: ...`, so in a diff against genie every intended difference shows its reason
+and anything without one is unexplained. Version gates (`if(ver >= SAVE_xx)`) and
+`unknown_before_*` fields explain themselves and need no note.
 
 `--sort` compares genie's `world.rs` with our `world/` modules (different item order);
 `dump-layout <genie file>` against `dump-layout crates/aoe2rec/src/commands.rs` shows our
@@ -222,6 +233,14 @@ can even apply to them is open, and the use is being discussed with genie's auth
 - genie reads `GameOptions.game_speed` as a u32; it is an f32 (1.69).
 - `GameOptions.game_id`/`game_session_id` are GUIDs stored Windows-style (first three fields
   little-endian): read so, they are version 4 UUIDs (`Uuid::from_bytes_le`).
+- 64-bit fields (2026-12-01, `aoe2rec-tools ints` over the corpus): genie reads several
+  8-byte values as u64 that hold something else, and serde-wasm-bindgen rejects integers
+  above 2^53, so `parseRec` failed in JS on every rec. Now: UMV words and the AI
+  `unnamed_at_0x140b4f5a7/633` are two i32 (tile offsets; map coordinates), the unified
+  visibility map two u32 masks per tile, `rl_profile_id` (-1 for an empty slot),
+  `time_of_save` (Unix seconds) and the AI `unnamed_at_0x140b502e8/50326` (always -1) i64.
+  Still u64, all small: `size_t` counts, `match_kind` (0–20), the workshop id
+  (`PublishedFileId_t`). `equipped_skins` (i64) is always empty.
 - The old header model's names map onto genie's: `color_id` is
   `PlayerInfo.scenario_player_index`, `civ_id` is
   `civilization_choice.specific_civilization_id`, the players are the first
@@ -317,14 +336,19 @@ can even apply to them is open, and the use is being discussed with genie's auth
   `codegen-units = 1` (was `"s"`). Measured on the 68.9 set (`corpus/bench/68.9-50`): 3
   instead of "s" makes the full parse ~30% faster; one codegen unit makes the summary ~15×
   faster (0.8 against 11–14 ms); fat LTO is no faster than thin and takes the clean
-  workspace build from ~65 s to 190 s. Raw wasm is 5.16 MB (was 5.93). Open:
-  1. A `wasm-release` profile inheriting release with `panic = "abort"`, `debug = false`,
-     `strip = true`, and wasm-opt flags via `[package.metadata.wasm-pack.profile.release]`
-     in `crates/aoe2rec-js`. Choose `opt-level` ("z" or 3) by final `.wasm` size and parse
-     time in Node after wasm-bindgen + wasm-opt. Needs the wasm tools in the README
-     ("Building"); not installed yet.
-  2. Optional: `[profile.dev.package."*"] opt-level = 2` to speed up the debug tests
-     (~45 s now); measure first.
+  workspace build from ~65 s to 190 s.
+  Wasm uses the same profile (`wasm-pack build --release`, wasm-pack 0.15.1, which fetches
+  wasm-bindgen and wasm-opt itself). After wasm-opt, in Node 26, 50 recs of 68.9:
+  | opt-level | `.wasm` | gzip -9 | `parseRecSummary` | `parseRec` (20 recs) |
+  | --- | ---: | ---: | ---: | ---: |
+  | 3 | 3.52 MB | 799 KB | 13.5 ms | 610–640 ms |
+  | "s" | 3.28 MB | 698 KB | 16 ms | 690–725 ms |
+  | "z" | 3.16 MB | 617 KB | 604 ms | – |
+  So 3 for wasm too; no separate wasm profile: wasm32 already aborts on panic, release
+  has no debug info, and wasm-bindgen strips the rest. The `parseRec` column was measured
+  with 64-bit integers as BigInt, before the 64-bit fields were retyped. Open:
+  - Optional: `[profile.dev.package."*"] opt-level = 2` to speed up the debug tests
+    (~45 s now); measure first.
   Not for native release: `panic = "abort"` (PyO3 needs unwinding).
 - End-of-game statistics: decode the `Achievements` packet (0xff, raw bytes now).
 - Test the 010 templates in 010 Editor.

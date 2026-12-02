@@ -11,6 +11,8 @@ use aoe2rec::{Operation, Savegame};
 use binrw::BinWrite;
 use clap::{Parser, Subcommand};
 
+mod ints;
+
 /// Every complete rec ends with this marker. Padded fake recs (e.g. from
 /// aoe2-replay-packer) do not.
 const END_MARKER: &[u8] = b"\xCE\xA4\x59\xB1\x05\xDB\x7B\x43";
@@ -66,6 +68,16 @@ enum Subcmd {
         /// Print the outcome for every rec
         #[arg(short, long)]
         verbose: bool,
+    },
+    /// Report the values of the model's 64-bit integer fields by field path: range, how
+    /// many are above 2^53 (beyond JavaScript numbers), and examples.
+    Ints {
+        /// .aoe2record files, .zip archives, or directories containing either
+        #[arg(required = true)]
+        paths: Vec<PathBuf>,
+        /// Number of worker threads
+        #[arg(short, long, default_value_t = std::thread::available_parallelism().map_or(1, |n| n.get()))]
+        jobs: usize,
     },
     /// Print a rec as JSON: the whole model, or a smaller part of it.
     Json {
@@ -618,6 +630,49 @@ fn command_stats(paths: &[PathBuf], jobs: usize) -> Result<(), Box<dyn std::erro
     Ok(())
 }
 
+fn int_stats(paths: &[PathBuf], jobs: usize) -> Result<(), Box<dyn std::error::Error>> {
+    let results = for_each_rec(paths, jobs, |data| {
+        let savegame = Savegame::from_slice(data).map_err(|e| e.to_string())?;
+        ints::collect(&savegame)
+    })?;
+    let mut fields: BTreeMap<String, (usize, ints::FieldStats)> = BTreeMap::new();
+    let mut parsed = 0;
+    for (name, outcome) in results {
+        match outcome {
+            Some(Ok(rec_fields)) => {
+                parsed += 1;
+                for (path, stats) in rec_fields {
+                    let entry = fields.entry(path).or_default();
+                    entry.0 += 1;
+                    entry.1.merge(&stats);
+                }
+            }
+            Some(Err(err)) => println!("FAIL {name}: {}", summary_line(&err)),
+            None => {}
+        }
+    }
+    println!("{parsed} recs");
+    let show = |v: i128| {
+        if v.abs() > 0xffff {
+            format!("{v:#x}")
+        } else {
+            v.to_string()
+        }
+    };
+    for (path, (recs, stats)) in fields {
+        let samples: Vec<String> = stats.samples.iter().map(|&v| show(v)).collect();
+        println!(
+            "{path}\n    recs {recs}, values {}, min {}, max {}, above 2^53 {}, smallest [{}]",
+            stats.count,
+            show(stats.min),
+            show(stats.max),
+            stats.unsafe_count,
+            samples.join(", ")
+        );
+    }
+    Ok(())
+}
+
 /// The innermost error and the field path to it.
 fn deepest_error(error: &binrw::Error) -> String {
     let mut fields = Vec::new();
@@ -792,6 +847,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 std::process::exit(1);
             }
         }
+        Subcmd::Ints { paths, jobs } => int_stats(&paths, jobs)?,
         Subcmd::Json { rec, summary } => json(&rec, summary)?,
         Subcmd::Inflate { rec, output } => inflate(&rec, &output)?,
         Subcmd::Unpack { input, output } => unpack(&input, &output)?,

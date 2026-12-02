@@ -63,8 +63,10 @@ pub struct UmvDataListEntry1 {
     /// the entry's count of words (`n`), the next read's count
     pub word_count: i32,
     /// the entry's `n` words (`p[1]`)
+    /// aoe2rec: two i32 per word (genie: u64): small tile offsets, -4 to 3 in the corpus,
+    /// such as (-1, 0) and (0, 1). Which is x is not known.
     #[br(count = word_count.max(0) as usize)]
-    pub words: Vec<u64>,
+    pub words: Vec<[i32; 2]>,
 }
 
 /// Read by `FUN_140f69c40` of the build.
@@ -102,8 +104,10 @@ pub struct UnifiedVisibleMap {
     pub map_height: i32,
     /// game: `UnifiedVisibleMap`
     /// read at 0x141285a6e; named by the save's write in the same place (0x141286060, write at 0x1412863ea)
+    /// aoe2rec: two u32 per tile (genie: u64): two masks of 9 bits (gaia and 8 players),
+    /// equal at game start, so perhaps visible and explored.
     #[br(if(!((map_height < 1) || (map_width < 1))), count = (map_width.max(0) as usize) * (map_height.max(0) as usize))]
-    pub unified_visible_map: Option<Vec<u64>>,
+    pub unified_visible_map: Option<Vec<[u32; 2]>>,
 }
 
 #[binrw]

@@ -128,10 +128,12 @@ pub struct TribeInformationAiStateEntry5 {
     pub unnamed_at_0x140b4f517: u32,
     /// unnamed in the binary
     /// read into (longlong)local_3540+0x18
-    pub unnamed_at_0x140b4f5a7: u64,
+    /// aoe2rec: two i32 (genie: u64), map coordinates in the corpus (0 to 218).
+    pub unnamed_at_0x140b4f5a7: [i32; 2],
     /// unnamed in the binary
     /// read into (longlong)local_3540+0x20
-    pub unnamed_at_0x140b4f633: u64,
+    /// aoe2rec: two i32 (genie: u64), map coordinates in the corpus (0 to 218).
+    pub unnamed_at_0x140b4f633: [i32; 2],
 }
 
 #[binrw]
@@ -415,10 +417,13 @@ pub struct TribeInformationAiState {
     pub tribe_information_ai_module: TribeInformationAiModule,
     /// unnamed in the binary
     /// read at 0x140b502e8 into a local (local_3408)
-    pub unnamed_at_0x140b502e8: u64,
+    /// aoe2rec: an i64 (genie: u64), always -1 in the corpus (or two i32 (-1, -1), like
+    /// the coordinate pairs in `TribeInformationAiStateEntry5`).
+    pub unnamed_at_0x140b502e8: i64,
     /// unnamed in the binary
     /// read at 0x140b50326 into a local (local_3420)
-    pub unnamed_at_0x140b50326: u64,
+    /// aoe2rec: an i64 (genie: u64), always -1 in the corpus (see the previous field).
+    pub unnamed_at_0x140b50326: i64,
     /// unnamed in the binary
     /// read at 0x140b504c6 into a local (local_3418)
     pub unnamed_at_0x140b504c6: u32,

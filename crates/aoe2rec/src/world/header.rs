@@ -124,7 +124,8 @@ pub struct PlayerInfo {
     pub humanity: u32,
     /// game: `&mRlProfileId`
     /// read at 0x14131c7f3
-    pub rl_profile_id: u64,
+    /// aoe2rec: an i64 (genie: u64): -1 for an empty slot.
+    pub rl_profile_id: i64,
     /// game: `&mWorldPlayerArrayIndexIncludingGaia`
     /// read by 0x141319430, a routine of one read
     pub world_player_array_index_including_gaia: u32,
@@ -749,7 +750,8 @@ pub struct SaveGameFileHeader {
     pub game_duration: f32,
     /// game: `&mTimeOfSave`
     /// read at 0x140ededb0
-    pub time_of_save: u64,
+    /// aoe2rec: an i64 (genie: u64): a `time_t`, Unix seconds (0 in some recs).
+    pub time_of_save: i64,
 }
 
 impl Default for SaveGameFileHeader {

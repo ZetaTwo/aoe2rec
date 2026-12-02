@@ -679,8 +679,8 @@ struct TribeInformationAiStateEntry5 {
     uint32 unnamed_at_0x140b4f3c6;
     uint32 unnamed_at_0x140b4f46c;
     uint32 unnamed_at_0x140b4f517;
-    uint64 unnamed_at_0x140b4f5a7;
-    uint64 unnamed_at_0x140b4f633;
+    int32 unnamed_at_0x140b4f5a7[2];  // map coordinates
+    int32 unnamed_at_0x140b4f633[2];
 };
 
 struct TribeInformationAiStateEntry6 {
@@ -741,8 +741,8 @@ struct TribeInformationAiState (int64 p_num_players) {
     ubyte unknown_before_unnamed_at_0x140b5026b[2];
     uint32 unnamed_at_0x140b5026b;
     TribeInformationAiModule tribe_information_ai_module;
-    uint64 unnamed_at_0x140b502e8;
-    uint64 unnamed_at_0x140b50326;
+    int64 unnamed_at_0x140b502e8;  // -1 in the corpus
+    int64 unnamed_at_0x140b50326;
     uint32 unnamed_at_0x140b504c6;
     uint32 unnamed_at_0x140b5050a;
     if (unnamed_at_0x140b5050a > 0) ubyte unnamed_at_0x140b5054c[unnamed_at_0x140b5050a];
@@ -2953,7 +2953,7 @@ struct RgeMapRow (int32 p_map_width) {
 
 struct UmvDataListEntry1 {
     int32 word_count;
-    if (max0(word_count) > 0) uint64 words[max0(word_count)];
+    if (max0(word_count) > 0) int32 words[max0(word_count) * 2];  // two per word: tile offsets
 };
 
 struct UmvDataList {
@@ -2966,7 +2966,7 @@ struct UmvDataList {
 struct UnifiedVisibleMap {
     int32 map_width;
     int32 map_height;
-    if (!((map_height < 1) || (map_width < 1))) if ((max0(map_width)) * (max0(map_height)) > 0) uint64 unified_visible_map[(max0(map_width)) * (max0(map_height))];
+    if (!((map_height < 1) || (map_width < 1))) if ((max0(map_width)) * (max0(map_height)) > 0) uint32 unified_visible_map[(max0(map_width)) * (max0(map_height)) * 2];  // two player masks per tile
 };
 
 struct ZoneMap (int32 p_map_width, int32 p_map_height) {
@@ -3680,7 +3680,7 @@ struct PlayerInfo {
     if (VER >= SAVE_66) SigString human_sanitized_player_name;
     SigString human_unsanitized_player_name;
     uint32 humanity;
-    uint64 rl_profile_id;
+    int64 rl_profile_id;  // -1 for an empty slot
     uint32 world_player_array_index_including_gaia;
     ubyte prefers_random_civs;
     ubyte is_custom_ai;
@@ -3841,7 +3841,7 @@ struct SaveGameFileHeader {
     if (new_save_game_version >= SAVE_67) SigString unknown_67_2;
     int32 random_seed;
     float game_duration;
-    uint64 time_of_save;
+    time64_t time_of_save;
 };
 
 // A whole chapter header (`Save`).

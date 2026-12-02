@@ -152,7 +152,8 @@ pub struct Player {
     pub human: bool,
     /// The AI script, for a computer player.
     pub ai_name: Option<String>,
-    pub profile_id: u64,
+    /// The player's profile id; none for an empty slot (stored as -1).
+    pub profile_id: Option<u64>,
     pub prefers_random: bool,
     pub handicap: i32,
     pub platform: Option<u32>,
@@ -497,7 +498,7 @@ fn player(
         selected_team: info.user_chosen_team,
         human,
         ai_name: (!human && !ai_name.is_empty()).then_some(ai_name),
-        profile_id: info.rl_profile_id,
+        profile_id: u64::try_from(info.rl_profile_id).ok(),
         prefers_random: info.prefers_random_civs != 0,
         handicap: info.handicap,
         platform: info.player_platform,
