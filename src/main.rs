@@ -48,6 +48,16 @@ enum Subcmd {
         #[arg(short, long)]
         verbose: bool,
     },
+    /// Apply the placeholder edits (aoe2rec-edit: civilizations, map, time, lobby, chat,
+    /// length) to every one-chapter rec, write it, read it back and check the result.
+    Edits {
+        /// .aoe2record files, .zip archives, or directories containing either
+        #[arg(required = true)]
+        paths: Vec<PathBuf>,
+        /// Number of worker threads
+        #[arg(short, long, default_value_t = std::thread::available_parallelism().map_or(1, |n| n.get()))]
+        jobs: usize,
+    },
     /// Count decoded commands, and the packets that fell back to raw bytes by command byte.
     Commands {
         /// .aoe2record files, .zip archives, or directories containing either
@@ -837,6 +847,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
         }
         Subcmd::Commands { paths, jobs } => command_stats(&paths, jobs)?,
+        Subcmd::Edits { paths, jobs } => {
+            if !edits(&paths, jobs)? {
+                std::process::exit(1);
+            }
+        }
         Subcmd::World {
             paths,
             jobs,
@@ -852,4 +867,114 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         Subcmd::Unpack { input, output } => unpack(&input, &output)?,
     }
     Ok(())
+}
+
+/// What `edits` did with a rec.
+enum Edited {
+    Ok,
+    /// Not one chapter, or too short to resize.
+    Skipped(String),
+}
+
+/// Applies the placeholder edits to a rec and checks the rewritten file.
+fn edit_rec(data: &[u8]) -> Result<Edited, String> {
+    use aoe2rec_edit::{Error, Map, Rng};
+    let mut save = Savegame::from_slice(data).map_err(|e| e.to_string())?;
+    if save.chapters.len() != 1 {
+        return Ok(Edited::Skipped("chapters".into()));
+    }
+    let before = MatchSummary::from_slice(data).map_err(|e| format!("summary: {e}"))?;
+    let mut rng = Rng::new(data.len() as u64);
+    let civs: Vec<i32> = aoe2rec_edit::known_civs().collect();
+    let mut chosen = Vec::new();
+    for player in &before.players {
+        let civ = civs[rng.below(civs.len())];
+        aoe2rec_edit::set_civ(&mut save, player.number, civ).map_err(|e| e.to_string())?;
+        chosen.push(civ);
+    }
+    let file = "SUBSCRIBEDMODS:RANDOM_MAPS:Edited.rms:1_Maps:false";
+    aoe2rec_edit::set_map(&mut save, &Map::Custom(file.into()));
+    aoe2rec_edit::set_played_at(&mut save, before.played_at + 3600);
+    aoe2rec_edit::set_lobby_ids(&mut save, [7; 16], [8; 16]);
+    aoe2rec_edit::remove_chat(&mut save);
+    let size = aoe2rec_edit::operations_size(&save).map_err(|e| e.to_string())?;
+    let target = size / 2 + rng.next_u64() % (size * 3 / 2);
+    match aoe2rec_edit::resize_operations(&mut save, target, &mut rng) {
+        Err(Error::TooShort) => return Ok(Edited::Skipped("short".into())),
+        result => result.map_err(|e| format!("resize: {e}"))?,
+    };
+
+    let data = save.to_bytes().map_err(|e| format!("write: {e}"))?;
+    let reparsed = Savegame::from_slice(&data).map_err(|e| format!("reparse: {e}"))?;
+    if reparsed.to_bytes().map_err(|e| e.to_string())? != data {
+        return Err("rewrites differently".into());
+    }
+    let after = MatchSummary::from_slice(&data).map_err(|e| format!("summary after: {e}"))?;
+    if let Some(mismatch) = summary_mismatch(&reparsed, &after) {
+        return Err(format!("summary after: {mismatch}"));
+    }
+    let civs_after: Vec<i32> = after.players.iter().map(|p| p.civ).collect();
+    if civs_after != chosen {
+        return Err(format!("civs {civs_after:?}, set {chosen:?}"));
+    }
+    if after.settings.random_map_file != file || !after.chat.is_empty() {
+        return Err("map or chat not edited".into());
+    }
+    if after.completed != before.completed
+        || after
+            .players
+            .iter()
+            .map(|p| p.resign_time.is_some())
+            .ne(before.players.iter().map(|p| p.resign_time.is_some()))
+    {
+        return Err("outcome changed".into());
+    }
+    // the times add up and checkpoints stay 500 syncs apart
+    let offset = reparsed.world_time();
+    let (mut time, mut syncs, mut checkpoints) = (0u32, 0u32, 0u32);
+    for operation in reparsed.operations() {
+        match operation {
+            Operation::Sync { time_increment } => {
+                time += time_increment;
+                syncs += 1;
+            }
+            Operation::Checkpoint { world_time, .. } => {
+                if *world_time != offset + time || (checkpoints > 0 && syncs != 500) {
+                    return Err(format!(
+                        "checkpoint at {world_time}, time {time}, {syncs} syncs"
+                    ));
+                }
+                checkpoints += 1;
+                syncs = 0;
+            }
+            Operation::Action { world_time, .. } if *world_time != offset + time => {
+                return Err(format!("action at {world_time}, time {}", offset + time));
+            }
+            _ => {}
+        }
+    }
+    Ok(Edited::Ok)
+}
+
+fn edits(paths: &[PathBuf], jobs: usize) -> Result<bool, Box<dyn std::error::Error>> {
+    let start = Instant::now();
+    let results = for_each_rec(paths, jobs, edit_rec)?;
+    let (mut ok, mut failed) = (0, 0);
+    let mut skipped: BTreeMap<String, u32> = BTreeMap::new();
+    for (name, result) in &results {
+        match result {
+            None => *skipped.entry("no end marker".into()).or_default() += 1,
+            Some(Ok(Edited::Ok)) => ok += 1,
+            Some(Ok(Edited::Skipped(reason))) => *skipped.entry(reason.clone()).or_default() += 1,
+            Some(Err(err)) => {
+                failed += 1;
+                println!("FAIL {name}: {}", summary_line(err));
+            }
+        }
+    }
+    println!(
+        "{ok} edited, {failed} failed, skipped {skipped:?}, {:.2?}",
+        start.elapsed()
+    );
+    Ok(failed == 0)
 }

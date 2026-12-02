@@ -1,0 +1,10 @@
+[package]
+name = "aoe2rec-edit"
+version = "0.1.0"
+edition = "2021"
+description = "Consistent edits of parsed Age of Empires II: Definitive Edition recorded games"
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+aoe2rec = { version = "0.10.2", path = "../aoe2rec" }
+binrw = "0.15.0"

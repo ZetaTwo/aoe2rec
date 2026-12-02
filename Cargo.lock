@@ -110,6 +110,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "aoe2rec-edit"
+version = "0.1.0"
+dependencies = [
+ "aoe2rec",
+ "binrw",
+]
+
+[[package]]
 name = "aoe2rec-js"
 version = "0.1.25"
 dependencies = [
@@ -134,6 +142,7 @@ name = "aoe2rec-tools"
 version = "0.1.0"
 dependencies = [
  "aoe2rec",
+ "aoe2rec-edit",
  "binrw",
  "clap",
  "flate2",

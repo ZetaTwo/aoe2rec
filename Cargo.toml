@@ -6,6 +6,7 @@ license = "MIT OR Apache-2.0"
 
 [dependencies]
 aoe2rec = { version = "0.10.2", path = "crates/aoe2rec" }
+aoe2rec-edit = { version = "0.1.0", path = "crates/aoe2rec-edit" }
 binrw = "0.15"
 clap = { version = "4.6.10", features = ["derive"] }
 flate2 = "1.1.11"
@@ -16,6 +17,7 @@ zip = { version = "9.9.0", default-features = false, features = ["deflate"] }
 [workspace]
 members = [
 	"crates/aoe2rec",
+	"crates/aoe2rec-edit",
 	"crates/aoe2rec-js",
 	"crates/aoe2rec-py",
 	"crates/dump-layout",

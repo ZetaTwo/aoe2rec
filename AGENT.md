@@ -69,6 +69,11 @@ work happens on `main`.
   Rust layout files as text, one field per line (types, binrw attributes, genie's command
   offsets and `BYTE`/`FIXED`), parsed with `syn` and printed in one token style. Works on
   genie's files and ours alike. See "Following genie".
+- `aoe2rec-tools edits <dirs|zips|files>`: applies the placeholder edits (`aoe2rec-edit`:
+  civilizations, map, time, lobby ids, chat, length) to every one-chapter rec, writes it,
+  reads it back and checks the civilizations, map, chat, outcome and operation times.
+  2026-12-02: 13945 edited, the 6 that do not parse failed, 60 multi-chapter and 45 too
+  short (under three checkpoints before the end) skipped; ~23 min on 16 threads.
 - `scripts/recwalk.py`: Python operation/packet walker for ad-hoc diagnostics.
 - `scripts/genie_diff.py <genie.json> <ours.json>`: the differences from genie's world
   layout that no documented kind explains (see "Following genie").
@@ -501,13 +506,20 @@ can even apply to them is open, and the use is being discussed with genie's auth
      `SavegameSummary`); the packer moves to `MatchSummary` (`played_at`,
      `settings.resolved_map`/`random_map_file`, `players[]` + `teams[].players`,
      `number`/`civ`/`color`/`team`/`resign_time`). CI gets Rust, wasm32 and wasm-pack.
-  2. A new crate here for the generic edits of a `Savegame` (name to pick, e.g.
-     `aoe2rec-edit`): set the map (selected/resolved, map file, seed), a player's civ
+  2. Done (2026-12-02): `crates/aoe2rec-edit`, the generic edits of a `Savegame`: set the map (selected/resolved, map file, seed), a player's civ
      (game options, and the civ lists from 66), lobby game/session ids and the played-at
      time; drop chat; remove or repeat a block of middle operations to reach a target size
      (operations are not compressed), keeping the start and the end (resignations,
      `PostGame`, end marker) and recomputing `Checkpoint.world_time` and the actions'
-     `world_time`. Randomness from a seed passed in.
+     `world_time`. Randomness from a seed passed in. Facts it relies on (corpus,
+     2026-12-02): the checkpoint interval is always 500 syncs; checkpoint and action
+     `world_time` and `PostGame.game_length` are the running sum of syncs (plus a constant
+     offset in a restored game); civilization names by id (`civs.rs`, all 56 seen, from
+     67 the world player saves the name). Resizing removes or repeats whole stretches from
+     one checkpoint to the next, keeping the start and everything from the first
+     resignation. The edits change what parsers read (options, world player civ); the
+     world (terrain, units, tech trees) stays the base game's. `Operation`, `Chapter`,
+     `Savegame` and the leaderboard types derive `Clone`/`PartialEq` for this.
   3. The packer's `makePlaceholder(base, options)` uses it: a single-chapter base replay of
      the set; the unplayed maps and civs of the drafts, else random ones from the map pool
      and civ list; a played-at time after the set's last game; the target size from the
