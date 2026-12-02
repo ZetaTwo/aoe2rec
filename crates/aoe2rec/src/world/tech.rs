@@ -116,7 +116,9 @@ pub struct TechPlayerTree {
 #[br(import(ver: u32))]
 pub struct TribePlayerTech {
     /// HD TRIBE_Player_Tech::tech_player_tree_num (int16), the count of the tech states
-    pub tech_player_tree_num: i16,
+    #[br(temp)]
+    #[bw(try_calc = i16::try_from(tech_player_tree.len()))]
+    tech_player_tree_num: i16,
     /// HD TRIBE_Player_Tech::tech_player_tree, one state per tech
     #[br(count = tech_player_tree_num.max(0) as usize, args { inner: (ver,) })]
     pub tech_player_tree: Vec<TechPlayerTree>,
@@ -134,21 +136,27 @@ pub struct TechTreeEntry1 {
     pub tech_tree_ages_age_status: u8,
     /// game: `(mTech_tree_ages[cntr1].number_dependent_buildings)`
     /// read at 0x1413ea1ed
-    pub tech_tree_ages_number_dependent_buildings: u8,
+    #[br(temp)]
+    #[bw(try_calc = u8::try_from(tech_tree_ages_dependent_building_ids.len()))]
+    tech_tree_ages_number_dependent_buildings: u8,
     /// game: `mTech_tree_ages[cntr1].dependent_building_ids`
     /// read at 0x1413ea2a6; named by the save's write in the same place (0x1413f15e0, write at 0x1413f2048)
     #[br(count = tech_tree_ages_number_dependent_buildings as usize)]
     pub tech_tree_ages_dependent_building_ids: Vec<u32>,
     /// game: `(mTech_tree_ages[cntr1].number_dependent_units)`
     /// read at 0x1413ea341
-    pub tech_tree_ages_number_dependent_units: u8,
+    #[br(temp)]
+    #[bw(try_calc = u8::try_from(tech_tree_ages_dependent_unit_ids.len()))]
+    tech_tree_ages_number_dependent_units: u8,
     /// game: `mTech_tree_ages[cntr1].dependent_unit_ids`
     /// read at 0x1413ea3ce; named by the save's write in the same place (0x1413f15e0, write at 0x1413f217f)
     #[br(count = tech_tree_ages_number_dependent_units as usize)]
     pub tech_tree_ages_dependent_unit_ids: Vec<u32>,
     /// game: `(mTech_tree_ages[cntr1].number_dependent_techs)`
     /// read at 0x1413ea43e
-    pub tech_tree_ages_number_dependent_techs: u8,
+    #[br(temp)]
+    #[bw(try_calc = u8::try_from(tech_tree_ages_dependent_tech_ids.len()))]
+    tech_tree_ages_number_dependent_techs: u8,
     /// game: `mTech_tree_ages[cntr1].dependent_tech_ids`
     /// read at 0x1413ea4cf; named by the save's write in the same place (0x1413f15e0, write at 0x1413f22c2)
     #[br(count = tech_tree_ages_number_dependent_techs as usize)]
@@ -179,11 +187,8 @@ impl Default for TechTreeEntry1 {
         Self {
             tech_tree_ages_age_id: Default::default(),
             tech_tree_ages_age_status: Default::default(),
-            tech_tree_ages_number_dependent_buildings: Default::default(),
             tech_tree_ages_dependent_building_ids: Default::default(),
-            tech_tree_ages_number_dependent_units: Default::default(),
             tech_tree_ages_dependent_unit_ids: Default::default(),
-            tech_tree_ages_number_dependent_techs: Default::default(),
             tech_tree_ages_dependent_tech_ids: Default::default(),
             tech_tree_ages_age_preregs: [Default::default(); 84],
             tech_tree_ages_num_building_levels: Default::default(),
@@ -207,21 +212,27 @@ pub struct TechTreeEntry2 {
     pub tech_tree_buildings_building_status: u8,
     /// game: `(mTech_tree_buildings[cntr1].number_dependent_buildings)`
     /// read at 0x1413eac24
-    pub tech_tree_buildings_number_dependent_buildings: u8,
+    #[br(temp)]
+    #[bw(try_calc = u8::try_from(tech_tree_buildings_dependent_building_ids.len()))]
+    tech_tree_buildings_number_dependent_buildings: u8,
     /// game: `mTech_tree_buildings[cntr1].dependent_building_ids`
     /// read at 0x1413eacb1; named by the save's write in the same place (0x1413f15e0, write at 0x1413f27b6)
     #[br(count = tech_tree_buildings_number_dependent_buildings as usize)]
     pub tech_tree_buildings_dependent_building_ids: Vec<u32>,
     /// game: `(mTech_tree_buildings[cntr1].number_dependent_units)`
     /// read at 0x1413ead1c
-    pub tech_tree_buildings_number_dependent_units: u8,
+    #[br(temp)]
+    #[bw(try_calc = u8::try_from(tech_tree_buildings_dependent_unit_ids.len()))]
+    tech_tree_buildings_number_dependent_units: u8,
     /// game: `mTech_tree_buildings[cntr1].dependent_unit_ids`
     /// read at 0x1413eada9; named by the save's write in the same place (0x1413f15e0, write at 0x1413f288d)
     #[br(count = tech_tree_buildings_number_dependent_units as usize)]
     pub tech_tree_buildings_dependent_unit_ids: Vec<u32>,
     /// game: `(mTech_tree_buildings[cntr1].number_dependent_techs)`
     /// read at 0x1413eae14
-    pub tech_tree_buildings_number_dependent_techs: u8,
+    #[br(temp)]
+    #[bw(try_calc = u8::try_from(tech_tree_buildings_dependent_tech_ids.len()))]
+    tech_tree_buildings_number_dependent_techs: u8,
     /// game: `mTech_tree_buildings[cntr1].dependent_tech_ids`
     /// read at 0x1413eaea5; named by the save's write in the same place (0x1413f15e0, write at 0x1413f2964)
     #[br(count = tech_tree_buildings_number_dependent_techs as usize)]
@@ -252,11 +263,8 @@ impl Default for TechTreeEntry2 {
         Self {
             tech_tree_buildings_building_id: Default::default(),
             tech_tree_buildings_building_status: Default::default(),
-            tech_tree_buildings_number_dependent_buildings: Default::default(),
             tech_tree_buildings_dependent_building_ids: Default::default(),
-            tech_tree_buildings_number_dependent_units: Default::default(),
             tech_tree_buildings_dependent_unit_ids: Default::default(),
-            tech_tree_buildings_number_dependent_techs: Default::default(),
             tech_tree_buildings_dependent_tech_ids: Default::default(),
             tech_tree_buildings_building_preregs: [Default::default(); 84],
             tech_tree_buildings_level_no: Default::default(),
@@ -290,7 +298,9 @@ pub struct TechTreeEntry3 {
     pub tech_tree_units_grp_id: i32,
     /// game: `(mTech_tree_units[cntr1].number_dependent_units)`
     /// read at 0x1413ecd3a
-    pub tech_tree_units_number_dependent_units: u8,
+    #[br(temp)]
+    #[bw(try_calc = u8::try_from(tech_tree_units_dependent_unit_ids.len()))]
+    tech_tree_units_number_dependent_units: u8,
     /// game: `mTech_tree_units[cntr1].dependent_unit_ids`
     /// read at 0x1413ecdbf; named by the save's write in the same place (0x1413f15e0, write at 0x1413f2f53)
     #[br(count = tech_tree_units_number_dependent_units as usize)]
@@ -317,7 +327,6 @@ impl Default for TechTreeEntry3 {
             tech_tree_units_build_from: Default::default(),
             tech_tree_units_unit_preregs: [Default::default(); 84],
             tech_tree_units_grp_id: Default::default(),
-            tech_tree_units_number_dependent_units: Default::default(),
             tech_tree_units_dependent_unit_ids: Default::default(),
             tech_tree_units_level_no: Default::default(),
             tech_tree_units_trigger_tech_id: Default::default(),
@@ -342,21 +351,27 @@ pub struct TechTreeEntry4 {
     pub tech_tree_techs_research_from: i32,
     /// game: `(mTech_tree_techs[cntr1].number_dependent_buildings)`
     /// read at 0x1413ee82c
-    pub tech_tree_techs_number_dependent_buildings: u8,
+    #[br(temp)]
+    #[bw(try_calc = u8::try_from(tech_tree_techs_dependent_building_ids.len()))]
+    tech_tree_techs_number_dependent_buildings: u8,
     /// game: `mTech_tree_techs[cntr1].dependent_building_ids`
     /// read at 0x1413ee8ad; named by the save's write in the same place (0x1413f15e0, write at 0x1413f334c)
     #[br(count = tech_tree_techs_number_dependent_buildings as usize)]
     pub tech_tree_techs_dependent_building_ids: Vec<u32>,
     /// game: `(mTech_tree_techs[cntr1].number_dependent_units)`
     /// read at 0x1413ee90c
-    pub tech_tree_techs_number_dependent_units: u8,
+    #[br(temp)]
+    #[bw(try_calc = u8::try_from(tech_tree_techs_dependent_units_ids.len()))]
+    tech_tree_techs_number_dependent_units: u8,
     /// game: `mTech_tree_techs[cntr1].dependent_units_ids`
     /// read at 0x1413ee98d; named by the save's write in the same place (0x1413f15e0, write at 0x1413f340b)
     #[br(count = tech_tree_techs_number_dependent_units as usize)]
     pub tech_tree_techs_dependent_units_ids: Vec<u32>,
     /// game: `(mTech_tree_techs[cntr1].number_dependent_techs)`
     /// read at 0x1413ee9ec
-    pub tech_tree_techs_number_dependent_techs: u8,
+    #[br(temp)]
+    #[bw(try_calc = u8::try_from(tech_tree_techs_dependent_tech_ids.len()))]
+    tech_tree_techs_number_dependent_techs: u8,
     /// game: `mTech_tree_techs[cntr1].dependent_tech_ids`
     /// read at 0x1413eea71; named by the save's write in the same place (0x1413f15e0, write at 0x1413f34ca)
     #[br(count = tech_tree_techs_number_dependent_techs as usize)]
@@ -382,11 +397,8 @@ impl Default for TechTreeEntry4 {
             tech_tree_techs_tech_id: Default::default(),
             tech_tree_techs_tech_status: Default::default(),
             tech_tree_techs_research_from: Default::default(),
-            tech_tree_techs_number_dependent_buildings: Default::default(),
             tech_tree_techs_dependent_building_ids: Default::default(),
-            tech_tree_techs_number_dependent_units: Default::default(),
             tech_tree_techs_dependent_units_ids: Default::default(),
-            tech_tree_techs_number_dependent_techs: Default::default(),
             tech_tree_techs_dependent_tech_ids: Default::default(),
             tech_tree_techs_tech_preregs: [Default::default(); 84],
             tech_tree_techs_grp_id: Default::default(),
@@ -404,10 +416,14 @@ impl Default for TechTreeEntry4 {
 pub struct TechTree {
     /// game: `mNumber_ages`
     /// read at 0x1413e9804
-    pub number_ages: u8,
+    #[br(temp)]
+    #[bw(try_calc = u8::try_from(tech_tree_ages.len()))]
+    number_ages: u8,
     /// game: `mNumber_buildings`
     /// read at 0x1413e99a5
-    pub number_buildings: u8,
+    #[br(temp)]
+    #[bw(try_calc = u8::try_from(tech_tree_buildings.len()))]
+    number_buildings: u8,
     /// game: `mNumber_units`
     /// read at 0x1413e9b35
     /// Before 68 the unit count is a u8, from 68 a u16 (`number_units_68`).
@@ -417,7 +433,9 @@ pub struct TechTree {
     pub number_units_68: Option<u16>,
     /// game: `mNumber_techs`
     /// read at 0x1413e9cd5
-    pub number_techs: u8,
+    #[br(temp)]
+    #[bw(try_calc = u8::try_from(tech_tree_techs.len()))]
+    number_techs: u8,
     /// game: `mNumber_grps`
     /// read at 0x1413e9e7b
     pub number_grps: i32,

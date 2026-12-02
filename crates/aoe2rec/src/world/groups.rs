@@ -25,7 +25,9 @@ pub struct CommandsEntry1 {
 pub struct Commands {
     /// game: `&comUnitCount`
     /// helper 0x140e536e0
-    pub com_unit_count: i16,
+    #[br(temp)]
+    #[bw(try_calc = i16::try_from(dummy.len()))]
+    com_unit_count: i16,
     /// game: `sent_commanded_valid`
     /// read at 0x140e6bd54
     pub sent_commanded_valid: u32,
@@ -80,7 +82,9 @@ pub struct Motion {
     pub maximum_yaw_per_second_stationary: f32,
     /// game: `numPathDatas`
     /// read at 0x141047856
-    pub num_path_datas: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(temp_path_data.len()))]
+    num_path_datas: i32,
     /// read by 0x140f97360; named by the save's write in the same place (0x1410482b0)
     #[br(count = num_path_datas.max(0) as usize, args { inner: (ver,) })]
     pub temp_path_data: Vec<PathData>,
@@ -109,7 +113,6 @@ impl Default for Motion {
             maximum_yaw_per_second_moving: Default::default(),
             stationary_yaw_revolution_time: Default::default(),
             maximum_yaw_per_second_stationary: Default::default(),
-            num_path_datas: Default::default(),
             temp_path_data: Default::default(),
             motion_flags_bits: Default::default(),
             maximum_velocity_forward: Default::default(),
@@ -126,7 +129,9 @@ impl Default for Motion {
 pub struct FormationLine {
     /// game: `tempWidth`
     /// read at 0x14101b2eb
-    pub temp_width: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(line_indices.len()))]
+    temp_width: i32,
     /// game: `tempDepth`
     /// read at 0x14101b494
     pub temp_depth: i32,
@@ -192,7 +197,9 @@ pub struct Formation {
     pub kind: i32,
     /// game: `mNumberSlots`
     /// read at 0x1410182b9
-    pub number_slots: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(slots.len()))]
+    number_slots: i32,
     /// game: `mSlots`
     /// a loop of 11 reads; named by the save's write in the same place (0x14102dcf0)
     #[br(count = number_slots.max(0) as usize)]
@@ -211,7 +218,9 @@ pub struct Formation {
     pub about_faced: u32,
     /// game: `tempMaxLines`
     /// read at 0x14101a910
-    pub temp_max_lines: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(lines.len()))]
+    temp_max_lines: i32,
     /// read by 0x14101b290; named by the save's write in the same place (0x14102dcf0)
     #[br(count = temp_max_lines.max(0) as usize, args { inner: (ver,) })]
     pub lines: Vec<FormationLine>,
@@ -252,7 +261,9 @@ pub struct PointLineEntry1 {
 pub struct PointLine {
     /// game: `mNumberPoints`
     /// read at 0x14101bc0a
-    pub number_points: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(points.len()))]
+    number_points: i32,
     /// a loop of 4 reads; named after its count `number_points`
     #[br(count = number_points.max(0) as usize)]
     pub points: Vec<PointLineEntry1>,
@@ -277,7 +288,9 @@ pub struct UnitKindStatistic {
     pub formation_category: i32,
     /// game: `mNumberUnits`
     /// read at 0x14102394f
-    pub number_units: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(units.len()))]
+    number_units: i32,
     /// game: `(mUnits[i])`
     /// read at 0x141023b7e
     #[br(count = number_units.max(0) as usize)]
@@ -312,7 +325,6 @@ impl Default for UnitKindStatistic {
         Self {
             unknown_before_formation_category: *b"\xd2\x04\x00\x00",
             formation_category: Default::default(),
-            number_units: Default::default(),
             units: Default::default(),
             used: Default::default(),
             attack_range: Default::default(),
@@ -333,7 +345,9 @@ impl Default for UnitKindStatistic {
 pub struct UnitKindStatisticManager {
     /// game: `mNumberCategories`
     /// read at 0x141024a3e
-    pub number_categories: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(unit_kind_statistic.len()))]
+    number_categories: i32,
     /// unnamed in the binary
     /// read by 0x141023570
     #[br(count = number_categories.max(0) as usize, args { inner: (ver,) })]
@@ -476,7 +490,9 @@ pub struct UnitGroup {
     pub state: i32,
     /// game: `mNumberUnits`
     /// read at 0x14101de4b
-    pub number_units: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(units.len()))]
+    number_units: i32,
     /// a loop of 10 reads; named after its count `number_units`
     #[br(count = number_units.max(0) as usize)]
     pub units: Vec<UnitGroupEntry1>,
@@ -538,7 +554,9 @@ pub struct UnitGroup {
     pub unit_kinds: UnitKindStatisticManager,
     /// game: `mNumberWaypoints`
     /// read at 0x141020a75
-    pub number_waypoints: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(waypoints.len()))]
+    number_waypoints: i32,
     /// game: `(mWaypoints[i])`
     /// read at 0x141020c16
     #[br(count = number_waypoints.max(0) as usize)]
@@ -558,7 +576,9 @@ pub struct UnitGroup {
     pub idle_timer: u32,
     /// game: `mOrderQueueSize`
     /// read at 0x1410214e5
-    pub order_queue_size: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(order_queue.len()))]
+    order_queue_size: i32,
     /// a loop of 5 reads; named after its count `order_queue_size`
     #[br(count = order_queue_size.max(0) as usize)]
     pub order_queue: Vec<UnitGroupEntry2>,
@@ -567,13 +587,17 @@ pub struct UnitGroup {
     pub hibernating: u8,
     /// game: `mCommandQueueSize`
     /// read at 0x141021d45
-    pub command_queue_size: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(command_queue.len()))]
+    command_queue_size: i32,
     /// a loop of 7 reads; named after its count `command_queue_size`
     #[br(count = command_queue_size.max(0) as usize)]
     pub command_queue: Vec<UnitGroupEntry3>,
     /// game: `objCount`
     /// read at 0x1410226e9
-    pub obj_count: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(obj_id.len()))]
+    obj_count: i32,
     /// game: `objId`
     /// read at 0x14102284c
     #[br(count = obj_count.max(0) as usize)]
@@ -586,7 +610,9 @@ pub struct UnitGroup {
     pub seconds_not_under_attack: f32,
     /// game: `mNumberDifferentiatorGroups`
     /// read at 0x141022ca1
-    pub number_differentiator_groups: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(differentiator_groups.len()))]
+    number_differentiator_groups: i32,
     /// game: `mDifferentiatorGroups`
     /// read at 0x141022e2d; named by the save's write in the same place (0x1410321e0, write at 0x1410377eb)
     #[br(count = number_differentiator_groups.max(0) as usize)]
@@ -596,7 +622,9 @@ pub struct UnitGroup {
     pub total_spacing: f32,
     /// game: `mNumberNonRetargetUnits`
     /// read at 0x1410230de
-    pub number_non_retarget_units: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(non_retarget_units.len()))]
+    number_non_retarget_units: i32,
     /// game: `mNonRetargetUnits`
     /// read at 0x14102323b; named by the save's write in the same place (0x1410321e0, write at 0x141037c4b)
     #[br(count = number_non_retarget_units.max(0) as usize)]
@@ -614,7 +642,9 @@ pub struct UnitGroup {
 pub struct UnitGroups {
     /// game: `mNumberUnitGroups`
     /// read at 0x141536f78
-    pub number_unit_groups: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(unit_group.len()))]
+    number_unit_groups: i32,
     /// game: `mUnitGroupCounter`
     /// read at 0x141537119
     pub unit_group_counter: i32,

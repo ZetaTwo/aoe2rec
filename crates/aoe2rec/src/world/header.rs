@@ -13,7 +13,9 @@ use serde::Serialize;
 pub struct Dependencies {
     /// game: `&numElements`
     /// read at 0x140cba3c6
-    pub num_elements: u32,
+    #[br(temp)]
+    #[bw(try_calc = u32::try_from(item.len()))]
+    num_elements: u32,
     /// game: `&item`
     /// read by 0x140cba0a0, a routine of one read
     #[br(count = num_elements as usize)]
@@ -47,7 +49,9 @@ pub struct GameOptionsDlcs {
 pub struct StarredCivilizationsIds {
     /// game: `&numElements`
     /// read at 0x1412d1aa4
-    pub num_elements: u32,
+    #[br(temp)]
+    #[bw(try_calc = u32::try_from(item.len()))]
+    num_elements: u32,
     /// game: `&item`
     /// read by 0x140e87a00, a routine of one read
     #[br(count = num_elements as usize)]
@@ -199,7 +203,9 @@ pub struct UniqueFile {
 pub struct StandardMapPool {
     /// game: `&numElements`
     /// read at 0x140d45984
-    pub num_elements: u32,
+    #[br(temp)]
+    #[bw(try_calc = u32::try_from(item.len()))]
+    num_elements: u32,
     /// game: `&item`
     /// read at 0x140d45c64
     #[br(count = num_elements as usize)]
@@ -456,13 +462,17 @@ pub struct GameOptions {
     pub standard_map_pool: StandardMapPool,
     /// game: `&capacity`
     /// read by 0x1412dd700, a routine of one read
-    pub capacity: u64,
+    #[br(temp)]
+    #[bw(try_calc = u64::try_from(custom_ai_files.len()))]
+    capacity: u64,
     /// a loop of 2 reads; named after the member its entries index (`mCustomAIFiles`)
     #[br(count = capacity as usize, args { inner: (ver,) })]
     pub custom_ai_files: Vec<GameOptionsEntry2>,
     /// game: `&capacity`
     /// read by 0x1412dd700, a routine of one read
-    pub capacity_2: u64,
+    #[br(temp)]
+    #[bw(try_calc = u64::try_from(custom_xs_files.len()))]
+    capacity_2: u64,
     /// a loop of 2 reads; named after the member its entries index (`mCustomXSFiles`)
     #[br(count = capacity_2 as usize, args { inner: (ver,) })]
     pub custom_xs_files: Vec<GameOptionsEntry3>,
@@ -646,9 +656,7 @@ impl Default for GameOptions {
             raw_data_3: Default::default(),
             custom_map_pool: Default::default(),
             standard_map_pool: Default::default(),
-            capacity: Default::default(),
             custom_ai_files: Default::default(),
-            capacity_2: Default::default(),
             custom_xs_files: Default::default(),
             game_id: Default::default(),
             game_title: Default::default(),

@@ -14,17 +14,23 @@ pub struct TriggerEffect {
     /// the save's `Write(&effect, sizeof(TriggerEffectType))`
     pub effect: i32,
     /// the save's `Write(&temp_num, sizeof(int32_t))`
-    pub temp_num: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(values.len()))]
+    temp_num: i32,
     /// the save's `Write(values, sizeof(TriggerEffectFieldType) * EffectInfoNum)`
     #[br(count = temp_num.max(0) as usize)]
     pub values: Vec<i32>,
     /// the save's `Write(&len, sizeof(int32_t))`
-    pub len: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(chat_text.len()))]
+    len: i32,
     /// the save's `Write(chat_text, len)`
     #[br(count = len.max(0) as usize)]
     pub chat_text: Vec<u8>,
     /// the save's `Write(&len, sizeof(int32_t))`
-    pub len_2: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(audio_file.len()))]
+    len_2: i32,
     /// the save's `Write(audio_file, len)`
     #[br(count = len_2.max(0) as usize)]
     pub audio_file: Vec<u8>,
@@ -32,12 +38,16 @@ pub struct TriggerEffect {
     #[br(if(values.get(4).copied().unwrap_or(-1) > 0), count = values.get(4).map_or(0, |&count| count.max(0) as usize) as usize)]
     pub objects: Option<Vec<i32>>,
     /// the save's `Write(&option1TextLength, sizeof(int32_t))`
-    pub option1_text_length: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(decision_option1_text.len()))]
+    option1_text_length: i32,
     /// the save's `Write(m_decisionOption1Text.c_str(), …)`
     #[br(count = option1_text_length.max(0) as usize)]
     pub decision_option1_text: Vec<u8>,
     /// the save's `Write(&option2TextLength, sizeof(int32_t))`
-    pub option2_text_length: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(decision_option2_text.len()))]
+    option2_text_length: i32,
     /// the save's `Write(m_decisionOption2Text.c_str(), …)`
     #[br(count = option2_text_length.max(0) as usize)]
     pub decision_option2_text: Vec<u8>,
@@ -54,13 +64,17 @@ pub struct TribeTriggerCondition {
     pub condition: u32,
     /// game: `tempNum`
     /// read at 0x14156d87f; named by the save's write in the same place (0x141586e20, write at 0x141587040)
-    pub temp_num: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(temp.len()))]
+    temp_num: i32,
     /// read at 0x14156d918; named after its count `temp_num`
     #[br(count = temp_num.max(0) as usize)]
     pub temp: Vec<u32>,
     /// game: `len`
     /// read at 0x14156d9f9; named by the save's write in the same place (0x141586e20, write at 0x141587616)
-    pub len: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(script_text.len()))]
+    len: i32,
     /// game: `mScriptText`
     /// read at 0x14156daba; named by the save's write in the same place (0x141586e20, write at 0x1415877ac)
     #[br(count = len.max(0) as usize)]
@@ -249,14 +263,18 @@ pub struct TriggerSystem {
     pub variables: Vec<u32>,
     /// game: `size`
     /// read at 0x14156e3c5; named by the save's write in the same place (0x141587990, write at 0x1415880e3)
-    pub size: u32,
+    #[br(temp)]
+    #[bw(try_calc = u32::try_from(enabled_techs.len()))]
+    size: u32,
     /// game: `mEnabledTechs[i]`
     /// read at 0x14156e503; named by the save's write in the same place (0x141587990, write at 0x14158843b)
     #[br(count = size as usize)]
     pub enabled_techs: Vec<u32>,
     /// game: `size`
     /// read at 0x14156e5f8; named by the save's write in the same place (0x141587990, write at 0x141588517)
-    pub size_2: u32,
+    #[br(temp)]
+    #[bw(try_calc = u32::try_from(variable_names.len()))]
+    size_2: u32,
     /// a loop of 3 reads; named after the member its entries index (`mVariableNames`)
     #[br(count = size_2 as usize)]
     pub variable_names: Vec<TriggerSystemEntry1>,
@@ -271,7 +289,9 @@ pub struct TriggerSystem {
     pub found_trade_object: u8,
     /// game: `totalGoalCount`
     /// read at 0x14156ee81; named by the save's write in the same place (0x141587990, write at 0x1415892c8)
-    pub total_goal_count: u64,
+    #[br(temp)]
+    #[bw(try_calc = u64::try_from(goal.len()))]
+    total_goal_count: u64,
     /// game: `goal`
     /// a loop of 2 reads; named by the save's write in the same place (0x141587990)
     #[br(count = total_goal_count as usize)]
@@ -308,14 +328,11 @@ impl Default for TriggerSystem {
             trigger_list: Default::default(),
             trigger_order: Default::default(),
             variables: vec![Default::default(); 256],
-            size: Default::default(),
             enabled_techs: Default::default(),
-            size_2: Default::default(),
             variable_names: Default::default(),
             current_trigger_id: Default::default(),
             last_trade_object_array_size: Default::default(),
             found_trade_object: Default::default(),
-            total_goal_count: Default::default(),
             goal: Default::default(),
             decisions_count: Default::default(),
             decisions: Default::default(),

@@ -19,7 +19,9 @@ pub struct ZoneMap {
     #[br(count = (map_height.max(0) as usize) * (map_width.max(0) as usize))]
     pub zone_map: Vec<u16>,
     /// the count of mFloatValue (TerrainRestriction.h); unnamed in the binary
-    pub float_value_count: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(float_value.len()))]
+    float_value_count: i32,
     /// game: `&mFloatValue`
     /// `&mFloatValue` (TerrainRestriction.h): floats
     #[br(count = float_value_count.max(0) as usize)]
@@ -34,7 +36,6 @@ impl Default for ZoneMap {
         Self {
             number_tiles_in_zone_value: vec![Default::default(); 512],
             zone_map: Default::default(),
-            float_value_count: Default::default(),
             float_value: Default::default(),
             number_zones: Default::default(),
         }
@@ -49,7 +50,9 @@ impl Default for ZoneMap {
 pub struct ZoneMaps {
     /// game: `numZoneMaps`
     /// read at 0x141411157; named by the save's write in the same place (0x141414790, write at 0x141414806)
-    pub num_zone_maps: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(zone_map.len()))]
+    num_zone_maps: i32,
     /// unnamed in the binary
     /// read by 0x141410870
     #[br(count = num_zone_maps.max(0) as usize, args { inner: (ver, map_width, map_height,) })]
@@ -62,7 +65,9 @@ pub struct ZoneMaps {
 pub struct UmvDataListEntry1 {
     /// game: `n`
     /// the entry's count of words (`n`), the next read's count
-    pub word_count: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(words.len()))]
+    word_count: i32,
     /// the entry's `n` words (`p[1]`)
     /// aoe2rec: two i32 per word (genie: u64): small tile offsets, -4 to 3 in the corpus,
     /// such as (-1, 0) and (0, 1). Which is x is not known.

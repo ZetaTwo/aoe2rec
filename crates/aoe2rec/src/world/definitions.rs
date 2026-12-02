@@ -410,7 +410,9 @@ pub struct TaskListEntry1 {
 pub struct TaskList {
     /// game: `list_num`
     /// read at 0x1411a8ff7
-    pub list_num: i16,
+    #[br(temp)]
+    #[bw(try_calc = i16::try_from(list.len()))]
+    list_num: i16,
     /// game: `list`
     /// a loop of 2 reads; named by the save's write in the same place (0x1411a9720)
     #[br(count = list_num.max(0) as usize, args { inner: (ver,) })]
@@ -497,14 +499,18 @@ pub struct RgeMasterCombatObject {
     pub base_armor: i16,
     /// game: `weapon_num`
     /// read at 0x1410c8bdf
-    pub weapon_num: i16,
+    #[br(temp)]
+    #[bw(try_calc = i16::try_from(weapon.len()))]
+    weapon_num: i16,
     /// game: `weapon`
     /// read at 0x1410c8da0; named by the save's write in the same place (0x1410cc180, write at 0x1410cc6a6)
     #[br(count = weapon_num.max(0) as usize)]
     pub weapon: Vec<u32>,
     /// game: `armor_num`
     /// read at 0x1410c8f74
-    pub armor_num: i16,
+    #[br(temp)]
+    #[bw(try_calc = i16::try_from(armor.len()))]
+    armor_num: i16,
     /// game: `armor`
     /// read at 0x1410c914c; named by the save's write in the same place (0x1410cc180, write at 0x1410cc9bc)
     #[br(count = armor_num.max(0) as usize)]

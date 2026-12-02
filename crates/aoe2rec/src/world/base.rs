@@ -159,7 +159,9 @@ pub struct BaseWorld {
     pub battle_royale_commander: u32,
     /// game: `mBattleRoyaleTeamRankApplied.number()`
     /// read at 0x14153d337 into the temporary `count`; named by the save's write in the same place (0x141546db0, write at 0x140a913c7)
-    pub battle_royale_team_rank_applied_number: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(battle_royale_team_rank_applied.len()))]
+    battle_royale_team_rank_applied_number: i32,
     /// game: `mBattleRoyaleTeamRankApplied[i]`
     /// read at 0x14153d4e7 into the temporary `temp`; named by the save's write in the same place (0x141546db0, write at 0x140a913c7)
     #[br(count = battle_royale_team_rank_applied_number.max(0) as usize)]
@@ -169,7 +171,9 @@ pub struct BaseWorld {
     pub commands: Commands,
     /// game: `tempPathCount`
     /// read at 0x14153d837
-    pub temp_path_count: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(path.len()))]
+    temp_path_count: i32,
     /// unnamed in the binary
     /// read by 0x140f961e0
     #[br(count = temp_path_count.max(0) as usize, args { inner: (ver,) })]
@@ -186,14 +190,18 @@ pub struct BaseWorld {
     pub game_get_is_unit_deletion_allowed: u8,
     /// game: `triggerCount`
     /// helper 0x140a91060; read into the temporary `&count`; named by the save's write in the same place (0x141546db0, write at 0x140a913c7)
-    pub trigger_count: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(trigger_id.len()))]
+    trigger_count: i32,
     /// game: `&triggerId`
     /// helper 0x140a91060
     #[br(count = trigger_count.max(0) as usize)]
     pub trigger_id: Vec<i32>,
     /// game: `signalCount`
     /// helper 0x140a91060; read into the temporary `&count`; named by the save's write in the same place (0x141546db0, write at 0x140a913c7)
-    pub signal_count: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(multiplayer_ai_trigger_signals.len()))]
+    signal_count: i32,
     /// game: `mMultiplayerAITriggerSignals[i]`
     /// helper 0x140a91060; read into the temporary `&value`; named by the save's write in the same place (0x141546db0, write at 0x140a913c7)
     #[br(count = signal_count.max(0) as usize)]
@@ -453,7 +461,9 @@ pub struct World {
     pub scripted_trigger_system: Option<Box<BxsRuntime>>,
     /// game: `size`
     /// read at 0x1415d4035
-    pub size: u64,
+    #[br(temp)]
+    #[bw(try_calc = u64::try_from(rms_module_filenames.len()))]
+    size: u64,
     /// the XS module filenames of the random map's script system (World::SetupScriptedRandomMapScriptSystem, FUN_14171ab60)
     #[br(count = size as usize)]
     pub rms_module_filenames: Vec<SigString>,
@@ -498,7 +508,9 @@ pub struct World {
     pub forbidden_cheat_used: u32,
     /// game: `number_of_chats`
     /// read at 0x1415d4e63
-    pub number_of_chats: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(chats.len()))]
+    number_of_chats: i32,
     /// a loop of 2 reads; named after its count `number_of_chats`
     #[br(count = number_of_chats.max(0) as usize)]
     pub chats: Vec<WorldEntry1>,
@@ -513,14 +525,18 @@ pub struct World {
     pub count_down_clock: [WorldEntry2; 10],
     /// game: `tradeObjects`
     /// read at 0x1415d585f
-    pub trade_objects: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(trading_object_ids.len()))]
+    trade_objects: i32,
     /// game: `mTradingObjectIds[i]`
     /// read at 0x1415d5d1f into the temporary `temp`; named by the save's write in the same place (0x1415e25e0, write at 0x1415e724d)
     #[br(count = trade_objects.max(0) as usize)]
     pub trading_object_ids: Vec<i32>,
     /// game: `tutorialPromptCount`
     /// read at 0x1415d5d9d
-    pub tutorial_prompt_count: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(tutorial_prompt.len()))]
+    tutorial_prompt_count: i32,
     /// a loop of 6 reads; named after its count `tutorial_prompt_count`
     #[br(count = tutorial_prompt_count.max(0) as usize)]
     pub tutorial_prompt: Vec<WorldEntry3>,

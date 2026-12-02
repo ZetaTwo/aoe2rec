@@ -237,7 +237,9 @@ pub struct OwnRgeMasterStaticObject {
     pub attribute: [OwnRgeMasterStaticObjectEntry1; 3],
     /// game: `damageSpriteNum`
     /// read at 0x1411309a3
-    pub damage_sprite_num: u8,
+    #[br(temp)]
+    #[bw(try_calc = u8::try_from(damage_sprite.len()))]
+    damage_sprite_num: u8,
     /// a loop of 4 reads; named after its count `damage_sprite_num`
     #[br(count = damage_sprite_num as usize)]
     pub damage_sprite: Vec<OwnRgeMasterStaticObjectEntry2>,
@@ -363,7 +365,9 @@ pub struct OwnRgeMasterActionObject {
     pub work_rate: f32,
     /// game: `num_dropsites`
     /// read at 0x1410a1ba4
-    pub num_dropsites: i16,
+    #[br(temp)]
+    #[bw(try_calc = i16::try_from(drop_site.len()))]
+    num_dropsites: i16,
     /// game: `drop_site`
     /// read at 0x1410a1d56
     #[br(count = num_dropsites.max(0) as usize)]
@@ -405,14 +409,18 @@ pub struct OwnRgeMasterCombatObject {
     pub base_armor: i16,
     /// game: `weapon_num`
     /// read at 0x1410c55ef
-    pub weapon_num: i16,
+    #[br(temp)]
+    #[bw(try_calc = i16::try_from(weapon.len()))]
+    weapon_num: i16,
     /// game: `weapon`
     /// read at 0x1410c57ae; named by the save's write in the same place (0x1410c2190, write at 0x1410c2633)
     #[br(count = weapon_num.max(0) as usize)]
     pub weapon: Vec<u32>,
     /// game: `armor_num`
     /// read at 0x1410c5974
-    pub armor_num: i16,
+    #[br(temp)]
+    #[bw(try_calc = i16::try_from(armor.len()))]
+    armor_num: i16,
     /// game: `armor`
     /// read at 0x1410c5b49; named by the save's write in the same place (0x1410c2190, write at 0x1410c2993)
     #[br(count = armor_num.max(0) as usize)]

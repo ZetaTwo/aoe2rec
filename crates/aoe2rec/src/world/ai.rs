@@ -28,7 +28,9 @@ pub struct TribeInformationAiModule {
     pub xsize_value: i32,
     /// game: `ySizeValue`
     /// read at 0x140f4c1ef
-    pub ysize_value: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(row_value.len()))]
+    ysize_value: i32,
     /// game: `xReferencePointValue`
     /// read at 0x140f4c380
     pub xreference_point_value: i32,
@@ -53,7 +55,9 @@ pub struct MainDecisionAiModule {
     pub unknown_before_unnamed_at_0x140b43817: [u8; 2],
     /// unnamed in the binary
     /// read at 0x140b43817 into a local (local_50)
-    pub unnamed_at_0x140b43817: u32,
+    #[br(temp)]
+    #[bw(try_calc = u32::try_from(unnamed_at_0x140b438cd.len()))]
+    unnamed_at_0x140b43817: u32,
     /// unnamed in the binary
     /// read at 0x140b438cd into a local (local_4c)
     #[br(count = unnamed_at_0x140b43817 as usize)]
@@ -71,7 +75,9 @@ pub struct BuildAiModuleEntry1 {
     pub unknown_before_unnamed_at_0x140b27ea5: [u8; 2],
     /// unnamed in the binary
     /// read at 0x140b27ea5 into a local (local_220)
-    pub unnamed_at_0x140b27ea5: u32,
+    #[br(temp)]
+    #[bw(try_calc = u32::try_from(unnamed_at_0x140b27f55.len()))]
+    unnamed_at_0x140b27ea5: u32,
     /// unnamed in the binary
     /// read at 0x140b27f55
     #[br(count = unnamed_at_0x140b27ea5 as usize)]
@@ -172,28 +178,36 @@ pub struct BuildAiModule {
     pub unnamed_at_0x140b27738: u32,
     /// unnamed in the binary
     /// read at 0x140b277d5 into a local (local_220)
-    pub unnamed_at_0x140b277d5: u32,
+    #[br(temp)]
+    #[bw(try_calc = u32::try_from(unnamed_at_0x140b27877.len()))]
+    unnamed_at_0x140b277d5: u32,
     /// unnamed in the binary
     /// read at 0x140b27877
     #[br(count = unnamed_at_0x140b277d5 as usize)]
     pub unnamed_at_0x140b27877: Vec<u8>,
     /// unnamed in the binary
     /// read at 0x140b27901 into a local (local_220)
-    pub unnamed_at_0x140b27901: u32,
+    #[br(temp)]
+    #[bw(try_calc = u32::try_from(unnamed_at_0x140b2797d.len()))]
+    unnamed_at_0x140b27901: u32,
     /// unnamed in the binary
     /// read at 0x140b2797d
     #[br(count = unnamed_at_0x140b27901 as usize)]
     pub unnamed_at_0x140b2797d: Vec<u8>,
     /// unnamed in the binary
     /// read at 0x140b27a07 into a local (local_220)
-    pub unnamed_at_0x140b27a07: u32,
+    #[br(temp)]
+    #[bw(try_calc = u32::try_from(unnamed_at_0x140b27a83.len()))]
+    unnamed_at_0x140b27a07: u32,
     /// unnamed in the binary
     /// read at 0x140b27a83
     #[br(count = unnamed_at_0x140b27a07 as usize)]
     pub unnamed_at_0x140b27a83: Vec<u8>,
     /// unnamed in the binary
     /// read at 0x140b27b0d into a local (local_220)
-    pub unnamed_at_0x140b27b0d: u32,
+    #[br(temp)]
+    #[bw(try_calc = u32::try_from(unnamed_at_0x140b27b89.len()))]
+    unnamed_at_0x140b27b0d: u32,
     /// unnamed in the binary
     /// read at 0x140b27b89
     #[br(count = unnamed_at_0x140b27b0d as usize)]
@@ -205,7 +219,9 @@ pub struct BuildAiModule {
     pub unnamed_0x578: u32,
     /// game: `AiMarker1`
     /// read at 0x140b27d11
-    pub ai_marker1: u32,
+    #[br(temp)]
+    #[bw(try_calc = u32::try_from(unnamed_list_at_0x140b27df1.len()))]
+    ai_marker1: u32,
     /// unnamed in the binary
     /// a loop of 29 reads; unnamed in the binary
     #[br(count = ai_marker1 as usize)]
@@ -267,7 +283,9 @@ impl Default for TribeBuildAiModule {
 pub struct ConstructionAiModuleEntry1 {
     /// unnamed in the binary
     /// read at 0x140b3423c into a local (local_2f8)
-    pub unnamed_at_0x140b3423c: u32,
+    #[br(temp)]
+    #[bw(try_calc = u32::try_from(unnamed_at_0x140b342f8.len()))]
+    unnamed_at_0x140b3423c: u32,
     /// unnamed in the binary
     /// read at 0x140b342f8
     #[br(count = unnamed_at_0x140b3423c as usize)]
@@ -319,7 +337,9 @@ pub struct ConstructionAiModuleEntry1 {
 pub struct ConstructionAiModuleEntry2 {
     /// unnamed in the binary
     /// read at 0x140b34fcc into a local (local_2f8)
-    pub unnamed_at_0x140b34fcc: u32,
+    #[br(temp)]
+    #[bw(try_calc = u32::try_from(unnamed_at_0x140b35088.len()))]
+    unnamed_at_0x140b34fcc: u32,
     /// unnamed in the binary
     /// read at 0x140b35088
     #[br(count = unnamed_at_0x140b34fcc as usize)]
@@ -375,10 +395,14 @@ pub struct ConstructionAiModule {
     pub unknown_before_unnamed_0xb0: [u8; 2],
     /// unnamed in the binary
     /// read at 0x140b33d43
-    pub unnamed_0xb0: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(unnamed_list_at_0x140b3423c.len()))]
+    unnamed_0xb0: i32,
     /// unnamed in the binary
     /// read at 0x140b33de2 into a local (local_2f8)
-    pub unnamed_at_0x140b33de2: u32,
+    #[br(temp)]
+    #[bw(try_calc = u32::try_from(unnamed_at_0x140b33e90.len()))]
+    unnamed_at_0x140b33de2: u32,
     /// unnamed in the binary
     /// read at 0x140b33e90
     #[br(count = unnamed_at_0x140b33de2 as usize)]
@@ -409,7 +433,9 @@ pub struct ConstructionAiModule {
     pub unknown_before_unnamed_0x148: [u8; 2],
     /// unnamed in the binary
     /// read at 0x140b34f08
-    pub unnamed_0x148: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(unnamed_list_at_0x140b34fcc.len()))]
+    unnamed_0x148: i32,
     /// unnamed in the binary
     /// a loop of 15 reads; unnamed in the binary
     #[br(count = unnamed_0x148.max(0) as usize)]
@@ -553,7 +579,9 @@ pub struct Unnamed140c6d5d0 {
     pub unknown_before_unnamed_at_0x140c6d71c: [u8; 2],
     /// unnamed in the binary
     /// read at 0x140c6d71c into a local (local_68)
-    pub unnamed_at_0x140c6d71c: u32,
+    #[br(temp)]
+    #[bw(try_calc = u32::try_from(unnamed_at_0x140c6d888.len()))]
+    unnamed_at_0x140c6d71c: u32,
     /// unnamed in the binary
     /// read at 0x140c6d888 into a local (local_64)
     #[br(count = unnamed_at_0x140c6d71c as usize)]
@@ -707,21 +735,27 @@ pub struct TribeStrategyAiState {
     pub ai_std_string: AiStdString,
     /// unnamed in the binary
     /// read at 0x140ba7142 into a local (local_68)
-    pub unnamed_at_0x140ba7142: u32,
+    #[br(temp)]
+    #[bw(try_calc = u32::try_from(unnamed_at_0x140ba71cd.len()))]
+    unnamed_at_0x140ba7142: u32,
     /// unnamed in the binary
     /// read at 0x140ba71cd into a local (local_64)
     #[br(count = unnamed_at_0x140ba7142 as usize)]
     pub unnamed_at_0x140ba71cd: Vec<u32>,
     /// unnamed in the binary
     /// read at 0x140ba728a into a local (local_68)
-    pub unnamed_at_0x140ba728a: u32,
+    #[br(temp)]
+    #[bw(try_calc = u32::try_from(unnamed_at_0x140ba731b.len()))]
+    unnamed_at_0x140ba728a: u32,
     /// unnamed in the binary
     /// read at 0x140ba731b into a local (local_64)
     #[br(count = unnamed_at_0x140ba728a as usize)]
     pub unnamed_at_0x140ba731b: Vec<u32>,
     /// unnamed in the binary
     /// read at 0x140ba73d8 into a local (local_68)
-    pub unnamed_at_0x140ba73d8: u32,
+    #[br(temp)]
+    #[bw(try_calc = u32::try_from(unnamed_at_0x140ba746b.len()))]
+    unnamed_at_0x140ba73d8: u32,
     /// unnamed in the binary
     /// read at 0x140ba746b into a local (local_64)
     #[br(count = unnamed_at_0x140ba73d8 as usize)]

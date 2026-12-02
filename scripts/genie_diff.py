@@ -7,7 +7,8 @@ Usage:
 
 Sorts every difference, field by field, into the kinds AGENT.md documents (version gates,
 `unknown_before_*` fields, genie's magics and asserts removed, `ver`/`build` passed down,
-fixed counts read into arrays or asserted on write, `aoe2rec:` notes) and prints the rest.
+fixed counts read into arrays or asserted on write, counts computed on write,
+`aoe2rec:` notes) and prints the rest.
 Exits with 1 when something is unexplained.
 """
 
@@ -126,6 +127,16 @@ def without_len_assert(ours):
     return {**ours, "attrs": attrs} if len(attrs) < len(ours["attrs"]) else None
 
 
+def without_computed_count(ours):
+    """Our field without `br(temp)` and the write's `try_calc` from a list's length, or None
+    when it is not such a count."""
+    calc = re.compile(r"bw\(try_calc = \w+::try_from\(.*\.len\(\)\)\)")
+    attrs = [a for a in ours["attrs"] if a != "br(temp)" and not calc.fullmatch(a)]
+    if len(attrs) != len(ours["attrs"]) - 2:
+        return None
+    return {**ours, "attrs": attrs}
+
+
 def explain(genie, ours):
     """The kind of difference between two versions of a field, or None."""
     gtype, otype = genie["type"], ours["type"]
@@ -202,6 +213,12 @@ def main():
                 or explain(theirs_f, asserted)
             ):
                 kinds["fixed count asserted on write"] += 1
+            elif (computed := without_computed_count(field)) and (
+                computed["type"] == theirs_f["type"]
+                and computed["attrs"] == theirs_f["attrs"]
+                or explain(theirs_f, computed)
+            ):
+                kinds["count computed on write"] += 1
             else:
                 rest.append(
                     f"{name}.{fname}:\n    genie {theirs_f['type']} {theirs_f['attrs']}"

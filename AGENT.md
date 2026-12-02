@@ -417,6 +417,10 @@ can even apply to them is open, and the use is being discussed with genie's auth
     the operations and `LenString*` already do, so it is computed from the `Vec` on write.
     That removes those count fields from the public structs. Where a count is also used
     otherwise (several lists, a gate), assert on write instead.
+    In progress (2026-12-02): the 172 plain ones are done (an integer count field used only
+    as one ungated `Vec`'s `count = n as usize` or `n.max(0) as usize`); `genie_diff.py`
+    counts them as "count computed on write". The full corpus still round-trips (14050), so
+    no such count is negative there.
 - Test the 010 templates in 010 Editor.
 - Headers that do not read (full corpus): 60.1, 61.5 and 62.0 (one each; the layout starts
   at 63; see the 61.5/62.0 note under "World layout"); 68.9 in `TribeCombatObjectEntry1`

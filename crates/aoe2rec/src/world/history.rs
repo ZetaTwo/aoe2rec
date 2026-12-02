@@ -49,7 +49,9 @@ pub struct History {
     pub unknown_before_number_of_entries: [u8; 1],
     /// game: `number_of_entries`
     /// read at 0x141561160
-    pub number_of_entries: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(history.len()))]
+    number_of_entries: i32,
     /// game: `number_of_events`
     /// read at 0x1415612f0
     pub number_of_events: i32,

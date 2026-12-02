@@ -294,7 +294,9 @@ pub struct TribeInformationAiState {
     pub unnamed_0x104e4: u32,
     /// unnamed in the binary
     /// read at 0x140b4d18d into a local (local_38c)
-    pub unnamed_at_0x140b4d18d: u32,
+    #[br(temp)]
+    #[bw(try_calc = u32::try_from(unnamed_at_0x140b4d255.len()))]
+    unnamed_at_0x140b4d18d: u32,
     /// unnamed in the binary
     /// read into (longlong)puVar23+uVar24*4+0x4e4
     #[br(count = unnamed_at_0x140b4d18d as usize)]
@@ -317,7 +319,9 @@ pub struct TribeInformationAiState {
     pub unnamed_at_0x140b4dab6: u32,
     /// unnamed in the binary
     /// read at 0x140b4db06 into a local (local_380)
-    pub unnamed_at_0x140b4db06: u32,
+    #[br(temp)]
+    #[bw(try_calc = u32::try_from(unnamed_list_at_0x140b4dd9c.len()))]
+    unnamed_at_0x140b4db06: u32,
     /// unnamed in the binary
     /// a marker the game checks
     pub marker: [u8; 2],
@@ -328,7 +332,9 @@ pub struct TribeInformationAiState {
     #[serde(skip_serializing)]
     pub unknown_before_count_192fc: [u8; 2],
     /// the count read into +0x192fc of the information module: the records read next, 16 bytes each
-    pub count_192fc: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(unnamed_at_0x140b4e9d2.len()))]
+    count_192fc: i32,
     /// unnamed in the binary
     /// read into (longlong)local_3548*0x10+puVar23\[0x3260\]
     #[br(count = count_192fc.max(0) as usize)]
@@ -341,7 +347,9 @@ pub struct TribeInformationAiState {
     #[serde(skip_serializing)]
     pub unknown_before_count_326e: [u8; 2],
     /// the count read into puVar23\[0x326e\]: the 40-byte records read next
-    pub count_326e: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(unnamed_at_0x140b4f91e.len()))]
+    count_326e: i32,
     /// unnamed in the binary
     /// read into local_3538\[0x326f\]+(longlong)local_3548*0x28
     #[br(count = count_326e.max(0) as usize)]
@@ -349,42 +357,54 @@ pub struct TribeInformationAiState {
     pub unnamed_at_0x140b4f91e: Vec<[u8; 40]>,
     /// unnamed in the binary
     /// read at 0x140b4fb04 into a local (local_39c)
-    pub unnamed_at_0x140b4fb04: u32,
+    #[br(temp)]
+    #[bw(try_calc = u32::try_from(unnamed_at_0x140b4fb61.len()))]
+    unnamed_at_0x140b4fb04: u32,
     /// unnamed in the binary
     /// read at 0x140b4fb61 into a local (local_3a8)
     #[br(count = unnamed_at_0x140b4fb04 as usize)]
     pub unnamed_at_0x140b4fb61: Vec<u32>,
     /// unnamed in the binary
     /// read at 0x140b4fbf3 into a local (local_39c)
-    pub unnamed_at_0x140b4fbf3: u32,
+    #[br(temp)]
+    #[bw(try_calc = u32::try_from(unnamed_at_0x140b4fc50.len()))]
+    unnamed_at_0x140b4fbf3: u32,
     /// unnamed in the binary
     /// read at 0x140b4fc50 into a local (local_3a8)
     #[br(count = unnamed_at_0x140b4fbf3 as usize)]
     pub unnamed_at_0x140b4fc50: Vec<u32>,
     /// unnamed in the binary
     /// read at 0x140b4fce2 into a local (local_39c)
-    pub unnamed_at_0x140b4fce2: u32,
+    #[br(temp)]
+    #[bw(try_calc = u32::try_from(unnamed_at_0x140b4fd4e.len()))]
+    unnamed_at_0x140b4fce2: u32,
     /// unnamed in the binary
     /// read at 0x140b4fd4e into a local (local_3a8)
     #[br(count = unnamed_at_0x140b4fce2 as usize)]
     pub unnamed_at_0x140b4fd4e: Vec<u32>,
     /// unnamed in the binary
     /// read at 0x140b4fde0 into a local (local_39c)
-    pub unnamed_at_0x140b4fde0: u32,
+    #[br(temp)]
+    #[bw(try_calc = u32::try_from(unnamed_at_0x140b4fe40.len()))]
+    unnamed_at_0x140b4fde0: u32,
     /// unnamed in the binary
     /// read at 0x140b4fe40 into a local (local_3a8)
     #[br(count = unnamed_at_0x140b4fde0 as usize)]
     pub unnamed_at_0x140b4fe40: Vec<u32>,
     /// unnamed in the binary
     /// read at 0x140b4fed2 into a local (local_39c)
-    pub unnamed_at_0x140b4fed2: u32,
+    #[br(temp)]
+    #[bw(try_calc = u32::try_from(unnamed_at_0x140b4ff2f.len()))]
+    unnamed_at_0x140b4fed2: u32,
     /// unnamed in the binary
     /// read at 0x140b4ff2f into a local (local_3a8)
     #[br(count = unnamed_at_0x140b4fed2 as usize)]
     pub unnamed_at_0x140b4ff2f: Vec<u32>,
     /// unnamed in the binary
     /// read at 0x140b4ffc1 into a local (local_39c)
-    pub unnamed_at_0x140b4ffc1: u32,
+    #[br(temp)]
+    #[bw(try_calc = u32::try_from(unnamed_at_0x140b5001e.len()))]
+    unnamed_at_0x140b4ffc1: u32,
     /// unnamed in the binary
     /// read at 0x140b5001e into a local (local_3a8)
     #[br(count = unnamed_at_0x140b4ffc1 as usize)]
@@ -419,7 +439,9 @@ pub struct TribeInformationAiState {
     pub unnamed_at_0x140b504c6: u32,
     /// unnamed in the binary
     /// read at 0x140b5050a into a local (local_3a8)
-    pub unnamed_at_0x140b5050a: u32,
+    #[br(temp)]
+    #[bw(try_calc = u32::try_from(unnamed_at_0x140b5054c.len()))]
+    unnamed_at_0x140b5050a: u32,
     /// unnamed in the binary
     /// read at 0x140b5054c
     #[br(count = unnamed_at_0x140b5050a as usize)]
@@ -502,14 +524,18 @@ pub struct TribeInformationAiState {
     pub unknown_before_unnamed_at_0x140b51b9f: [u8; 2],
     /// unnamed in the binary
     /// read at 0x140b51b9f into a local (local_388)
-    pub unnamed_at_0x140b51b9f: u32,
+    #[br(temp)]
+    #[bw(try_calc = u32::try_from(unnamed_list_at_0x140b51c1a.len()))]
+    unnamed_at_0x140b51b9f: u32,
     /// unnamed in the binary
     /// a loop of 7 reads; unnamed in the binary
     #[br(count = unnamed_at_0x140b51b9f as usize)]
     pub unnamed_list_at_0x140b51c1a: Vec<TribeInformationAiStateEntry10>,
     /// unnamed in the binary
     /// read at 0x140b51e53 into a local (local_390)
-    pub unnamed_at_0x140b51e53: u16,
+    #[br(temp)]
+    #[bw(try_calc = u16::try_from(unnamed_list_at_0x140b51eae.len()))]
+    unnamed_at_0x140b51e53: u16,
     /// unnamed in the binary
     /// a loop of 2 reads; unnamed in the binary
     #[br(count = unnamed_at_0x140b51e53 as usize)]
@@ -524,7 +550,9 @@ pub struct TribeInformationAiState {
     pub unnamed_at_0x140b51fe1: Vec<u32>,
     /// unnamed in the binary
     /// read at 0x140b52045 into a local (local_37c)
-    pub unnamed_at_0x140b52045: u32,
+    #[br(temp)]
+    #[bw(try_calc = u32::try_from(unnamed_list_at_0x140b520bc.len()))]
+    unnamed_at_0x140b52045: u32,
     /// unnamed in the binary
     /// a loop of 3 reads; unnamed in the binary
     #[br(count = unnamed_at_0x140b52045 as usize)]
@@ -540,7 +568,6 @@ impl Default for TribeInformationAiState {
             unknown_before_unnamed_0x4e0: *b"\x10\x0a",
             unnamed_0x4e0: Default::default(),
             unnamed_0x104e4: Default::default(),
-            unnamed_at_0x140b4d18d: Default::default(),
             unnamed_at_0x140b4d255: Default::default(),
             unnamed_list_at_0x140b4d3e2: Default::default(),
             unknown_before_unnamed_list_at_0x140b4d74e: *b"\xa0\x0a",
@@ -548,28 +575,19 @@ impl Default for TribeInformationAiState {
             map_width: Default::default(),
             map_height: Default::default(),
             unnamed_at_0x140b4dab6: Default::default(),
-            unnamed_at_0x140b4db06: Default::default(),
             marker: *b"\xa0\x0a",
             unnamed_list_at_0x140b4dd9c: Default::default(),
             unknown_before_count_192fc: *b"\xa0\x0a",
-            count_192fc: Default::default(),
             unnamed_at_0x140b4e9d2: Default::default(),
             unknown_before_unnamed_list_at_0x140b4ebdb: *b"\xa0\x0a",
             unnamed_list_at_0x140b4ebdb: Default::default(),
             unknown_before_count_326e: *b"\xa0\x0a",
-            count_326e: Default::default(),
             unnamed_at_0x140b4f91e: Default::default(),
-            unnamed_at_0x140b4fb04: Default::default(),
             unnamed_at_0x140b4fb61: Default::default(),
-            unnamed_at_0x140b4fbf3: Default::default(),
             unnamed_at_0x140b4fc50: Default::default(),
-            unnamed_at_0x140b4fce2: Default::default(),
             unnamed_at_0x140b4fd4e: Default::default(),
-            unnamed_at_0x140b4fde0: Default::default(),
             unnamed_at_0x140b4fe40: Default::default(),
-            unnamed_at_0x140b4fed2: Default::default(),
             unnamed_at_0x140b4ff2f: Default::default(),
-            unnamed_at_0x140b4ffc1: Default::default(),
             unnamed_at_0x140b5001e: Default::default(),
             unknown_before_unnamed_at_0x140b5017a: *b"\xa0\x0a",
             unnamed_at_0x140b5017a: vec![Default::default(); 9000],
@@ -579,7 +597,6 @@ impl Default for TribeInformationAiState {
             unnamed_at_0x140b502e8: Default::default(),
             unnamed_at_0x140b50326: Default::default(),
             unnamed_at_0x140b504c6: Default::default(),
-            unnamed_at_0x140b5050a: Default::default(),
             unnamed_at_0x140b5054c: Default::default(),
             quadrant_scores: Default::default(),
             unknown_before_list_counts: *b"\xa0\x0a",
@@ -608,13 +625,10 @@ impl Default for TribeInformationAiState {
             unnamed_at_0x140b51967: Default::default(),
             unnamed_at_0x140b51a6f: Default::default(),
             unknown_before_unnamed_at_0x140b51b9f: *b"\xa0\x0a",
-            unnamed_at_0x140b51b9f: Default::default(),
             unnamed_list_at_0x140b51c1a: Default::default(),
-            unnamed_at_0x140b51e53: Default::default(),
             unnamed_list_at_0x140b51eae: Default::default(),
             unnamed140c697e0: Default::default(),
             unnamed_at_0x140b51fe1: Default::default(),
-            unnamed_at_0x140b52045: Default::default(),
             unnamed_list_at_0x140b520bc: Default::default(),
             end_marker: *b"\x20\x0a",
         }

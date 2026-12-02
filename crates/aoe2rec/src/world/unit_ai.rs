@@ -124,7 +124,9 @@ pub struct UnitAiModule {
     pub last_world_position_value: [u8; 16],
     /// game: `numberOrders`
     /// read at 0x140c51649
-    pub number_orders: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(temp_order.len()))]
+    number_orders: i32,
     /// game: `tempOrder`
     /// read at 0x140c517ec
     #[br(count = number_orders.max(0) as usize)]
@@ -132,14 +134,18 @@ pub struct UnitAiModule {
     pub temp_order: Vec<[u8; 52]>,
     /// game: `numberNotifies`
     /// read at 0x140c519a5
-    pub number_notifies: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(temp_notify.len()))]
+    number_notifies: i32,
     /// game: `tempNotify`
     /// read at 0x140c51dc4
     #[br(count = number_notifies.max(0) as usize)]
     pub temp_notify: Vec<[u8; 24]>,
     /// game: `numberUnits`
     /// read at 0x140c51e59
-    pub number_units: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(temp_int.len()))]
+    number_units: i32,
     /// game: `tempInt`
     /// read at 0x140c520a0
     #[br(count = number_units.max(0) as usize)]
@@ -176,7 +182,9 @@ pub struct UnitAiModule {
     pub patrol_current_waypoint: i32,
     /// game: `ohCount`
     /// read at 0x140c52d0a
-    pub oh_count: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(oh.len()))]
+    oh_count: i32,
     /// a loop of 7 reads; named after its count `oh_count`
     #[br(count = oh_count.max(0) as usize)]
     pub oh: Vec<UnitAiModuleEntry1>,
@@ -188,7 +196,9 @@ pub struct UnitAiModule {
     pub randomized_retarget_timer: u32,
     /// game: `mNumberRetargetEntries`
     /// read at 0x140c53520 into the temporary `tempInt`; named by the save's write in the same place (0x140c5f900, write at 0x140c637e4)
-    pub number_retarget_entries: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(retarget_entries.len()))]
+    number_retarget_entries: i32,
     /// game: `mRetargetEntries`
     /// a loop of 2 reads; named by the save's write in the same place (0x140c5f900)
     #[br(count = number_retarget_entries.max(0) as usize)]
@@ -246,7 +256,9 @@ pub struct TribeTowerUnitAiModule {
     pub unit_ai_module: UnitAiModule,
     /// game: `buildingCommandQueueSize`
     /// read at 0x140c1e03d
-    pub building_command_queue_size: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(saved_order.len()))]
+    building_command_queue_size: i32,
     /// game: `savedOrder`
     /// read at 0x140c1e214
     #[br(count = building_command_queue_size.max(0) as usize)]
@@ -266,7 +278,9 @@ pub struct TribeBuildingUnitAiModule {
     pub unit_ai_module: UnitAiModule,
     /// game: `buildingCommandQueueSize`
     /// read at 0x140c1d47f
-    pub building_command_queue_size: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(saved_order.len()))]
+    building_command_queue_size: i32,
     /// game: `savedOrder`
     /// read at 0x140c1d674
     #[br(count = building_command_queue_size.max(0) as usize)]

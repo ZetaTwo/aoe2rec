@@ -102,7 +102,9 @@ pub struct RgeVictoryConditions {
     pub version: f32,
     /// game: `list_num`
     /// read at 0x1414e664a; named by the save's write in the same place (0x1414f00b0, write at 0x1414f02bd)
-    pub list_num: u32,
+    #[br(temp)]
+    #[bw(try_calc = u32::try_from(list.len()))]
+    list_num: u32,
     /// game: `victory`
     /// read at 0x1414e66f4; named by the save's write in the same place (0x1414f00b0, write at 0x1414f0451)
     pub victory: u8,
@@ -114,7 +116,9 @@ pub struct RgeVictoryConditions {
     pub temp0: u32,
     /// game: `point_list_num`
     /// read at 0x1414e7557; named by the save's write in the same place (0x1414f00b0, write at 0x1414f1f70)
-    pub point_list_num: u32,
+    #[br(temp)]
+    #[bw(try_calc = u32::try_from(point_temp.len()))]
+    point_list_num: u32,
     /// game: `starting_points`
     /// read at 0x1414e760f; named by the save's write in the same place (0x1414f00b0, write at 0x1414f2125)
     pub starting_points: u32,
@@ -131,11 +135,9 @@ impl Default for RgeVictoryConditions {
     fn default() -> Self {
         Self {
             version: 2.1,
-            list_num: Default::default(),
             victory: Default::default(),
             list: Default::default(),
             temp0: Default::default(),
-            point_list_num: Default::default(),
             starting_points: Default::default(),
             starting_group: Default::default(),
             point_temp: Default::default(),
@@ -231,13 +233,19 @@ pub struct BaseScenarioEntry2 {
 pub struct BaseScenarioEntry3 {
     /// game: `&buildListFileSize`
     /// helper 0x140a91060
-    pub build_list_file_size: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(build_list_file_data.len()))]
+    build_list_file_size: i32,
     /// game: `&cityPlanFileSize`
     /// helper 0x140a91060
-    pub city_plan_file_size: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(city_plan_file_data.len()))]
+    city_plan_file_size: i32,
     /// game: `&aiRulesFileSize`
     /// helper 0x140a91060
-    pub ai_rules_file_size: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(ai_rules_file_data.len()))]
+    ai_rules_file_size: i32,
     /// game: `&mBuildListFileData[i][0]`
     /// helper 0x140c9ea30; named by the save's write in the same place (0x140cac1b0, write at 0x140cb09d3)
     #[br(count = build_list_file_size.max(0) as usize)]

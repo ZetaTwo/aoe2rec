@@ -8,7 +8,9 @@ use serde::Serialize;
 #[brw(little)]
 pub struct AiString {
     /// the string's length: the next read takes that many bytes
-    pub length: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(text.len()))]
+    length: i32,
     /// AIStringTable::string\[i\]: length bytes
     #[br(count = length.max(0) as usize)]
     pub text: Vec<u8>,
@@ -80,7 +82,9 @@ pub struct AiExpertEngine {
     /// HD AIExpertEngine::AIStringTable::maxStrings (int16), first of the table
     pub max_strings: u16,
     /// HD AIStringTable::numStrings (int16)
-    pub num_strings: u16,
+    #[br(temp)]
+    #[bw(try_calc = u16::try_from(strings.len()))]
+    num_strings: u16,
     /// read into a local, after the string counts and before the strings
     pub string_table_size: u32,
     /// AIStringTable::string\[i\]: a length and its bytes

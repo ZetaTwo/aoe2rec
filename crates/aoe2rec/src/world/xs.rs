@@ -185,7 +185,9 @@ pub struct BxsSyscallEntry {
     pub caller_context: i32,
     /// game: `&numberParameters`
     /// read at 0x14173aae9
-    pub number_parameters: u32,
+    #[br(temp)]
+    #[bw(try_calc = u32::try_from(xs_variable_entry.len()))]
+    number_parameters: u32,
     /// unnamed in the binary
     /// read by 0x14174c300
     #[br(count = number_parameters as usize, args { inner: (ver,) })]
@@ -238,7 +240,9 @@ pub struct BxsSymbolTableEntry1 {
 pub struct BxsSymbolTable {
     /// game: `&mHashTableSize`
     /// helper 0x140a91060
-    pub hash_table_size: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(hash_table.len()))]
+    hash_table_size: i32,
     /// game: `&mNumberSymbols`
     /// helper 0x140a91060
     pub number_symbols: i32,
@@ -303,7 +307,9 @@ pub struct BxsSyscallModule {
     pub xs_syscall_entry_version: Option<Box<XsSyscallEntryVersion>>,
     /// game: `&numberSyscalls`
     /// read at 0x1417408b1
-    pub number_syscalls: u32,
+    #[br(temp)]
+    #[bw(try_calc = u32::try_from(bxs_syscall_entry.len()))]
+    number_syscalls: u32,
     /// unnamed in the binary
     /// read by 0x141739d30
     #[br(count = number_syscalls as usize, args { inner: (ver,) })]
@@ -350,7 +356,9 @@ pub struct XsFileEntry {
     pub source: Option<Vec<u8>>,
     /// game: `&numberSourceLines`
     /// read at 0x1416f19f2
-    pub number_source_lines: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(source_lines.len()))]
+    number_source_lines: i32,
     /// game: `(int32_t*)mSourceLines`
     /// helper 0x140c68f90
     #[br(count = number_source_lines.max(0) as usize)]
@@ -368,7 +376,9 @@ pub struct BxsSource {
     pub version: u32,
     /// game: `&numberFiles`
     /// read at 0x14172bf6e
-    pub number_files: u32,
+    #[br(temp)]
+    #[bw(try_calc = u32::try_from(xs_file_entry.len()))]
+    number_files: u32,
     /// unnamed in the binary
     /// read by 0x1416f0f00
     #[br(count = number_files as usize, args { inner: (ver,) })]
@@ -379,7 +389,9 @@ pub struct BxsSource {
     pub bxs_symbol_table: BxsSymbolTable,
     /// game: `&mCodeSize`
     /// helper 0x140a91060
-    pub code_size: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(code.len()))]
+    code_size: i32,
     /// game: `mCode`
     /// helper 0x1417293a0
     #[br(count = code_size.max(0) as usize)]
@@ -446,7 +458,9 @@ pub struct BxsRuleEntry {
     pub run_immediately: u8,
     /// game: `&numberGroups`
     /// read at 0x14170b7bc
-    pub number_groups: u32,
+    #[br(temp)]
+    #[bw(try_calc = u32::try_from(groups.len()))]
+    number_groups: u32,
     /// game: `(int32_t*)mGroups`
     /// helper 0x140c68f90
     #[br(count = number_groups as usize)]
@@ -470,7 +484,9 @@ pub struct BxsRuleGroupEntry {
     pub active: u8,
     /// game: `&numberRules`
     /// read at 0x14170c317
-    pub number_rules: u32,
+    #[br(temp)]
+    #[bw(try_calc = u32::try_from(rules.len()))]
+    number_rules: u32,
     /// game: `(int32_t*)mRules`
     /// helper 0x140c68f90
     #[br(count = number_rules as usize)]
@@ -496,21 +512,27 @@ pub struct BxsRuleModule {
     pub xs_rule_entry_version2: XsRuleEntryVersion2,
     /// game: `&numberRules`
     /// read at 0x141712614
-    pub number_rules: u32,
+    #[br(temp)]
+    #[bw(try_calc = u32::try_from(bxs_rule_entry.len()))]
+    number_rules: u32,
     /// unnamed in the binary
     /// read by 0x14170a7e0
     #[br(count = number_rules as usize, args { inner: (ver,) })]
     pub bxs_rule_entry: Vec<BxsRuleEntry>,
     /// game: `&numberSortedRules`
     /// read at 0x1417129ff
-    pub number_sorted_rules: u32,
+    #[br(temp)]
+    #[bw(try_calc = u32::try_from(rule_id.len()))]
+    number_sorted_rules: u32,
     /// game: `&ruleID`
     /// read at 0x141712ddb
     #[br(count = number_sorted_rules as usize)]
     pub rule_id: Vec<u32>,
     /// game: `&numberRuleGroups`
     /// read at 0x141712fa8
-    pub number_rule_groups: u32,
+    #[br(temp)]
+    #[bw(try_calc = u32::try_from(bxs_rule_group_entry.len()))]
+    number_rule_groups: u32,
     /// unnamed in the binary
     /// read by 0x14170bcb0
     #[br(count = number_rule_groups as usize, args { inner: (ver,) })]
@@ -549,7 +571,9 @@ pub struct BxsFunctionEntry {
     pub number_parameters: u8,
     /// game: `&numberVariables`
     /// read at 0x1416fc4f8
-    pub number_variables: u32,
+    #[br(temp)]
+    #[bw(try_calc = u32::try_from(xs_variable_entry.len()))]
+    number_variables: u32,
     /// unnamed in the binary
     /// read by 0x14174c300
     #[br(count = number_variables as usize, args { inner: (ver,) })]
@@ -573,7 +597,9 @@ pub struct BxsUserClassEntry {
     pub symbol_id: i32,
     /// game: `&numberVariables`
     /// read at 0x141748fa6
-    pub number_variables: u32,
+    #[br(temp)]
+    #[bw(try_calc = u32::try_from(xs_variable_entry.len()))]
+    number_variables: u32,
     /// unnamed in the binary
     /// read by 0x14174c300
     #[br(count = number_variables as usize, args { inner: (ver,) })]
@@ -676,7 +702,9 @@ pub struct BxsDataEntry2 {
 pub struct BxsDataEntry3 {
     /// game: `&length2`
     /// helper 0x140a91060
-    pub length2: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(array_get_data.len()))]
+    length2: i32,
     /// game: `array->getData()`
     /// helper 0x140c68f90
     #[br(count = length2.max(0) as usize)]
@@ -689,7 +717,9 @@ pub struct BxsDataEntry3 {
 pub struct BxsDataEntry4 {
     /// game: `&length2`
     /// helper 0x140a91060
-    pub length2: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(array_get_data.len()))]
+    length2: i32,
     /// game: `array->getData()`
     /// helper 0x1416c35e0
     #[br(count = length2.max(0) as usize)]
@@ -702,7 +732,9 @@ pub struct BxsDataEntry4 {
 pub struct BxsDataEntry5 {
     /// game: `&length2`
     /// helper 0x140a91060
-    pub length2: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(array_get_data.len()))]
+    length2: i32,
     /// game: `array->getData()`
     /// helper 0x1416c3960
     #[br(count = length2.max(0) as usize)]
@@ -747,7 +779,9 @@ pub struct BxsDataEntry8 {
     pub size: i32,
     /// game: `&length`
     /// helper 0x140a91060
-    pub length: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(user_heap.len()))]
+    length: i32,
     /// game: `&refCount`
     /// helper 0x140a91060
     pub ref_count: i32,
@@ -778,49 +812,63 @@ pub struct BxsData {
     pub name: SigString,
     /// game: `&numberFunctions`
     /// read at 0x1416dc2fc
-    pub number_functions: u32,
+    #[br(temp)]
+    #[bw(try_calc = u32::try_from(bxs_function_entry.len()))]
+    number_functions: u32,
     /// unnamed in the binary
     /// read by 0x1416fb1d0
     #[br(count = number_functions as usize, args { inner: (ver,) })]
     pub bxs_function_entry: Vec<BxsFunctionEntry>,
     /// game: `&numberVariables`
     /// read at 0x1416dc654
-    pub number_variables: u32,
+    #[br(temp)]
+    #[bw(try_calc = u32::try_from(xs_variable_entry.len()))]
+    number_variables: u32,
     /// unnamed in the binary
     /// read by 0x14174c300
     #[br(count = number_variables as usize, args { inner: (ver,) })]
     pub xs_variable_entry: Vec<XsVariableEntry>,
     /// game: `&numberExportedVariables`
     /// read at 0x1416dcb3b
-    pub number_exported_variables: u32,
+    #[br(temp)]
+    #[bw(try_calc = u32::try_from(exported_variables.len()))]
+    number_exported_variables: u32,
     /// game: `(int32_t*)mExportedVariables`
     /// helper 0x140c68f90
     #[br(count = number_exported_variables as usize)]
     pub exported_variables: Vec<i32>,
     /// game: `&numberUserClasses`
     /// helper 0x140a91060
-    pub number_user_classes: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(bxs_user_class_entry.len()))]
+    number_user_classes: i32,
     /// unnamed in the binary
     /// read by 0x141748b30
     #[br(count = number_user_classes.max(0) as usize, args { inner: (ver,) })]
     pub bxs_user_class_entry: Vec<BxsUserClassEntry>,
     /// game: `&numberEvents`
     /// helper 0x140a91060
-    pub number_events: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(bxs_event.len()))]
+    number_events: i32,
     /// unnamed in the binary
     /// read by 0x1416e2ab0
     #[br(count = number_events.max(0) as usize, args { inner: (ver,) })]
     pub bxs_event: Vec<BxsEvent>,
     /// game: `&stackSize`
     /// helper 0x140a91060
-    pub stack_size: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(stack.len()))]
+    stack_size: i32,
     /// game: `(int32_t*)mStack`
     /// helper 0x140c68f90
     #[br(count = stack_size.max(0) as usize)]
     pub stack: Vec<i32>,
     /// game: `&heapSize`
     /// helper 0x140a91060
-    pub heap_size: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(heap.len()))]
+    heap_size: i32,
     /// game: `(BYTE*)mHeap`
     /// helper 0x140c94660
     #[br(count = heap_size.max(0) as usize)]
@@ -833,7 +881,9 @@ pub struct BxsData {
     pub main_function_id: i32,
     /// game: `&callStackSize`
     /// helper 0x140a91060
-    pub call_stack_size: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(xs_activation_record.len()))]
+    call_stack_size: i32,
     /// unnamed in the binary
     /// read by 0x1416b25b0
     #[br(count = call_stack_size.max(0) as usize, args { inner: (ver,) })]
@@ -855,7 +905,9 @@ pub struct BxsData {
     pub infinite_recursion_limit: i32,
     /// game: `&numberBreakpoints`
     /// helper 0x140a91060
-    pub number_breakpoints: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(bxs_breakpoint.len()))]
+    number_breakpoints: i32,
     /// unnamed in the binary
     /// read by 0x1416db640
     #[br(count = number_breakpoints.max(0) as usize, args { inner: (ver,) })]
@@ -986,7 +1038,9 @@ pub struct BxsRuntime {
     pub bxs_source: BxsSource,
     /// game: `&numDatas`
     /// read at 0x14171d0b5
-    pub num_datas: u32,
+    #[br(temp)]
+    #[bw(try_calc = u32::try_from(datas.len()))]
+    num_datas: u32,
     /// a loop of 2 reads; named after its count `num_datas`
     #[br(count = num_datas as usize, args { inner: (ver,) })]
     pub datas: Vec<BxsRuntimeEntry1>,

@@ -124,7 +124,9 @@ pub struct RgeStaticObject {
     pub under_attack_value: u8,
     /// game: `numberUnits`
     /// read at 0x1411a1a43
-    pub number_units: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(temp_int.len()))]
+    number_units: i32,
     /// game: `tempInt`
     /// read at 0x1411a1bf3
     #[br(count = number_units.max(0) as usize)]
@@ -212,13 +214,17 @@ pub struct RgeStaticObject {
     pub particle_instance: Option<Box<Particle>>,
     /// game: `short_val`
     /// read at 0x1411a307a
-    pub short_val_3: i16,
+    #[br(temp)]
+    #[bw(try_calc = i16::try_from(instance.len()))]
+    short_val_3: i16,
     /// read by 0x1408cb520; named by the save's write in the same place (0x1411985d0)
     #[br(count = short_val_3.max(0) as usize, args { inner: (ver,) })]
     pub instance: Vec<Particle>,
     /// game: `short_val`
     /// read at 0x1411a31fe
-    pub short_val_4: i16,
+    #[br(temp)]
+    #[bw(try_calc = i16::try_from(instance_2.len()))]
+    short_val_4: i16,
     /// read by 0x1408cb520; named by the save's write in the same place (0x1411985d0)
     #[br(count = short_val_4.max(0) as usize, args { inner: (ver,) })]
     pub instance_2: Vec<Particle>,
@@ -383,7 +389,9 @@ pub struct RgeMovingObject {
     pub attack_moving: u8,
     /// game: `numPathDatas`
     /// read at 0x14115f1d4
-    pub num_path_datas: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(temp_path_data.len()))]
+    num_path_datas: i32,
     /// read by 0x140f97360; named by the save's write in the same place (0x141159ab0)
     #[br(count = num_path_datas.max(0) as usize, args { inner: (ver,) })]
     pub temp_path_data: Vec<PathData>,
@@ -421,7 +429,9 @@ pub struct RgeMovingObject {
     pub last_move_time_value: u32,
     /// game: `nUDWV`
     /// read at 0x14116017b
-    pub nudwv: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(user_defined_waypoints.len()))]
+    nudwv: i32,
     /// game: `userDefinedWaypoints[i]`
     /// read at 0x141160360 into the temporary `tempVector`; named by the save's write in the same place (0x141159ab0, write at 0x14115c132)
     #[br(count = nudwv.max(0) as usize)]
@@ -544,7 +554,9 @@ pub struct RgeCombatObject {
     pub hit_something_valid_for_charge_attack: Option<u8>,
     /// game: `numKillRewards`
     /// read at 0x14108ab72
-    pub num_kill_rewards: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(kill_reward.len()))]
+    num_kill_rewards: i32,
     /// game: `killReward`
     /// a loop of 3 reads; named by the save's write in the same place (0x1410870e0)
     #[br(count = num_kill_rewards.max(0) as usize)]
@@ -592,7 +604,6 @@ impl Default for RgeCombatObject {
             large_object_radius: Default::default(),
             attack_count: Default::default(),
             hit_something_valid_for_charge_attack: Default::default(),
-            num_kill_rewards: Default::default(),
             kill_reward: Default::default(),
             object_trigger_flags_bits: Default::default(),
             previous_master_id: Default::default(),
@@ -759,7 +770,9 @@ pub struct TribeCombatObject {
     pub reload_stinger: f32,
     /// game: `activeStingerCount`
     /// read at 0x14122439d
-    pub active_stinger_count: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(stinger.len()))]
+    active_stinger_count: i32,
     /// game: `stinger`
     /// read at 0x141224521
     #[br(count = active_stinger_count.max(0) as usize)]
@@ -781,7 +794,9 @@ pub struct TribeCombatObject {
     pub pierce_armor_powerup: i32,
     /// game: `localResourceStoreSize`
     /// read at 0x141224c7f
-    pub local_resource_store_size: u32,
+    #[br(temp)]
+    #[bw(try_calc = u32::try_from(local_resource_store.len()))]
+    local_resource_store_size: u32,
     /// a loop of 2 reads; named after its count `local_resource_store_size`
     #[br(count = local_resource_store_size as usize)]
     pub local_resource_store: Vec<TribeCombatObjectEntry1>,
@@ -897,7 +912,9 @@ pub struct TribeBuildingObject {
     pub extra_actions: ActionList,
     /// game: `mProductionQueueSize`
     /// read at 0x1411e1528
-    pub production_queue_size: i16,
+    #[br(temp)]
+    #[bw(try_calc = i16::try_from(production_queue.len()))]
+    production_queue_size: i16,
     /// game: `mProductionQueue`
     /// a loop of 6 reads; named by the save's write in the same place (0x1411d72c0)
     #[br(count = production_queue_size.max(0) as usize, args { inner: (ver,) })]
@@ -949,14 +966,18 @@ pub struct TribeBuildingObject {
     pub livestock_summation: f32,
     /// game: `pastureLivestockCount`
     /// read at 0x1411e3dd7
-    pub pasture_livestock_count: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(livestock_id.len()))]
+    pasture_livestock_count: i32,
     /// game: `livestockId`
     /// read at 0x1411e3f2c
     #[br(count = pasture_livestock_count.max(0) as usize)]
     pub livestock_id: Vec<i32>,
     /// game: `pastureWorkerNum`
     /// read at 0x1411e3fba
-    pub pasture_worker_num: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(pasture_worker_id.len()))]
+    pasture_worker_num: i32,
     /// game: `pastureWorkerId`
     /// read at 0x1411e41fc
     #[br(count = pasture_worker_num.max(0) as usize)]
@@ -973,14 +994,18 @@ pub struct TribeBuildingObject {
     pub tribe_master_building_object: Option<Box<OwnTribeMasterBuildingObject>>,
     /// game: `attackingUnitsCount`
     /// read at 0x1411e4805
-    pub attacking_units_count: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(unit_id.len()))]
+    attacking_units_count: i32,
     /// game: `unitID`
     /// read at 0x1411e491c
     #[br(count = attacking_units_count.max(0) as usize)]
     pub unit_id: Vec<i32>,
     /// game: `localDisabledTechsSize`
     /// read at 0x1411e4ab0
-    pub local_disabled_techs_size: u32,
+    #[br(temp)]
+    #[bw(try_calc = u32::try_from(value.len()))]
+    local_disabled_techs_size: u32,
     /// game: `value`
     /// read at 0x1411e4ced
     #[br(count = local_disabled_techs_size as usize)]
@@ -1033,7 +1058,6 @@ impl Default for TribeBuildingObject {
             mupt_linked_object_references_linked_object_ids: Default::default(),
             captured_unit_count: Default::default(),
             extra_actions: Default::default(),
-            production_queue_size: Default::default(),
             production_queue: Default::default(),
             production_queue_count: Default::default(),
             production_queue_total_units: Default::default(),
@@ -1050,16 +1074,12 @@ impl Default for TribeBuildingObject {
             original_owner: Default::default(),
             temp: Default::default(),
             livestock_summation: Default::default(),
-            pasture_livestock_count: Default::default(),
             livestock_id: Default::default(),
-            pasture_worker_num: Default::default(),
             pasture_worker_id: Default::default(),
             has_open_closed_master_object: Default::default(),
             master_kind: Default::default(),
             tribe_master_building_object: Default::default(),
-            attacking_units_count: Default::default(),
             unit_id: Default::default(),
-            local_disabled_techs_size: Default::default(),
             value: Default::default(),
             local_available_units_size: Default::default(),
             value_2: Default::default(),

@@ -224,7 +224,9 @@ pub struct ParticleSystem {
     pub time: i32,
     /// game: `count`
     /// read at 0x1413bf66b
-    pub count: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(list.len()))]
+    count: i32,
     /// game: `list`
     /// a loop of 8 reads; named by the save's write in the same place (0x1413c07b0)
     #[br(count = count.max(0) as usize)]
