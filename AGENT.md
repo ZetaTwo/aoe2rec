@@ -509,7 +509,9 @@ can even apply to them is open, and the use is being discussed with genie's auth
      set's replay sizes. The base's outcome stays. A trailer after the end marker still
      marks it as a dummy (aoe2rec ignores bytes after the end marker, checked with the
      current `0xaa` padding + length + `DUMMYREC`; `aoe2rec-tools check`/`roundtrip` skip
-     such files as "no end marker"). Replaces `padBlob`'s random padding.
+     such files as "no end marker"). Replaces `padBlob`'s random padding, which stays as the
+     fallback: if the edited placeholder cannot be made (the base does not parse, an edit
+     or the write fails), the packer pads a base replay as before.
   4. Tests: here, edits round-trip and read back (civ, map, ids, no chat, size near the
      target, checkpoint times); in the packer, the zipped placeholders parse as normal
      games.
