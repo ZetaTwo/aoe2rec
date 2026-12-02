@@ -72,7 +72,7 @@ fn unwrap_custom(error: binrw::Error) -> binrw::Error {
 }
 
 #[binrw]
-#[derive(Serialize)]
+#[derive(Serialize, Debug, Clone, PartialEq)]
 pub struct Savegame {
     #[br(parse_with = read_chapters)]
     #[bw(write_with = write_chapters)]
@@ -195,7 +195,7 @@ fn read_operations(chapter_end: u32, major: u16, first_chapter: bool) -> BinResu
 /// A chapter: offsets, a compressed header and operations. Written by [`write_chapters`],
 /// which recomputes the offsets.
 #[binread]
-#[derive(Serialize)]
+#[derive(Serialize, Debug, Clone, PartialEq)]
 #[br(stream = s, import(first_chapter: bool))]
 pub struct Chapter {
     /// Absolute offset where the compressed header ends, as read.
@@ -212,7 +212,7 @@ pub struct Chapter {
 }
 
 #[binrw]
-#[derive(Serialize, Debug)]
+#[derive(Serialize, Debug, Clone, PartialEq)]
 #[br(import(kind: u32, major: u16, first: bool))]
 #[allow(clippy::large_enum_variant)]
 pub enum Operation {
@@ -301,7 +301,7 @@ pub enum Operation {
 }
 
 #[binrw]
-#[derive(Serialize, Debug)]
+#[derive(Serialize, Debug, Clone, PartialEq)]
 pub struct Leaderboard {
     pub id: u32,
     pub unknown1: [u8; 2],
@@ -313,7 +313,7 @@ pub struct Leaderboard {
 }
 
 #[binrw]
-#[derive(Serialize, Debug)]
+#[derive(Serialize, Debug, Clone, PartialEq)]
 pub struct LeaderboardPlayer {
     pub player_number: i32,
     pub rank: i32,
