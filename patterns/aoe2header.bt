@@ -1484,7 +1484,7 @@ struct RgeStaticObject {
     int16 attribute_kind_held;
     float attribute_amount_held;
     uint16 attributes_size;
-    if (if VER >= SAVE_66 { attributes_size } else { 0 } > 0) RgeStaticObjectEntry1 attributes[if VER >= SAVE_66 { attributes_size } else { 0 }] <optimize=false>;
+    if (VER >= SAVE_66 && attributes_size > 0) RgeStaticObjectEntry1 attributes[attributes_size] <optimize=false>;
     int32 worker_num;
     if (VER >= SAVE_66) byte curr_damage_percent;
     if (VER >= SAVE_66) byte damaged_lately_timer;
