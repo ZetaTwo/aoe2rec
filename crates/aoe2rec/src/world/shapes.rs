@@ -140,16 +140,25 @@ macro_rules! nul_string {
 
 nul_string!(
     /// A u8 length, then that many bytes and a NUL, also for an empty text (`AiRule`).
-    NulString8, u8, |n| { let _ = n; true }
+    NulString8,
+    u8,
+    |n| {
+        let _ = n;
+        true
+    }
 );
 nul_string!(
     /// A u32 length, then that many bytes and a NUL; nothing more when it is 0 (`BxsSymbol`).
-    NulString32, u32, |n| n > 0
+    NulString32,
+    u32,
+    |n| n > 0
 );
 nul_string!(
     /// An i32 length, then that many bytes and a NUL; nothing more when it is not positive
     /// (`XsFileEntry`).
-    NulStringI32, i32, |n| n > 0
+    NulStringI32,
+    i32,
+    |n| n > 0
 );
 
 /// A u32 count, then that many values (158041: `0x140d46ce0`, a `vector<int64_t>`).
