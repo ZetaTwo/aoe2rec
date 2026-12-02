@@ -420,7 +420,11 @@ can even apply to them is open, and the use is being discussed with genie's auth
     In progress (2026-12-02): the 172 plain ones are done (an integer count field used only
     as one ungated `Vec`'s `count = n as usize` or `n.max(0) as usize`); `genie_diff.py`
     counts them as "count computed on write". The full corpus still round-trips (14050), so
-    no such count is negative there.
+    no such count is negative there. Then 35 gated ones: a list read only `if(n > 0)` is a
+    plain `Vec` (an empty list reads the same; `genie_diff.py`: "genie's if(count > 0) on a
+    list dropped"); a list whose count is gated (`ver >= SAVE_66`, BXS `version > 1`) takes
+    the count's gate as `Option<Vec>` and the count is computed from it, so writing needs no
+    version; `AiList.rules`/`AiGroupTable.groups` (gated on `in_use`) write 0 when absent.
 - Test the 010 templates in 010 Editor.
 - Headers that do not read (full corpus): 60.1, 61.5 and 62.0 (one each; the layout starts
   at 63; see the 61.5/62.0 note under "World layout"); 68.9 in `TribeCombatObjectEntry1`

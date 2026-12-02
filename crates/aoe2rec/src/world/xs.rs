@@ -225,11 +225,13 @@ pub struct BxsSymbol {
 pub struct BxsSymbolTableEntry1 {
     /// game: `&entryCount`
     /// read at 0x141734805
-    pub entry_count: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(bxs_symbol.len()))]
+    entry_count: i32,
     /// unnamed in the binary
     /// read by 0x141732ca0
-    #[br(if(entry_count > 0), count = entry_count.max(0) as usize, args { inner: (ver,) })]
-    pub bxs_symbol: Option<Vec<BxsSymbol>>,
+    #[br(count = entry_count.max(0) as usize, args { inner: (ver,) })]
+    pub bxs_symbol: Vec<BxsSymbol>,
 }
 
 /// Read by `FUN_141733980` (`xssymboltable.cpp`) of the build.
@@ -747,11 +749,13 @@ pub struct BxsDataEntry5 {
 pub struct BxsDataEntry6 {
     /// game: `array->getNumber()`
     /// helper 0x140a91060; read into the temporary `&count`; named by the save's write in the same place (0x1416e4fa0, write at 0x140a913c7)
-    pub array_get_number: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(temp_str.len()))]
+    array_get_number: i32,
     /// game: `&tempStr`
     /// read by 0x140ed8050, a routine of one read
-    #[br(if(array_get_number > 0), count = array_get_number.max(0) as usize)]
-    pub temp_str: Option<Vec<SigString>>,
+    #[br(count = array_get_number.max(0) as usize)]
+    pub temp_str: Vec<SigString>,
 }
 
 #[binrw]
@@ -760,11 +764,13 @@ pub struct BxsDataEntry6 {
 pub struct BxsDataEntry7 {
     /// game: `array->getNumber()`
     /// helper 0x140a91060; read into the temporary `&count`; named by the save's write in the same place (0x1416e4fa0, write at 0x140a913c7)
-    pub array_get_number: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(array_getj.len()))]
+    array_get_number: i32,
     /// game: `array->get(j)`
     /// read at 0x1416e1b7c into the temporary `tempVector`; named by the save's write in the same place (0x1416e4fa0, write at 0x1416ea960)
-    #[br(if(array_get_number > 0), count = array_get_number.max(0) as usize)]
-    pub array_getj: Option<Vec<[u8; 12]>>,
+    #[br(count = array_get_number.max(0) as usize)]
+    pub array_getj: Vec<[u8; 12]>,
 }
 
 #[binrw]
@@ -929,10 +935,11 @@ pub struct BxsData {
     pub has_output: u8,
     /// game: `mOutput.getNumber()`
     /// helper 0x140a91060; read into the temporary `&num`; named by the save's write in the same place (0x1416e4fa0, write at 0x140a913c7)
-    #[br(if(has_output == 1))]
-    pub output_get_number: Option<i32>,
+    #[br(temp, if(has_output == 1))]
+    #[bw(try_calc = output.as_ref().map(|v| i32::try_from(v.len())).transpose())]
+    output_get_number: Option<i32>,
     /// a loop of 4 reads; named after its count `output_get_number`
-    #[br(if(has_output == 1 && output_get_number.unwrap_or_default() > 0), count = output_get_number.unwrap_or_default().max(0) as usize)]
+    #[br(if(has_output == 1), count = output_get_number.unwrap_or_default().max(0) as usize)]
     pub output: Option<Vec<BxsDataEntry1>>,
     /// game: `&mOutputLineNumber`
     /// helper 0x140a91060
@@ -940,54 +947,61 @@ pub struct BxsData {
     pub output_line_number: Option<i32>,
     /// game: `mArrayInfos.getNumber()`
     /// helper 0x140a91060; read into the temporary `&length`; named by the save's write in the same place (0x1416e4fa0, write at 0x140a913c7)
-    #[br(if(version > 1))]
-    pub array_infos_get_number: Option<i32>,
+    #[br(temp, if(version > 1))]
+    #[bw(try_calc = array_infos.as_ref().map(|v| i32::try_from(v.len())).transpose())]
+    array_infos_get_number: Option<i32>,
     /// game: `mArrayInfos`
     /// a loop of 3 reads; named by the save's write in the same place (0x1416e4fa0)
-    #[br(if(version > 1 && array_infos_get_number.unwrap_or_default() > 0), count = array_infos_get_number.unwrap_or_default() as usize)]
+    #[br(if(version > 1), count = array_infos_get_number.unwrap_or_default() as usize)]
     pub array_infos: Option<Vec<BxsDataEntry2>>,
     /// game: `mIntegerArrays.getNumber()`
     /// helper 0x140a91060; read into the temporary `&length`; named by the save's write in the same place (0x1416e4fa0, write at 0x140a913c7)
-    #[br(if(version > 1))]
-    pub integer_arrays_get_number: Option<i32>,
+    #[br(temp, if(version > 1))]
+    #[bw(try_calc = integer_arrays.as_ref().map(|v| i32::try_from(v.len())).transpose())]
+    integer_arrays_get_number: Option<i32>,
     /// a loop of 2 reads; named after its count `integer_arrays_get_number`
-    #[br(if(version > 1 && integer_arrays_get_number.unwrap_or_default() > 0), count = integer_arrays_get_number.unwrap_or_default() as usize)]
+    #[br(if(version > 1), count = integer_arrays_get_number.unwrap_or_default() as usize)]
     pub integer_arrays: Option<Vec<BxsDataEntry3>>,
     /// game: `mFloatArrays.getNumber()`
     /// helper 0x140a91060; read into the temporary `&length`; named by the save's write in the same place (0x1416e4fa0, write at 0x140a913c7)
-    #[br(if(version > 1))]
-    pub float_arrays_get_number: Option<i32>,
+    #[br(temp, if(version > 1))]
+    #[bw(try_calc = float_arrays.as_ref().map(|v| i32::try_from(v.len())).transpose())]
+    float_arrays_get_number: Option<i32>,
     /// a loop of 2 reads; named after its count `float_arrays_get_number`
-    #[br(if(version > 1 && float_arrays_get_number.unwrap_or_default() > 0), count = float_arrays_get_number.unwrap_or_default() as usize)]
+    #[br(if(version > 1), count = float_arrays_get_number.unwrap_or_default() as usize)]
     pub float_arrays: Option<Vec<BxsDataEntry4>>,
     /// game: `mBoolArrays.getNumber()`
     /// helper 0x140a91060; read into the temporary `&length`; named by the save's write in the same place (0x1416e4fa0, write at 0x140a913c7)
-    #[br(if(version > 1))]
-    pub bool_arrays_get_number: Option<i32>,
+    #[br(temp, if(version > 1))]
+    #[bw(try_calc = bool_arrays.as_ref().map(|v| i32::try_from(v.len())).transpose())]
+    bool_arrays_get_number: Option<i32>,
     /// a loop of 2 reads; named after its count `bool_arrays_get_number`
-    #[br(if(version > 1 && bool_arrays_get_number.unwrap_or_default() > 0), count = bool_arrays_get_number.unwrap_or_default() as usize)]
+    #[br(if(version > 1), count = bool_arrays_get_number.unwrap_or_default() as usize)]
     pub bool_arrays: Option<Vec<BxsDataEntry5>>,
     /// game: `mStringArrays.getNumber()`
     /// helper 0x140a91060; read into the temporary `&length`; named by the save's write in the same place (0x1416e4fa0, write at 0x140a913c7)
-    #[br(if(version > 1))]
-    pub string_arrays_get_number: Option<i32>,
+    #[br(temp, if(version > 1))]
+    #[bw(try_calc = string_arrays.as_ref().map(|v| i32::try_from(v.len())).transpose())]
+    string_arrays_get_number: Option<i32>,
     /// a loop of 2 reads; named after its count `string_arrays_get_number`
-    #[br(if(version > 1 && string_arrays_get_number.unwrap_or_default() > 0), count = string_arrays_get_number.unwrap_or_default() as usize)]
+    #[br(if(version > 1), count = string_arrays_get_number.unwrap_or_default() as usize)]
     pub string_arrays: Option<Vec<BxsDataEntry6>>,
     /// game: `mVectorArrays.getNumber()`
     /// helper 0x140a91060; read into the temporary `&length`; named by the save's write in the same place (0x1416e4fa0, write at 0x140a913c7)
-    #[br(if(version > 1))]
-    pub vector_arrays_get_number: Option<i32>,
+    #[br(temp, if(version > 1))]
+    #[bw(try_calc = array.as_ref().map(|v| i32::try_from(v.len())).transpose())]
+    vector_arrays_get_number: Option<i32>,
     /// game: `array`
     /// a loop of 2 reads; named by the save's write in the same place (0x1416e4fa0)
-    #[br(if(version > 1 && vector_arrays_get_number.unwrap_or_default() > 0), count = vector_arrays_get_number.unwrap_or_default() as usize)]
+    #[br(if(version > 1), count = vector_arrays_get_number.unwrap_or_default() as usize)]
     pub array: Option<Vec<BxsDataEntry7>>,
     /// game: `&numberUserHeap`
     /// helper 0x140a91060
-    #[br(if(version > 3))]
-    pub number_user_heap: Option<i32>,
+    #[br(temp, if(version > 3))]
+    #[bw(try_calc = user_heap.as_ref().map(|v| i32::try_from(v.len())).transpose())]
+    number_user_heap: Option<i32>,
     /// a loop of 5 reads; named after its count `number_user_heap`
-    #[br(if(version > 3 && number_user_heap.unwrap_or_default() > 0), count = number_user_heap.unwrap_or_default() as usize)]
+    #[br(if(version > 3), count = number_user_heap.unwrap_or_default() as usize)]
     pub user_heap: Option<Vec<BxsDataEntry8>>,
     /// game: `&mUnitID`
     /// helper 0x140a91060

@@ -8,7 +8,7 @@ Usage:
 Sorts every difference, field by field, into the kinds AGENT.md documents (version gates,
 `unknown_before_*` fields, genie's magics and asserts removed, `ver`/`build` passed down,
 fixed counts read into arrays or asserted on write, counts computed on write,
-`aoe2rec:` notes) and prints the rest.
+genie's `if(count > 0)` on a list dropped, `aoe2rec:` notes) and prints the rest.
 Exits with 1 when something is unexplained.
 """
 
@@ -128,13 +128,60 @@ def without_len_assert(ours):
 
 
 def without_computed_count(ours):
-    """Our field without `br(temp)` and the write's `try_calc` from a list's length, or None
+    """Our field without `temp` and the write's `try_calc` from a list's length, or None
     when it is not such a count."""
-    calc = re.compile(r"bw\(try_calc = \w+::try_from\(.*\.len\(\)\)\)")
-    attrs = [a for a in ours["attrs"] if a != "br(temp)" and not calc.fullmatch(a)]
-    if len(attrs) != len(ours["attrs"]) - 2:
+    calc = re.compile(r"bw\(try_calc = .*(\.len\(\)|Vec::len).*\)")
+    attrs, removed = [], 0
+    for attr in ours["attrs"]:
+        if calc.fullmatch(attr):
+            removed += 1
+            continue
+        if attr == "br(temp)" or attr.startswith("br(temp, "):
+            removed += 1
+            attr = attr.replace("temp, ", "", 1) if attr != "br(temp)" else ""
+        if attr:
+            attrs.append(attr)
+    return {**ours, "attrs": attrs} if removed == 2 else None
+
+
+POSITIVE = re.compile(
+    r"!\((\w+) < 1\)|(\w+)(?:\.unwrap_or(?:_default)?\((?:0)?\))? (?:> 0|!= 0)"
+)
+
+
+def tests_count(part, name):
+    """Whether `part` of a condition only tests the field `name` for being positive."""
+    m = POSITIVE.fullmatch(part)
+    return bool(m and name and name in m.groups())
+
+
+def without_count_gate(genie):
+    """genie's list without the part of its `if` that only tests its count for being
+    positive (an empty list reads the same), or None when it has no such part."""
+    attrs, changed = [], False
+    for attr in genie["attrs"]:
+        if attr.startswith("br(if("):
+            depth, end = 0, 0
+            for end in range(5, len(attr)):
+                depth += {"(": 1, ")": -1}.get(attr[end], 0)
+                if depth == 0:
+                    break
+            cond, rest = attr[6:end], attr[end + 1 : -1].removeprefix(", ")
+            count = re.search(r"count = \(?(\w+)", rest)
+            name = count.group(1) if count else None
+            parts = [p for p in cond.split(" && ") if not tests_count(p, name)]
+            if len(parts) < len(cond.split(" && ")):
+                changed = True
+                attr = (
+                    f"br(if({' && '.join(parts)}), {rest})" if parts else f"br({rest})"
+                )
+        attrs.append(attr)
+    if not changed:
         return None
-    return {**ours, "attrs": attrs}
+    gtype = genie["type"]
+    if not any(a.startswith("br(if(") for a in attrs):
+        gtype = re.sub(r"^Option<(.*)>$", r"\1", gtype)
+    return {**genie, "type": gtype, "attrs": attrs}
 
 
 def explain(genie, ours):
@@ -219,6 +266,12 @@ def main():
                 or explain(theirs_f, computed)
             ):
                 kinds["count computed on write"] += 1
+            elif (ungated := without_count_gate(theirs_f)) and (
+                ungated["type"] == field["type"]
+                and ungated["attrs"] == field["attrs"]
+                or explain(ungated, field)
+            ):
+                kinds["genie's if(count > 0) on a list dropped"] += 1
             else:
                 rest.append(
                     f"{name}.{fname}:\n    genie {theirs_f['type']} {theirs_f['attrs']}"

@@ -282,12 +282,13 @@ pub struct RgeStaticObject {
     /// game: `captionLength`
     /// read at 0x1411a40ad
     /// Before 66 the object ends after caption_id.
-    #[br(if(ver >= SAVE_66))]
-    pub caption_length: Option<i32>,
+    #[br(temp, if(ver >= SAVE_66))]
+    #[bw(try_calc = caption.as_ref().map(|v| i32::try_from(v.len())).transpose())]
+    caption_length: Option<i32>,
     /// game: `mCaption.c_str()`
     /// read at 0x1411a417a; named by the save's write in the same place (0x1411985d0, write at 0x14119cff1)
-    #[br(count = caption_length.unwrap_or(0).max(0) as usize)]
-    pub caption: Vec<u8>,
+    #[br(if(ver >= SAVE_66), count = caption_length.unwrap_or(0).max(0) as usize)]
+    pub caption: Option<Vec<u8>>,
 }
 
 /// Read by `FUN_141072310` of the build.
@@ -1013,21 +1014,23 @@ pub struct TribeBuildingObject {
     /// game: `localAvailableUnitsSize`
     /// read at 0x1411e4d70
     /// Not in 63.
-    #[br(if(ver >= SAVE_64))]
-    pub local_available_units_size: Option<u32>,
+    #[br(temp, if(ver >= SAVE_64))]
+    #[bw(try_calc = value_2.as_ref().map(|v| u32::try_from(v.len())).transpose())]
+    local_available_units_size: Option<u32>,
     /// game: `value`
     /// read at 0x1411e4f9c
-    #[br(count = local_available_units_size.unwrap_or(0) as usize)]
-    pub value_2: Vec<i16>,
+    #[br(if(ver >= SAVE_64), count = local_available_units_size.unwrap_or(0) as usize)]
+    pub value_2: Option<Vec<i16>>,
     /// game: `localResearchedTechsSize`
     /// read at 0x1411e502f
     /// Not before 66.
-    #[br(if(ver >= SAVE_66))]
-    pub local_researched_techs_size: Option<u32>,
+    #[br(temp, if(ver >= SAVE_66))]
+    #[bw(try_calc = value_3.as_ref().map(|v| u32::try_from(v.len())).transpose())]
+    local_researched_techs_size: Option<u32>,
     /// game: `value`
     /// read at 0x1411e5294
-    #[br(count = local_researched_techs_size.unwrap_or(0) as usize)]
-    pub value_3: Vec<i16>,
+    #[br(if(ver >= SAVE_66), count = local_researched_techs_size.unwrap_or(0) as usize)]
+    pub value_3: Option<Vec<i16>>,
     /// game: `mIsOnMangroveShallows`
     /// read at 0x1411e532c
     #[br(if(ver >= 0x421999))]
@@ -1081,9 +1084,7 @@ impl Default for TribeBuildingObject {
             tribe_master_building_object: Default::default(),
             unit_id: Default::default(),
             value: Default::default(),
-            local_available_units_size: Default::default(),
             value_2: Default::default(),
-            local_researched_techs_size: Default::default(),
             value_3: Default::default(),
             is_on_mangrove_shallows: Some(Default::default()),
         }

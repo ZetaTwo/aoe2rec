@@ -161,11 +161,13 @@ pub struct TriggerSystemEntry1 {
     pub index: u32,
     /// game: `size`
     /// read at 0x14156e763; named by the save's write in the same place (0x141587990, write at 0x1415888cf)
-    pub size: u32,
+    #[br(temp)]
+    #[bw(try_calc = u32::try_from(variable_names.len()))]
+    size: u32,
     /// game: `mVariableNames[i]`
     /// read at 0x14156e847; named by the save's write in the same place (0x141587990, write at 0x141588966)
-    #[br(if(size > 0), count = size as usize)]
-    pub variable_names: Option<Vec<u8>>,
+    #[br(count = size as usize)]
+    pub variable_names: Vec<u8>,
 }
 
 #[binrw]
@@ -225,11 +227,13 @@ pub struct TriggerSystemEntry5 {
     pub unit_id: u32,
     /// game: `numAttackers`
     /// read at 0x14156f51d; named by the save's write in the same place (0x141587990, write at 0x141589f4c)
-    pub num_attackers: u64,
+    #[br(temp)]
+    #[bw(try_calc = u64::try_from(attacked_data.len()))]
+    num_attackers: u64,
     /// game: `attackedData`
     /// a loop of 6 reads; named by the save's write in the same place (0x141587990)
-    #[br(if(num_attackers != 0), count = num_attackers as usize)]
-    pub attacked_data: Option<Vec<TriggerSystemEntry4>>,
+    #[br(count = num_attackers as usize)]
+    pub attacked_data: Vec<TriggerSystemEntry4>,
 }
 
 /// Read by `FUN_14156dbc0` of the build.
@@ -299,19 +303,21 @@ pub struct TriggerSystem {
     /// game: `decisionsCount`
     /// read at 0x14156f0e8; named by the save's write in the same place (0x141587990, write at 0x1415895ce)
     /// Not in 63 (trigger version 3.9).
-    #[br(if(ver >= SAVE_64))]
-    pub decisions_count: Option<u64>,
+    #[br(temp, if(ver >= SAVE_64))]
+    #[bw(try_calc = decisions.as_ref().map(|v| u64::try_from(v.len())).transpose())]
+    decisions_count: Option<u64>,
     /// a loop of 2 reads; named after its count `decisions_count`
-    #[br(count = decisions_count.unwrap_or(0) as usize)]
-    pub decisions: Vec<TriggerSystemEntry3>,
+    #[br(if(ver >= SAVE_64), count = decisions_count.unwrap_or(0) as usize)]
+    pub decisions: Option<Vec<TriggerSystemEntry3>>,
     /// game: `attackedObjectSize`
     /// read at 0x14156f34d; named by the save's write in the same place (0x141587990, write at 0x141589adb)
     /// Not in 63 (trigger version 3.9).
-    #[br(if(ver >= SAVE_64))]
-    pub attacked_object_size: Option<u64>,
+    #[br(temp, if(ver >= SAVE_64))]
+    #[bw(try_calc = attacked_object.as_ref().map(|v| u64::try_from(v.len())).transpose())]
+    attacked_object_size: Option<u64>,
     /// a loop of 3 reads; named after its count `attacked_object_size`
-    #[br(count = attacked_object_size.unwrap_or(0) as usize)]
-    pub attacked_object: Vec<TriggerSystemEntry5>,
+    #[br(if(ver >= SAVE_64), count = attacked_object_size.unwrap_or(0) as usize)]
+    pub attacked_object: Option<Vec<TriggerSystemEntry5>>,
     /// game: `m_isLegacyExecutionOrder`
     /// read at 0x14156fa3b; named by the save's write in the same place (0x141587990, write at 0x14158a237)
     /// Not in 63 (it would make up for `objectives_updated` in 63 recs without triggers).
@@ -334,9 +340,7 @@ impl Default for TriggerSystem {
             last_trade_object_array_size: Default::default(),
             found_trade_object: Default::default(),
             goal: Default::default(),
-            decisions_count: Default::default(),
             decisions: Default::default(),
-            attacked_object_size: Default::default(),
             attacked_object: Default::default(),
             is_legacy_execution_order: Default::default(),
         }

@@ -26,11 +26,13 @@ pub struct BaseWorldEntry1 {
     pub humanity: i32,
     /// game: `nameSize`
     /// read at 0x14153c254
-    pub name_size: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(player_name.len()))]
+    name_size: i32,
     /// game: `playerName`
     /// helper 0x140938490
-    #[br(if(name_size > 0), count = name_size.max(0) as usize)]
-    pub player_name: Option<Vec<u8>>,
+    #[br(count = name_size.max(0) as usize)]
+    pub player_name: Vec<u8>,
 }
 
 /// Read by `FUN_141537e30` (`BaseWorld.cpp`) of the build.
@@ -223,11 +225,13 @@ pub struct BaseWorld {
 pub struct WorldEntry1 {
     /// game: `length`
     /// read at 0x1415d4f4f
-    pub length: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(chat_str.len()))]
+    length: i32,
     /// game: `chat_str`
     /// read at 0x1415d4fd6; named by the save's write in the same place (0x1415e25e0, write at 0x1415e6c63)
-    #[br(if(length > 0), count = length.max(0) as usize)]
-    pub chat_str: Option<Vec<u8>>,
+    #[br(count = length.max(0) as usize)]
+    pub chat_str: Vec<u8>,
 }
 
 #[binrw]
@@ -263,11 +267,12 @@ pub struct WorldEntry2 {
     pub msg_display_timer_triggered: Option<u8>,
     /// game: `length`
     /// read at 0x1415d5738
-    #[br(if(valid_timer != 0))]
-    pub length: Option<i32>,
+    #[br(temp, if(valid_timer != 0))]
+    #[bw(try_calc = str.as_ref().map(|v| i32::try_from(v.len())).transpose())]
+    length: Option<i32>,
     /// game: `str`
     /// read at 0x1415d57a1; named by the save's write in the same place (0x1415e25e0, write at 0x141460458)
-    #[br(if(valid_timer != 0 && length.unwrap_or_default() > 0), count = length.unwrap_or_default().max(0) as usize)]
+    #[br(if(valid_timer != 0), count = length.unwrap_or_default().max(0) as usize)]
     pub str: Option<Vec<u8>>,
 }
 

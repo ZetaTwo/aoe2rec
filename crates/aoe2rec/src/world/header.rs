@@ -574,20 +574,22 @@ pub struct GameOptions {
     /// game: `&size`
     /// read by 0x1412dd700, a routine of one read
     /// Before 66 the game options end before the civilization lists.
-    #[br(if(ver >= SAVE_66))]
-    pub size: Option<u64>,
+    #[br(temp, if(ver >= SAVE_66))]
+    #[bw(try_calc = civ.as_ref().map(|v| u64::try_from(v.len())).transpose())]
+    size: Option<u64>,
     /// game: `&civ`
     /// read by 0x1412dd230, a routine of one read
-    #[br(count = size.unwrap_or(0) as usize)]
-    pub civ: Vec<u32>,
+    #[br(if(ver >= SAVE_66), count = size.unwrap_or(0) as usize)]
+    pub civ: Option<Vec<u32>>,
     /// game: `&size_pompeii`
     /// read by 0x1412dd700, a routine of one read
-    #[br(if(ver >= SAVE_66))]
-    pub size_pompeii: Option<u64>,
+    #[br(temp, if(ver >= SAVE_66))]
+    #[bw(try_calc = civ_2.as_ref().map(|v| u64::try_from(v.len())).transpose())]
+    size_pompeii: Option<u64>,
     /// game: `&civ`
     /// read by 0x1412dd230, a routine of one read
-    #[br(count = size_pompeii.unwrap_or(0) as usize)]
-    pub civ_2: Vec<u32>,
+    #[br(if(ver >= SAVE_66), count = size_pompeii.unwrap_or(0) as usize)]
+    pub civ_2: Option<Vec<u32>>,
 }
 
 impl Default for GameOptions {
@@ -688,9 +690,7 @@ impl Default for GameOptions {
             is_event_scenario: Default::default(),
             allowed_civs_option: Default::default(),
             antiquity_mode: Default::default(),
-            size: Default::default(),
             civ: Default::default(),
-            size_pompeii: Default::default(),
             civ_2: Default::default(),
         }
     }

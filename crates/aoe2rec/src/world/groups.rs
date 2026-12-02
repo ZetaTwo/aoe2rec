@@ -10,11 +10,13 @@ use serde::Serialize;
 pub struct CommandsEntry1 {
     /// game: `&selUnitCount`
     /// helper 0x140e536e0
-    pub sel_unit_count: i16,
+    #[br(temp)]
+    #[bw(try_calc = i16::try_from(last_commanded_units_id.len()))]
+    sel_unit_count: i16,
     /// game: `(last_commanded_units[j][i].id)`
     /// read at 0x140e6c66b
-    #[br(if(sel_unit_count > 0), count = sel_unit_count.max(0) as usize)]
-    pub last_commanded_units_id: Option<Vec<i32>>,
+    #[br(count = sel_unit_count.max(0) as usize)]
+    pub last_commanded_units_id: Vec<i32>,
 }
 
 /// Read by `FUN_140e6baf0` (`command.cpp`) of the build.

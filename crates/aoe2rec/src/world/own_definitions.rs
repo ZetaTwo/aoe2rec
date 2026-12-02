@@ -571,12 +571,13 @@ pub struct OwnTribeMasterCombatObject {
     /// game: `num_train_locations`
     /// read at 0x14126b345
     /// Before 66 there is no train location list (see unknown_before_66).
-    #[br(if(ver >= SAVE_66))]
-    pub num_train_locations: Option<i16>,
+    #[br(temp, if(ver >= SAVE_66))]
+    #[bw(try_calc = train_location.as_ref().map(|v| i16::try_from(v.len())).transpose())]
+    num_train_locations: Option<i16>,
     /// game: `trainLocation`
     /// a loop of 4 reads; named by the save's write in the same place (0x141267460)
-    #[br(count = num_train_locations.unwrap_or(0).max(0) as usize)]
-    pub train_location: Vec<OwnTribeMasterCombatObjectEntry1>,
+    #[br(if(ver >= SAVE_66), count = num_train_locations.unwrap_or(0).max(0) as usize)]
+    pub train_location: Option<Vec<OwnTribeMasterCombatObjectEntry1>>,
     /// Before 66, 5 bytes in place of the train location list (00 00 ff ff 00 in the corpus: like one entry without a hotkey).
     #[br(if(ver < SAVE_66))]
     #[serde(skip_serializing)]

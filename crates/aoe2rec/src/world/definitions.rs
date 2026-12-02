@@ -218,11 +218,12 @@ pub struct RgeMasterStaticObject {
     pub damage_sprite_entry_mod: Option<u8>,
     /// game: `&damageSpriteNum`
     /// helper 0x140c94e10
-    #[br(if(ver >= SAVE_66))]
-    pub damage_sprite_num: Option<u8>,
+    #[br(temp, if(ver >= SAVE_66))]
+    #[bw(try_calc = damage_sprite.as_ref().map(|v| u8::try_from(v.len())).transpose())]
+    damage_sprite_num: Option<u8>,
     /// a loop of 3 reads; named after its count `damage_sprite_num`
-    #[br(count = damage_sprite_num.unwrap_or(0) as usize)]
-    pub damage_sprite: Vec<RgeMasterStaticObjectEntry2>,
+    #[br(if(ver >= SAVE_66), count = damage_sprite_num.unwrap_or(0) as usize)]
+    pub damage_sprite: Option<Vec<RgeMasterStaticObjectEntry2>>,
     /// game: `mName`
     /// helper 0x140932010
     pub name: SigString,
@@ -633,12 +634,13 @@ pub struct TribeMasterCombatObject {
     /// game: `num_train_locations`
     /// read at 0x14126f78c
     /// Before 66 there is no train location list (see the unknown_before_66 fields).
-    #[br(if(ver >= SAVE_66))]
-    pub num_train_locations: Option<i16>,
+    #[br(temp, if(ver >= SAVE_66))]
+    #[bw(try_calc = train_location.as_ref().map(|v| i16::try_from(v.len())).transpose())]
+    num_train_locations: Option<i16>,
     /// game: `trainLocation`
     /// a loop of 4 reads; named by the save's write in the same place (0x141273dc0)
     #[br(if(ver >= SAVE_66), count = num_train_locations.unwrap_or(0).max(0) as usize)]
-    pub train_location: Vec<TribeMasterCombatObjectEntry1>,
+    pub train_location: Option<Vec<TribeMasterCombatObjectEntry1>>,
     /// Before 66, 2 bytes before volley_fire_amount (zero in the corpus).
     #[br(if(ver < SAVE_66))]
     #[serde(skip_serializing)]
@@ -759,7 +761,6 @@ impl Default for TribeMasterCombatObject {
         Self {
             rge_master_combat_object: Default::default(),
             build_inventory: Default::default(),
-            num_train_locations: Default::default(),
             train_location: Default::default(),
             unknown_before_66: Default::default(),
             volley_fire_amount: Default::default(),

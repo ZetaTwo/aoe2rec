@@ -64,11 +64,13 @@ pub struct WorldPlayerEntry1 {
     pub offer_gold: u32,
     /// game: `temp_len`
     /// read at 0x1415f2b18; named by the save's write in the same place (0x141631420, write at 0x1416338a2)
-    pub temp_len: u8,
+    #[br(temp)]
+    #[bw(try_calc = u8::try_from(offer_message.len()))]
+    temp_len: u8,
     /// game: `offer[i].message`
     /// read at 0x1415f2b86; named by the save's write in the same place (0x141631420, write at 0x141633900)
-    #[br(if(temp_len != 0), count = temp_len as usize)]
-    pub offer_message: Option<Vec<u8>>,
+    #[br(count = temp_len as usize)]
+    pub offer_message: Vec<u8>,
     /// game: `(offer[i].status)`
     /// read at 0x1415f2c03; named by the save's write in the same place (0x141631420, write at 0x14163395e)
     pub offer_status: u8,

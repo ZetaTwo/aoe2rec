@@ -31,11 +31,13 @@ pub struct TribeInformationAiStateEntry2 {
 pub struct TribeInformationAiStateEntry3 {
     /// unnamed in the binary
     /// read at 0x140b4d74e into a local (local_378)
-    pub unnamed_at_0x140b4d74e: u32,
+    #[br(temp)]
+    #[bw(try_calc = u32::try_from(unnamed_at_0x140b4d810.len()))]
+    unnamed_at_0x140b4d74e: u32,
     /// unnamed in the binary
     /// read at 0x140b4d810 into a local (local_348)
-    #[br(if(unnamed_at_0x140b4d74e > 0), count = unnamed_at_0x140b4d74e as usize)]
-    pub unnamed_at_0x140b4d810: Option<Vec<u32>>,
+    #[br(count = unnamed_at_0x140b4d74e as usize)]
+    pub unnamed_at_0x140b4d810: Vec<u32>,
 }
 
 #[binrw]
@@ -136,7 +138,9 @@ pub struct TribeInformationAiStateEntry6 {
     pub unnamed_at_0x140b4ebdb: u32,
     /// unnamed in the binary
     /// read at 0x140b4ec6f into a local (local_3a4)
-    pub unnamed_at_0x140b4ec6f: u32,
+    #[br(temp)]
+    #[bw(try_calc = u32::try_from(unnamed_list_at_0x140b4f208.len()))]
+    unnamed_at_0x140b4ec6f: u32,
     /// unnamed in the binary
     /// read at 0x140b4ed31 into a local (local_33f8)
     pub unnamed_at_0x140b4ed31: u32,
@@ -160,8 +164,8 @@ pub struct TribeInformationAiStateEntry6 {
     pub unnamed_at_0x140b4f0f0: u32,
     /// unnamed in the binary
     /// a loop of 8 reads; unnamed in the binary
-    #[br(if(!(unnamed_at_0x140b4ec6f < 1) && unnamed_at_0x140b4ec6f > 0), count = unnamed_at_0x140b4ec6f as usize)]
-    pub unnamed_list_at_0x140b4f208: Option<Vec<TribeInformationAiStateEntry5>>,
+    #[br(count = unnamed_at_0x140b4ec6f as usize)]
+    pub unnamed_list_at_0x140b4f208: Vec<TribeInformationAiStateEntry5>,
 }
 
 #[binrw]

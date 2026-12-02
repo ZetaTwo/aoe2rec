@@ -613,11 +613,13 @@ pub struct Unnamed140c6d5d0 {
 pub struct Unnamed140c697e0Entry1 {
     /// game: `&num`
     /// read at 0x140c69be4
-    pub num: i32,
+    #[br(temp)]
+    #[bw(try_calc = i32::try_from(unit_id.len()))]
+    num: i32,
     /// game: `&unitID`
     /// read at 0x140c69d54
-    #[br(if(num > 0), count = num.max(0) as usize)]
-    pub unit_id: Option<Vec<u32>>,
+    #[br(count = num.max(0) as usize)]
+    pub unit_id: Vec<u32>,
 }
 
 /// Read by `FUN_140c697e0` of the build.
@@ -684,7 +686,9 @@ pub struct TribeResourceAiModule {
 pub struct AiStdString {
     /// game: `&stringLength`
     /// read at 0x140932838
-    pub string_length: u32,
+    #[br(temp)]
+    #[bw(try_calc = u32::try_from(text.len()))]
+    string_length: u32,
     /// strings.cpp: the chars after the length (`&s[0]`)
     #[br(count = (string_length & 4294967295) as usize)]
     pub text: Vec<u8>,

@@ -49,7 +49,9 @@ pub struct AiList {
     /// HD AIListInfo::maxRules (int16), +8
     pub max_rules: u16,
     /// HD AIListInfo::numRules (int16), +10
-    pub num_rules: u16,
+    #[br(temp)]
+    #[bw(try_calc = u16::try_from(rules.as_ref().map_or(0, Vec::len)))]
+    num_rules: u16,
     /// read into a local after the list's header, not stored
     pub list_marker: u32,
     /// HD AIListInfo::rule\[i\] and its rule elements
@@ -65,7 +67,9 @@ pub struct AiGroupTable {
     /// HD AIGroupTable::maxGroups (int16)
     pub max_groups: u16,
     /// HD AIGroupTable::numGroups (int16)
-    pub num_groups: u16,
+    #[br(temp)]
+    #[bw(try_calc = u16::try_from(groups.as_ref().map_or(0, Vec::len)))]
+    num_groups: u16,
     /// read into a local, not stored
     pub group_marker: u32,
     /// HD AIGroupTable::group (int16 per group), `numGroups * 2` bytes

@@ -97,11 +97,12 @@ pub struct TechPlayerTree {
     /// game: `numLocations`
     /// read at 0x1413c3cde; named by the save's write in the same place (0x1413d1a60, write at 0x1413d265a)
     /// Before 66 the entry ends after the effect override: no locations or building.
-    #[br(if(ver >= SAVE_66))]
-    pub num_locations: Option<u16>,
+    #[br(temp, if(ver >= SAVE_66))]
+    #[bw(try_calc = location.as_ref().map(|v| u16::try_from(v.len())).transpose())]
+    num_locations: Option<u16>,
     /// game: `location`
     /// a loop of 5 reads; named by the save's write in the same place (0x1413d1a60)
-    #[br(if(num_locations.unwrap_or(0) > 0), count = num_locations.unwrap_or(0) as usize)]
+    #[br(if(ver >= SAVE_66), count = num_locations.unwrap_or(0) as usize)]
     pub location: Option<Vec<TribePlayerTechEntry2>>,
     /// game: `tech_player_tree[index].mResearchBuildingMasterId`
     /// read at 0x1413c3ff5; named by the save's write in the same place (0x1413d1a60, write at 0x1413d293e)
