@@ -505,7 +505,7 @@ struct DiplomacyAiModuleEntry1 {
 
 struct DiplomacyAiModule {
     ubyte unknown_before_ai_marker3[2];
-    DiplomacyAiModuleEntry1 ai_marker3[10] <optimize=false>;
+    DiplomacyAiModuleEntry1 ai_marker3[10] <optimize=true>;
     ubyte end_marker[2];
 };
 
@@ -615,7 +615,7 @@ struct TribeInformationAiStateEntry7 {
 };
 
 struct InformationList (int32 p_count) {
-    if (!(p_count == 0)) if (max0(p_count) > 0) TribeInformationAiStateEntry7 unnamed_list_at_0x140b5085b[max0(p_count)] <optimize=false>;
+    if (!(p_count == 0)) if (max0(p_count) > 0) TribeInformationAiStateEntry7 unnamed_list_at_0x140b5085b[max0(p_count)] <optimize=true>;
 };
 
 struct TribeInformationAiStateEntry10 {
@@ -645,7 +645,7 @@ struct TribeInformationAiStateEntry1 {
 };
 
 struct TribeInformationAiStateEntry2 {
-    TribeInformationAiStateEntry1 unnamed_list_at_0x140b4d3e2[4] <optimize=false>;
+    TribeInformationAiStateEntry1 unnamed_list_at_0x140b4d3e2[4] <optimize=true>;
 };
 
 struct TribeInformationAiStateEntry3 {
@@ -694,7 +694,7 @@ struct TribeInformationAiStateEntry6 {
     uint32 unnamed_at_0x140b4ef94;
     uint32 unnamed_at_0x140b4f062;
     uint32 unnamed_at_0x140b4f0f0;
-    if (!(unnamed_at_0x140b4ec6f < 1) && unnamed_at_0x140b4ec6f > 0) if (unnamed_at_0x140b4ec6f > 0) TribeInformationAiStateEntry5 unnamed_list_at_0x140b4f208[unnamed_at_0x140b4ec6f] <optimize=false>;
+    if (!(unnamed_at_0x140b4ec6f < 1) && unnamed_at_0x140b4ec6f > 0) if (unnamed_at_0x140b4ec6f > 0) TribeInformationAiStateEntry5 unnamed_list_at_0x140b4f208[unnamed_at_0x140b4ec6f] <optimize=true>;
 };
 
 struct TribeInformationAiStateEntry9 (int32 p_read_count) {
@@ -708,7 +708,7 @@ struct TribeInformationAiState (int64 p_num_players) {
     uint32 unnamed_0x104e4;
     uint32 unnamed_at_0x140b4d18d;
     if (unnamed_at_0x140b4d18d > 0) uint32 unnamed_at_0x140b4d255[unnamed_at_0x140b4d18d];
-    if (p_num_players > 0) TribeInformationAiStateEntry2 unnamed_list_at_0x140b4d3e2[p_num_players] <optimize=false>;
+    if (p_num_players > 0) TribeInformationAiStateEntry2 unnamed_list_at_0x140b4d3e2[p_num_players] <optimize=true>;
     ubyte unknown_before_unnamed_list_at_0x140b4d74e[2];
     TribeInformationAiStateEntry3 unnamed_list_at_0x140b4d74e[4] <optimize=false>;
     int32 map_width;
@@ -716,7 +716,7 @@ struct TribeInformationAiState (int64 p_num_players) {
     uint32 unnamed_at_0x140b4dab6;
     uint32 unnamed_at_0x140b4db06;
     ubyte marker[2];
-    if (unnamed_at_0x140b4db06 > 0) TribeInformationAiStateEntry4 unnamed_list_at_0x140b4dd9c[unnamed_at_0x140b4db06] <optimize=false>;
+    if (unnamed_at_0x140b4db06 > 0) TribeInformationAiStateEntry4 unnamed_list_at_0x140b4dd9c[unnamed_at_0x140b4db06] <optimize=true>;
     ubyte unknown_before_count_192fc[2];
     int32 count_192fc;
     if (max0(count_192fc) > 0) ubyte unnamed_at_0x140b4e9d2[(max0(count_192fc)) * 16];
@@ -775,13 +775,13 @@ struct TribeInformationAiState (int64 p_num_players) {
     uint32 unnamed_at_0x140b51a6f;
     ubyte unknown_before_unnamed_at_0x140b51b9f[2];
     uint32 unnamed_at_0x140b51b9f;
-    if (unnamed_at_0x140b51b9f > 0) TribeInformationAiStateEntry10 unnamed_list_at_0x140b51c1a[unnamed_at_0x140b51b9f] <optimize=false>;
+    if (unnamed_at_0x140b51b9f > 0) TribeInformationAiStateEntry10 unnamed_list_at_0x140b51c1a[unnamed_at_0x140b51b9f] <optimize=true>;
     uint16 unnamed_at_0x140b51e53;
-    if (unnamed_at_0x140b51e53 > 0) TribeInformationAiStateEntry11 unnamed_list_at_0x140b51eae[unnamed_at_0x140b51e53] <optimize=false>;
+    if (unnamed_at_0x140b51e53 > 0) TribeInformationAiStateEntry11 unnamed_list_at_0x140b51eae[unnamed_at_0x140b51e53] <optimize=true>;
     Unnamed140c697e0 unnamed140c697e0;
     if (p_num_players > 0) uint32 unnamed_at_0x140b51fe1[p_num_players];
     uint32 unnamed_at_0x140b52045;
-    if (unnamed_at_0x140b52045 > 0) TribeInformationAiStateEntry12 unnamed_list_at_0x140b520bc[unnamed_at_0x140b52045] <optimize=false>;
+    if (unnamed_at_0x140b52045 > 0) TribeInformationAiStateEntry12 unnamed_list_at_0x140b520bc[unnamed_at_0x140b52045] <optimize=true>;
     ubyte end_marker[2];
 };
 
@@ -922,7 +922,7 @@ struct TribeTacticalAiState (int64 p_num_players) {
     uint32 unnamed_0x2ea0;
     uint32 unnamed_0x2ea4;
     uint16 unnamed_at_0x140bb474c;
-    if (unnamed_at_0x140bb474c > 0) TribeTacticalAiStateEntry1 unnamed_list_at_0x140bb47b7[unnamed_at_0x140bb474c] <optimize=false>;
+    if (unnamed_at_0x140bb474c > 0) TribeTacticalAiStateEntry1 unnamed_list_at_0x140bb47b7[unnamed_at_0x140bb474c] <optimize=true>;
     uint32 unnamed_at_0x140bb49b1;
     if (unnamed_at_0x140bb49b1 > 0) uint32 unnamed_at_0x140bb4a0a[unnamed_at_0x140bb49b1];
     int32 unnamed_at_0x140bb4aac;
@@ -1013,7 +1013,7 @@ struct Unnamed140b0ce60Entry1 {
 };
 
 struct TimerManager {
-    Unnamed140b0ce60Entry1 trigger_time[8] <optimize=false>;
+    Unnamed140b0ce60Entry1 trigger_time[8] <optimize=true>;
 };
 
 struct AiExpertStateEntry1 {
@@ -1036,7 +1036,7 @@ struct AiExpertState {
     if (!(ai_version < 0.09)) uint32 table_c070[256];
     if (!(ai_version < 0.08)) uint32 table_b070[256];
     if (!(ai_version < 0.08)) uint32 table_b470[256];
-    if (!(ai_version < 0.08)) AiExpertStateEntry1 unnamed_list_at_0x140b0eaad[8] <optimize=false>;
+    if (!(ai_version < 0.08)) AiExpertStateEntry1 unnamed_list_at_0x140b0eaad[8] <optimize=true>;
 };
 
 struct BaseWorldEntry1 {
@@ -1072,7 +1072,7 @@ struct ParticleSystemEntry1 {
 struct ParticleSystem {
     int32 time_;
     int32 count;
-    if (max0(count) > 0) ParticleSystemEntry1 list[max0(count)] <optimize=false>;
+    if (max0(count) > 0) ParticleSystemEntry1 list[max0(count)] <optimize=true>;
 };
 
 struct PathData {
@@ -1216,9 +1216,9 @@ struct OwnRgeMasterStaticObject {
     float outline_radius_y;
     float outline_radius_z;
     OverrideDescription override_description;
-    OwnRgeMasterStaticObjectEntry1 attribute[3] <optimize=false>;
+    OwnRgeMasterStaticObjectEntry1 attribute[3] <optimize=true>;
     ubyte damage_sprite_num;
-    if (damage_sprite_num > 0) OwnRgeMasterStaticObjectEntry2 damage_sprite[damage_sprite_num] <optimize=false>;
+    if (damage_sprite_num > 0) OwnRgeMasterStaticObjectEntry2 damage_sprite[damage_sprite_num] <optimize=true>;
     int16 selected_sound_num;
     int16 death_sound_num;
     uint32 created_sound_event_event_id;
@@ -1296,7 +1296,7 @@ struct TaskListEntry1 {
 
 struct TaskList {
     int16 list_num;
-    if (max0(list_num) > 0) TaskListEntry1 list[max0(list_num)] <optimize=false>;
+    if (max0(list_num) > 0) TaskListEntry1 list[max0(list_num)] <optimize=true>;
 };
 
 struct OwnRgeMasterActionObject {
@@ -1377,7 +1377,7 @@ struct OwnTribeMasterCombatObject {
     OwnRgeMasterCombatObject own_rge_master_combat_object;
     ubyte build_inventory[(3) * 6];
     if (VER >= SAVE_66) int16 num_train_locations;
-    if (max0((exists(num_train_locations) ? num_train_locations : 0)) > 0) OwnTribeMasterCombatObjectEntry1 train_location[max0((exists(num_train_locations) ? num_train_locations : 0))] <optimize=false>;
+    if (max0((exists(num_train_locations) ? num_train_locations : 0)) > 0) OwnTribeMasterCombatObjectEntry1 train_location[max0((exists(num_train_locations) ? num_train_locations : 0))] <optimize=true>;
     if (VER < SAVE_66) ubyte unknown_before_66[5];
     float regeneration_rate;
     float spacing_modifier;
@@ -1430,7 +1430,7 @@ struct OwnTribeMasterBuildingObject {
     int16 on_build_make_overlay;
     int16 on_build_make_tech;
     ubyte can_burn;
-    OwnTribeMasterBuildingObjectEntry1 linked[4] <optimize=false>;
+    OwnTribeMasterBuildingObjectEntry1 linked[4] <optimize=true>;
     int16 construction_id;
     int16 open_close_id;
     int16 open_close_sound_num;
@@ -1484,7 +1484,7 @@ struct RgeStaticObject {
     int16 attribute_kind_held;
     float attribute_amount_held;
     uint16 attributes_size;
-    if (VER >= SAVE_66 && attributes_size > 0) RgeStaticObjectEntry1 attributes[attributes_size] <optimize=false>;
+    if (VER >= SAVE_66 && attributes_size > 0) RgeStaticObjectEntry1 attributes[attributes_size] <optimize=true>;
     int32 worker_num;
     if (VER >= SAVE_66) byte curr_damage_percent;
     if (VER >= SAVE_66) byte damaged_lately_timer;
@@ -1561,7 +1561,7 @@ struct RgeMovingObject {
     ubyte on_ground;
     ubyte attack_moving;
     int32 num_path_datas;
-    if (max0(num_path_datas) > 0) PathData temp_path_data[max0(num_path_datas)] <optimize=false>;
+    if (max0(num_path_datas) > 0) PathData temp_path_data[max0(num_path_datas)] <optimize=true>;
     uint32 have_future_path_data;
     if (have_future_path_data == 1) PathData future_path_data;
     uint32 have_movement;
@@ -1614,7 +1614,7 @@ struct RgeCombatObject (int64 p_num_players) {
     int32 attack_count;
     if (VER >= SAVE_64) ubyte hit_something_valid_for_charge_attack;
     int32 num_kill_rewards;
-    if (max0(num_kill_rewards) > 0) RgeCombatObjectEntry1 kill_reward[max0(num_kill_rewards)] <optimize=false>;
+    if (max0(num_kill_rewards) > 0) RgeCombatObjectEntry1 kill_reward[max0(num_kill_rewards)] <optimize=true>;
     if (VER >= SAVE_64) uint32 object_trigger_flags_bits;
     if (VER >= SAVE_64) uint16 previous_master_id;
     if (VER >= SAVE_64) uint32 transform_back_timer_ms;
@@ -1718,11 +1718,11 @@ struct UnitAiModule {
     if (has_patrol_path == 1) Path patrol_path;
     int32 patrol_current_waypoint;
     int32 oh_count;
-    if (max0(oh_count) > 0) UnitAiModuleEntry1 oh[max0(oh_count)] <optimize=false>;
+    if (max0(oh_count) > 0) UnitAiModuleEntry1 oh[max0(oh_count)] <optimize=true>;
     uint32 last_retarget_time;
     uint32 randomized_retarget_timer;
     int32 number_retarget_entries;
-    if (max0(number_retarget_entries) > 0) UnitAiModuleEntry2 retarget_entries[max0(number_retarget_entries)] <optimize=false>;
+    if (max0(number_retarget_entries) > 0) UnitAiModuleEntry2 retarget_entries[max0(number_retarget_entries)] <optimize=true>;
     int32 best_unit_to_attack_this_update;
     ubyte formation_kind;
     uint32 time_since_last_search_value;
@@ -1807,7 +1807,7 @@ struct TribeCombatObject (int64 p_num_players) {
     int32 melee_armor_powerup;
     int32 pierce_armor_powerup;
     uint32 local_resource_store_size;
-    if (local_resource_store_size > 0) TribeCombatObjectEntry1 local_resource_store[local_resource_store_size] <optimize=false>;
+    if (local_resource_store_size > 0) TribeCombatObjectEntry1 local_resource_store[local_resource_store_size] <optimize=true>;
     float conversion_rate;
     if (VER >= SAVE_64) ubyte skip_volley_attack;
     if (VER >= SAVE_68) ubyte unknown_68;
@@ -1836,7 +1836,7 @@ struct TribeBuildingObject (int64 p_num_players) {
     ubyte captured_unit_count;
     ActionList extra_actions(p_num_players);
     int16 production_queue_size;
-    if (max0(production_queue_size) > 0) TribeBuildingObjectEntry1 production_queue[max0(production_queue_size)] <optimize=false>;
+    if (max0(production_queue_size) > 0) TribeBuildingObjectEntry1 production_queue[max0(production_queue_size)] <optimize=true>;
     int16 production_queue_count;
     int16 production_queue_total_units;
     ubyte production_queue_enabled;
@@ -1919,7 +1919,7 @@ struct RgeMasterStaticObject {
     float radius_x;
     float radius_y;
     int16 attribute_max_amount;
-    RgeMasterStaticObjectEntry1 attribute[3] <optimize=false>;
+    RgeMasterStaticObjectEntry1 attribute[3] <optimize=true>;
     ubyte disabled;
     uint32 string_id;
     uint32 string_id2;
@@ -1954,7 +1954,7 @@ struct RgeMasterStaticObject {
     if (VER >= SAVE_66) ubyte map_draw_level;
     if (VER >= SAVE_66) ubyte damage_sprite_entry_mod;
     if (VER >= SAVE_66) ubyte damage_sprite_num;
-    if ((exists(damage_sprite_num) ? damage_sprite_num : 0) > 0) RgeMasterStaticObjectEntry2 damage_sprite[(exists(damage_sprite_num) ? damage_sprite_num : 0)] <optimize=false>;
+    if ((exists(damage_sprite_num) ? damage_sprite_num : 0) > 0) RgeMasterStaticObjectEntry2 damage_sprite[(exists(damage_sprite_num) ? damage_sprite_num : 0)] <optimize=true>;
     SigString name;
     if (VER >= SAVE_68_9) ubyte unknown_68_9[44];
 };
@@ -2053,7 +2053,7 @@ struct TribeMasterCombatObject {
     RgeMasterCombatObject rge_master_combat_object;
     ubyte build_inventory[(3) * 6];
     if (VER >= SAVE_66) int16 num_train_locations;
-    if (VER >= SAVE_66) if (max0((exists(num_train_locations) ? num_train_locations : 0)) > 0) TribeMasterCombatObjectEntry1 train_location[max0((exists(num_train_locations) ? num_train_locations : 0))] <optimize=false>;
+    if (VER >= SAVE_66) if (max0((exists(num_train_locations) ? num_train_locations : 0)) > 0) TribeMasterCombatObjectEntry1 train_location[max0((exists(num_train_locations) ? num_train_locations : 0))] <optimize=true>;
     if (VER < SAVE_66) ubyte unknown_before_66[2];
     float volley_fire_amount;
     ubyte max_attacks_in_volley;
@@ -2143,7 +2143,7 @@ struct VisibleResourceRec {
 };
 
 struct VisibleResourceList (int32 p_vr_list_used) {
-    if (max0(p_vr_list_used) > 0) VisibleResourceRec visible_resource_rec[max0(p_vr_list_used)] <optimize=false>;
+    if (max0(p_vr_list_used) > 0) VisibleResourceRec visible_resource_rec[max0(p_vr_list_used)] <optimize=true>;
 };
 
 struct VisibleResourceListSize {
@@ -2154,7 +2154,7 @@ struct VisibleResourceListSize {
 struct VisibleResourceManager {
     local int64 _i;
     int32 num_visible_resource_lists;
-    if (!(num_visible_resource_lists < 1) && num_visible_resource_lists > 0) if (max0(num_visible_resource_lists) > 0) VisibleResourceListSize list_sizes[max0(num_visible_resource_lists)] <optimize=false>;
+    if (!(num_visible_resource_lists < 1) && num_visible_resource_lists > 0) if (max0(num_visible_resource_lists) > 0) VisibleResourceListSize list_sizes[max0(num_visible_resource_lists)] <optimize=true>;
     if (!(num_visible_resource_lists < 1) && num_visible_resource_lists > 0)
         for (_i = 0; _i < num_visible_resource_lists; _i++)
             VisibleResourceList lists(max0(list_sizes[_i].vr_list_used));
@@ -2353,7 +2353,7 @@ struct BxsData {
     int32 number_user_classes;
     if (max0(number_user_classes) > 0) BxsUserClassEntry bxs_user_class_entry[max0(number_user_classes)] <optimize=false>;
     int32 number_events;
-    if (max0(number_events) > 0) BxsEvent bxs_event[max0(number_events)] <optimize=false>;
+    if (max0(number_events) > 0) BxsEvent bxs_event[max0(number_events)] <optimize=true>;
     int32 stack_size;
     if (max0(stack_size) > 0) int32 stack[max0(stack_size)];
     int32 heap_size;
@@ -2361,14 +2361,14 @@ struct BxsData {
     int32 interpret_counter;
     int32 main_function_id;
     int32 call_stack_size;
-    if (max0(call_stack_size) > 0) XsActivationRecord xs_activation_record[max0(call_stack_size)] <optimize=false>;
+    if (max0(call_stack_size) > 0) XsActivationRecord xs_activation_record[max0(call_stack_size)] <optimize=true>;
     int32 current_rule_id;
     int32 infinite_loop_pc_jump_value;
     int32 infinite_loop_pc_jump_count;
     int32 infinite_loop_limit;
     int32 infinite_recursion_limit;
     int32 number_breakpoints;
-    if (max0(number_breakpoints) > 0) BxsBreakpoint bxs_breakpoint[max0(number_breakpoints)] <optimize=false>;
+    if (max0(number_breakpoints) > 0) BxsBreakpoint bxs_breakpoint[max0(number_breakpoints)] <optimize=true>;
     int32 breakpoint_go;
     ubyte break_now;
     uint32 current_time;
@@ -2549,9 +2549,9 @@ struct History {
     int32 number_of_events;
     int32 max_number_of_entries;
     ubyte unknown_before_history[1];
-    if (max0(number_of_entries) > 0) HistoryEntry history[max0(number_of_entries)] <optimize=false>;
+    if (max0(number_of_entries) > 0) HistoryEntry history[max0(number_of_entries)] <optimize=true>;
     int32 count;
-    if (max0(count) > 0) HistoryEvent events[max0(count)] <optimize=false>;
+    if (max0(count) > 0) HistoryEvent events[max0(count)] <optimize=true>;
     int32 old_total_razings;
     int32 old_build_value_razings;
     int32 old_total_razings_other;
@@ -2685,13 +2685,13 @@ struct TechPlayerTree {
     ubyte tech_player_tree_stack_tech;
     uint16 tech_player_tree_research_cap;
     uint16 tech_player_tree_pending_count;
-    TribePlayerTechEntry1 cost_override[3] <optimize=false>;
+    TribePlayerTechEntry1 cost_override[3] <optimize=true>;
     uint16 tech_player_tree_icon_override;
     uint32 tech_player_tree_hotkey_override;
     ubyte tech_player_tree_enabled_tech;
     if (VER >= SAVE_64) uint16 tech_player_tree_effect_override;
     if (VER >= SAVE_66) uint16 num_locations;
-    if ((exists(num_locations) ? num_locations : 0) > 0) if ((exists(num_locations) ? num_locations : 0) > 0) TribePlayerTechEntry2 location[(exists(num_locations) ? num_locations : 0)] <optimize=false>;
+    if ((exists(num_locations) ? num_locations : 0) > 0) if ((exists(num_locations) ? num_locations : 0) > 0) TribePlayerTechEntry2 location[(exists(num_locations) ? num_locations : 0)] <optimize=true>;
     if (VER >= SAVE_66) uint16 tech_player_tree_research_building_master_id;
 };
 
@@ -2721,7 +2721,7 @@ struct WorldPlayerBase (int64 p_num_players) {
     float view_x;
     float view_y;
     int32 view_stack_size;
-    if ((view_stack_size >= 1 && view_stack_size <= 10)) if (max0(view_stack_size) > 0) SavedView views[max0(view_stack_size)] <optimize=false>;
+    if ((view_stack_size >= 1 && view_stack_size <= 10)) if (max0(view_stack_size) > 0) SavedView views[max0(view_stack_size)] <optimize=true>;
     int16 map_x;
     int16 map_y;
     ubyte culture;
@@ -2900,7 +2900,7 @@ struct WorldPlayerGaia (int64 p_num_players) {
     WorldPlayer world_player(p_num_players);
     float update_time;
     int32 update_nature;
-    WorldPlayerGaiaEntry1 creatures[5] <optimize=false>;
+    WorldPlayerGaiaEntry1 creatures[5] <optimize=true>;
     uint32 next_wolf_attack_update_time;
     uint32 wolf_attack_update_interval;
     uint32 wolf_attack_stop_time;
@@ -2950,7 +2950,7 @@ struct RgeTile {
 };
 
 struct RgeMapRow (int32 p_map_width) {
-    if (max0(p_map_width) > 0) RgeTile tiles[max0(p_map_width)] <optimize=false>;
+    if (max0(p_map_width) > 0) RgeTile tiles[max0(p_map_width)] <optimize=true>;  // fixed size: one template variable per row
 };
 
 struct UmvDataListEntry1 {
@@ -3034,12 +3034,12 @@ struct RgeVictoryConditions {
     float version;
     uint32 list_num;
     ubyte victory;
-    if (list_num > 0) RgeVictoryConditionsEntry1 list[list_num] <optimize=false>;
+    if (list_num > 0) RgeVictoryConditionsEntry1 list[list_num] <optimize=true>;
     uint32 temp0;
     uint32 point_list_num;
     uint32 starting_points;
     uint32 starting_group;
-    if (point_list_num > 0) RgeVictoryConditionsEntry2 point_temp[point_list_num] <optimize=false>;
+    if (point_list_num > 0) RgeVictoryConditionsEntry2 point_temp[point_list_num] <optimize=true>;
 };
 
 struct BaseScenarioEntry1 {
@@ -3080,7 +3080,7 @@ struct BaseScenario {
     float version;
     int32 max_players;
     uint32 gaia_player_index;
-    if (max0(max_players) > 0) BaseScenarioEntry1 player_name[max0(max_players)] <optimize=false>;
+    if (max0(max_players) > 0) BaseScenarioEntry1 player_name[max0(max_players)] <optimize=true>;
     if (max0(max_players) > 0) int32 player_name_string_id[max0(max_players)];
     if (max0(max_players) > 0) BaseScenarioEntry2 player[max0(max_players)] <optimize=false>;
     if (max0(max_players) > 0) int32 player_civ_lock_array[max0(max_players)];
@@ -3149,7 +3149,7 @@ struct TribeScenarioEntry6 {
 struct TribeScenario {
     local int64 _i;
     BaseScenario base_scenario;
-    if (base_scenario.max_players > 0) TribeScenarioEntry1 player_info[base_scenario.max_players] <optimize=false>;
+    if (base_scenario.max_players > 0) TribeScenarioEntry1 player_info[base_scenario.max_players] <optimize=true>;
     int32 checksum;
     ubyte victory[24];
     int32 victory_all_flag;
@@ -3186,7 +3186,7 @@ struct TribeScenario {
     SigString xs_filename;
     ubyte collide_and_correcting;
     ubyte villager_force_drop;
-    if (base_scenario.max_players > 0) TribeScenarioEntry6 player_views[base_scenario.max_players] <optimize=false>;
+    if (base_scenario.max_players > 0) TribeScenarioEntry6 player_views[base_scenario.max_players] <optimize=true>;
     ubyte block_humanity_team_change;
     if (base_scenario.max_players > 0) uint32 pop[base_scenario.max_players];
     int32 secondary_game_modes;
@@ -3217,7 +3217,7 @@ struct FormationLine {
 struct Formation {
     int32 kind;
     int32 number_slots;
-    if (max0(number_slots) > 0) FormationEntry1 slots[max0(number_slots)] <optimize=false>;
+    if (max0(number_slots) > 0) FormationEntry1 slots[max0(number_slots)] <optimize=true>;
     int32 number_transformed_slots;
     int32 maximum_width;
     int32 maximum_depth;
@@ -3242,7 +3242,7 @@ struct Motion {
     uint32 stationary_yaw_revolution_time;
     float maximum_yaw_per_second_stationary;
     int32 num_path_datas;
-    if (max0(num_path_datas) > 0) PathData temp_path_data[max0(num_path_datas)] <optimize=false>;
+    if (max0(num_path_datas) > 0) PathData temp_path_data[max0(num_path_datas)] <optimize=true>;
     uint32 motion_flags_bits;
     float maximum_velocity_forward;
     int32 number_wait_delays;
@@ -3257,7 +3257,7 @@ struct PointLineEntry1 {
 
 struct PointLine {
     int32 number_points;
-    if (max0(number_points) > 0) PointLineEntry1 points[max0(number_points)] <optimize=false>;
+    if (max0(number_points) > 0) PointLineEntry1 points[max0(number_points)] <optimize=true>;
     float length;
     float desired_length;
 };
@@ -3329,7 +3329,7 @@ struct UnitGroup {
     float owner;
     int32 state;
     int32 number_units;
-    if (max0(number_units) > 0) UnitGroupEntry1 units[max0(number_units)] <optimize=false>;
+    if (max0(number_units) > 0) UnitGroupEntry1 units[max0(number_units)] <optimize=true>;
     uint32 temp_bool;
     if (temp_bool == 1) Formation previous_formation;
     uint32 temp_bool_2;
@@ -3355,10 +3355,10 @@ struct UnitGroup {
     int32 attack_plan_kind;
     uint32 idle_timer;
     int32 order_queue_size;
-    if (max0(order_queue_size) > 0) UnitGroupEntry2 order_queue[max0(order_queue_size)] <optimize=false>;
+    if (max0(order_queue_size) > 0) UnitGroupEntry2 order_queue[max0(order_queue_size)] <optimize=true>;
     ubyte hibernating;
     int32 command_queue_size;
-    if (max0(command_queue_size) > 0) UnitGroupEntry3 command_queue[max0(command_queue_size)] <optimize=false>;
+    if (max0(command_queue_size) > 0) UnitGroupEntry3 command_queue[max0(command_queue_size)] <optimize=true>;
     int32 obj_count;
     if (max0(obj_count) > 0) int32 obj_id[max0(obj_count)];
     int32 differentiator_id;
@@ -3537,7 +3537,7 @@ struct TriggerSystemEntry4 {
 struct TriggerSystemEntry5 {
     uint32 unit_id;
     uint64 num_attackers;
-    if (num_attackers != 0) if (num_attackers > 0) TriggerSystemEntry4 attacked_data[num_attackers] <optimize=false>;
+    if (num_attackers != 0) if (num_attackers > 0) TriggerSystemEntry4 attacked_data[num_attackers] <optimize=true>;
 };
 
 struct TriggerSystem {
@@ -3556,9 +3556,9 @@ struct TriggerSystem {
     uint32 last_trade_object_array_size;
     ubyte found_trade_object;
     uint64 total_goal_count;
-    if (total_goal_count > 0) TriggerSystemEntry2 goal[total_goal_count] <optimize=false>;
+    if (total_goal_count > 0) TriggerSystemEntry2 goal[total_goal_count] <optimize=true>;
     if (VER >= SAVE_64) uint64 decisions_count;
-    if ((exists(decisions_count) ? decisions_count : 0) > 0) TriggerSystemEntry3 decisions[(exists(decisions_count) ? decisions_count : 0)] <optimize=false>;
+    if ((exists(decisions_count) ? decisions_count : 0) > 0) TriggerSystemEntry3 decisions[(exists(decisions_count) ? decisions_count : 0)] <optimize=true>;
     if (VER >= SAVE_64) uint64 attacked_object_size;
     if ((exists(attacked_object_size) ? attacked_object_size : 0) > 0) TriggerSystemEntry5 attacked_object[(exists(attacked_object_size) ? attacked_object_size : 0)] <optimize=false>;
     if (VER >= SAVE_64) ubyte is_legacy_execution_order;
@@ -3640,7 +3640,7 @@ struct World {
     int32 trade_objects;
     if (max0(trade_objects) > 0) int32 trading_object_ids[max0(trade_objects)];
     int32 tutorial_prompt_count;
-    if (max0(tutorial_prompt_count) > 0) WorldEntry3 tutorial_prompt[max0(tutorial_prompt_count)] <optimize=false>;
+    if (max0(tutorial_prompt_count) > 0) WorldEntry3 tutorial_prompt[max0(tutorial_prompt_count)] <optimize=true>;
     if (VER >= SAVE_66) int32 water_def_index;
     if (VER >= SAVE_67) ubyte unknown_67;
 };

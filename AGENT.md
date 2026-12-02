@@ -90,8 +90,11 @@ open instance and put popups on their screen. So:
 - Before each session, copy `~/.config/SweetScape/010 Editor.ini` and
   `~/.local/share/SweetScape/010 Editor/010Editor160.cfg`; afterwards compare them. Never
   write them, accept the EULA or enter a license.
-- A private `HOME` under Xvfb (to keep popups off the user's display) shows the License
-  Agreement dialog and blocks: not usable unless the user sets that up themselves.
+- Run it under `env -u WAYLAND_DISPLAY QT_QPA_PLATFORM=xcb xvfb-run -a` with the real `HOME`
+  (outside the sandbox): popups stay off the user's display and the license is the user's.
+  A private `HOME` shows the License Agreement dialog instead. A popup on the hidden display
+  blocks until `timeout`; to see it, pass `-s "-screen 0 1024x768x24 -fbdir <dir>"`, copy
+  `<dir>/Xvfb_screen0` while 010 runs (it is removed on exit) and convert the XWD to PNG.
 - Command: from the script's directory (the script name must be relative),
   `010editor <input> "-script:run.1sc:(<template.bt>,<out.txt>)" -noui -nowarnings`, under
   `timeout`. No `-exit`: it exits before the script runs.
@@ -101,8 +104,11 @@ open instance and put popups on their screen. So:
   output, and END equal to the file size means the template covers the whole file.
 - Inputs: `aoe2rec-tools inflate <rec> <dir>` for `aoe2header.bt`; the rec itself for
   `aoe2record.bt`.
-- Templates with many variables pop up "this template is using a large number of
-  variables" even with `-noui`.
+- Templates with many variables pop up "this template is defining a large number of
+  variables" even with `-noui`, and it waits for Continue. The header has too many to avoid
+  it; the user has turned the popup off (2026-12-02; the dialog's "Do not show this message again", or
+  Options > Compiling > Configure warnings). Use `<optimize=true>` for arrays of
+  fixed-size structs anyway (only `VER`/`BUILD` conditions and constant lengths).
 
 ## Following genie
 
