@@ -456,7 +456,7 @@ fn read_operations<R: Read>(
             }
             4..=6 => match Operation::read_options(reader, Endian::Little, (kind, major))? {
                 Operation::Chat { text, .. } => {
-                    if let Ok(chat) = serde_json::from_str::<ChatJson>(&String::from(text)) {
+                    if let Ok(chat) = serde_json::from_str::<ChatJson>(&text.text()) {
                         events.chat.push(Chat {
                             time: events.time,
                             player: chat.player,

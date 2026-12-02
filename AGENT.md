@@ -128,7 +128,11 @@ can even apply to them is open, and the use is being discussed with genie's auth
   - 1 Action: `u32 length`, command packet (`length` bytes), `u32 world_time`
   - 2 Sync: `u32 time_increment`
   - 3 Viewlock: `f32 x, f32 y, u32 player_id`
-  - 4 Chat: `u32` (0xFFFFFFFF), `u32 length`, JSON text
+  - 4 Chat: `u32` (0xFFFFFFFF), `u32 length`, JSON text (`player`, `channel`, `message`,
+    `tauntNumber`, `messageAGP`, from 64 `destinationMap`). UTF-8, except that before 68
+    a message rewritten by the profanity filter can be Windows-1252 (4 of 270000 in the
+    corpus, all censored, 63.0 and 67.2; censored non-ASCII messages in 68.0 are UTF-8).
+    No flag marks it: `ChatText` keeps the bytes and decodes with a fallback before 68.
   - 5 PreGame: 7 × `u32`
   - 6 PostGame: `u32 game_length, u32, u32, u32 count`, `count` leaderboards
     (`u32 id, [u8; 2], u32 n, n × (i32 player, i32 rank, i32 elo)`), `[u32; 4]`
@@ -330,7 +334,8 @@ can even apply to them is open, and the use is being discussed with genie's auth
   mgz-style `RecSummary` were removed: two views of the same data.)
 - Full corpus (2026-12-01, the whole bucket: 4570 archives, 14056 recs with an end marker,
   14194 chapter headers): every rec that parses round-trips; 9 headers do not read (see
-  "Future work"), and two archives are broken (truncated; PPMd compression).
+  "Future work"), and two archives are broken (truncated; PPMd compression). Four more
+  recs failed on Windows-1252 chat until 2026-12-02 (see "Format").
 
 ## Future work
 

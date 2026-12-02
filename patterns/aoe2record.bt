@@ -54,7 +54,7 @@ struct OperationViewlock {
 
 struct OperationChat {
     uint32 padding;
-    LengthString text;
+    LengthString text;  // JSON; UTF-8, or Windows-1252 for some censored messages before 68
 };
 
 struct OperationPreGame {

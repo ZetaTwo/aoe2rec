@@ -1,3 +1,3 @@
-mod lenstring;
+mod chat_text;
 
-pub use lenstring::{LenPrefixedString, LenString, LengthPrefix};
+pub use chat_text::ChatText;

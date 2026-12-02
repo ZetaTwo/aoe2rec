@@ -5,7 +5,7 @@ mod primitives;
 pub mod summary;
 pub mod world;
 
-pub use primitives::{LenPrefixedString, LenString, LengthPrefix};
+pub use primitives::ChatText;
 
 use binrw::io::{Cursor, NoSeek};
 use binrw::{binread, binrw, BinRead, BinResult, BinWrite};
@@ -24,7 +24,7 @@ use world::{compress, decompress, PlayerInfo, Save};
 /// parser itself asks for still fail with `NoSeek`'s error. A backtrace nested in another
 /// (a chapter header's error, which `try_map` wraps in `Error::Custom`, inside the
 /// chapter's) is merged into one, innermost first.
-pub(crate) fn without_rewinds(error: binrw::Error) -> binrw::Error {
+pub fn without_rewinds(error: binrw::Error) -> binrw::Error {
     use binrw::error::BacktraceFrame;
     let mut bt = match unwrap_custom(error) {
         binrw::Error::Backtrace(bt) => bt,
@@ -241,7 +241,11 @@ pub enum Operation {
     Viewlock { x: f32, y: f32, player_id: u32 },
     #[br(pre_assert(kind == 4))]
     #[bw(magic = 4u32)]
-    Chat { padding: [u8; 4], text: LenString },
+    Chat {
+        padding: [u8; 4],
+        #[br(args(major))]
+        text: ChatText,
+    },
     #[br(pre_assert(kind == 5))]
     #[bw(magic = 5u32)]
     Pregame {

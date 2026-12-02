@@ -706,12 +706,11 @@ fn world_header(inflated: &[u8]) -> String {
     let save = match aoe2rec::world::Save::read(&mut reader) {
         Ok(save) => save,
         Err(err) => {
-            // A failed read makes binrw rewind, which NoSeek refuses; read again from a
-            // seekable reader to see the error underneath.
-            let seekable = aoe2rec::world::Save::read(&mut binrw::io::Cursor::new(inflated));
-            let detail = match seekable {
+            let err = aoe2rec::without_rewinds(err);
+            // A header that reads from a seekable reader relies on seeking.
+            let detail = match aoe2rec::world::Save::read(&mut binrw::io::Cursor::new(inflated)) {
                 Ok(_) => "parses only with seeking".to_string(),
-                Err(err) => deepest_error(&err),
+                Err(_) => deepest_error(&err),
             };
             return format!("read error: {} ({detail})", summary_line(&err.to_string()));
         }
