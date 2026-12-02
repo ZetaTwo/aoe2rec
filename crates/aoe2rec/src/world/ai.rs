@@ -42,6 +42,7 @@ pub struct TribeInformationAiModule {
     pub unchangeable_limit_value: u8,
     /// a loop of 1 reads; named after the member its entries index (`rowValue`)
     #[br(count = ysize_value.max(0) as usize, args { inner: (xsize_value,) })]
+    #[bw(assert(row_value.iter().all(|r| r.row_value.as_ref().map_or(0, Vec::len) == (*xsize_value).max(0) as usize)))]
     pub row_value: Vec<TribeInformationAiModuleEntry1>,
 }
 

@@ -127,6 +127,12 @@ fn it_writes_edited_lists_with_their_counts() {
     let extra = base_world.victory_conditions[0].clone();
     base_world.victory_conditions.push(extra);
     assert!(savegame.to_bytes().is_err());
+    // and so are the entries of a list against a count beside it
+    let mut savegame = Savegame::from_slice(&data).unwrap();
+    let row = &mut savegame.chapters[0].header.world.base_world.map.val.rows[0];
+    let extra = row.tiles[0].clone();
+    row.tiles.push(extra);
+    assert!(savegame.to_bytes().is_err());
 }
 
 #[test]

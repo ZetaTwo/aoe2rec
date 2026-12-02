@@ -111,15 +111,9 @@ def as_array(genie, ours):
 
 
 def without_len_assert(ours):
-    """Our field without the write assert that keeps its length at its `count`, or None
-    when it has none."""
-    if not any(a.startswith("br(") and "count = " in a for a in ours["attrs"]):
-        return None
-    name = re.escape(ours["name"])
-    check = re.compile(
-        rf"bw\(assert\(({name}\.len\(\) == |{name}\.as_ref\(\)\.is_none_or\(\|v\| v\.len\(\) == "
-        rf"|{name}\.is_empty\(\) \|\| {name}\.len\(\) == ).*\)\)"
-    )
+    """Our field without the write asserts on its lengths (its own, or its entries' against
+    a count beside it), or None when it has none."""
+    check = re.compile(rf"bw\(assert\({re.escape(ours['name'])}\..*\)\)")
     attrs = [a for a in ours["attrs"] if not check.fullmatch(a)]
     return {**ours, "attrs": attrs} if len(attrs) < len(ours["attrs"]) else None
 

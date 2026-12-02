@@ -176,6 +176,7 @@ pub struct RgeMap {
     pub map_height: i32,
     /// read by 0x1414110f0; named by the save's write in the same place (0x140f6eaf0)
     #[br(args(ver, map_width, map_height))]
+    #[bw(assert(map_zones.zone_map.iter().all(|z| z.zone_map.len() == ((*map_height).max(0) as usize) * ((*map_width).max(0) as usize))))]
     pub map_zones: ZoneMaps,
     /// game: `unencrypted_visible`
     /// read at 0x140f6ae0c
@@ -186,6 +187,7 @@ pub struct RgeMap {
     /// one row of tiles per `map_height`
     #[br(count = map_height.max(0) as usize, args { inner: (map_width,) })]
     #[bw(assert(rows.len() == (*map_height).max(0) as usize))]
+    #[bw(assert(rows.iter().all(|r| r.tiles.len() == (*map_width).max(0) as usize)))]
     pub rows: Vec<RgeMapRow>,
     /// unnamed in the binary
     /// read by 0x140f69c40

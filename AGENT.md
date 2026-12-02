@@ -425,9 +425,13 @@ can even apply to them is open, and the use is being discussed with genie's auth
     (`RgeStaticObject.attributes`: empty or `attributes_size`, as `ver` is not known when
     writing). The full corpus still round-trips (14050): no computed count was negative
     and no assert fires. `it_writes_edited_lists_with_their_counts` covers both kinds.
-  - Open: 24 lists take their count from a parent through `import` args (`num_players`,
-    `map_width`, the disabled tech/unit/building counts, ...), which writing does not see;
-    checking them needs `#[bw(import(...))]` and the parents passing the counts on write.
+  - Counts passed to a child through `import` args (24 lists), which writing does not see.
+    Done (2026-12-02) where the count is a field of the parent (10 lists: map rows and zone
+    maps, `opponent_attitude`, the AI information rows and lists, visible resource lists,
+    disabled techs/units/buildings): the parent asserts its entries' lengths on write.
+    Open: the 14 lists counted by `num_players`, which comes from `BaseWorld` through the
+    players, objects and actions (50 structs import it): needs `#[bw(import(num_players))]`
+    down that chain.
     The `n + 1` strings (`BxsSymbol.symbol`, `XsFileEntry.filename`/`source`,
     `AiRule.buffer`) could become a NUL-terminated string shape with a computed length. A
     gated `Option` that is `Some` where its gate is false is written anyway (nothing

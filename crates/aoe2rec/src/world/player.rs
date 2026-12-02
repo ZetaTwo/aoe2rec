@@ -489,6 +489,7 @@ pub struct VisibleResourceManager {
     pub list_sizes: Option<Vec<VisibleResourceListSize>>,
     /// the used records per list
     #[br(if(!(num_visible_resource_lists < 1) && num_visible_resource_lists > 0), parse_with = binrw::helpers::args_iter(list_sizes.iter().flatten().map(|sizes| sizes.vr_list_used.max(0)).map(|value| (ver, value as i32,)).collect::<Vec<_>>()))]
+    #[bw(assert(lists.as_ref().is_none_or(|lists| lists.len() == list_sizes.iter().flatten().count() && lists.iter().zip(list_sizes.iter().flatten()).all(|(l, s)| l.visible_resource_rec.len() == s.vr_list_used.max(0) as usize))))]
     pub lists: Option<Vec<VisibleResourceList>>,
 }
 

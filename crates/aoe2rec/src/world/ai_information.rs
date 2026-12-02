@@ -460,6 +460,7 @@ pub struct TribeInformationAiState {
     pub list_capacities: [i32; 4],
     /// the four lists of `count` entries each
     #[br(parse_with = binrw::helpers::args_iter(list_counts.iter().copied().map(|value| (value as i32,)).collect::<Vec<_>>()))]
+    #[bw(assert(lists.len() == list_counts.len() && lists.iter().zip(list_counts).all(|(l, &n)| l.unnamed_list_at_0x140b5085b.as_ref().map_or(0, Vec::len) == n.max(0) as usize)))]
     pub lists: Vec<InformationList>,
     #[serde(skip_serializing)]
     pub unknown_before_unnamed_at_0x140b510d4: [u8; 2],
@@ -508,6 +509,7 @@ pub struct TribeInformationAiState {
     /// unnamed in the binary
     /// a loop of 1 reads; unnamed in the binary
     #[br(count = num_players, args { inner: (read_count,) })]
+    #[bw(assert(unnamed_list_at_0x140b517c6.iter().all(|e| e.unit_counts.len() == (*read_count).max(0) as usize)))]
     pub unnamed_list_at_0x140b517c6: Vec<TribeInformationAiStateEntry9>,
     /// one word per player (`(local_3510 - local_34f8) << 2` bytes)
     #[br(count = num_players)]
