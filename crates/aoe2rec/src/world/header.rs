@@ -1,7 +1,7 @@
 //! The save-game file header: versions, game options and the players' settings.
 
 use super::shapes::SigString;
-use super::{SAVE_64, SAVE_66, SAVE_67};
+use super::{SAVE_63, SAVE_64, SAVE_66, SAVE_67};
 use binrw::binrw;
 use serde::Serialize;
 
@@ -554,10 +554,14 @@ pub struct GameOptions {
     pub is_event_scenario: u8,
     /// game: `&mAllowedCivsOption`
     /// read by 0x1412dd130, a routine of one read
-    pub allowed_civs_option: u32,
+    /// Not before 63 (61.5 and 62.0 read the save name's signature here).
+    #[br(if(ver >= SAVE_63))]
+    pub allowed_civs_option: Option<u32>,
     /// game: `&mAntiquityMode`
     /// read by 0x1412dd820, a routine of one read
-    pub antiquity_mode: u8,
+    /// Not before 63.
+    #[br(if(ver >= SAVE_63))]
+    pub antiquity_mode: Option<u8>,
     /// game: `&size`
     /// read by 0x1412dd700, a routine of one read
     /// Before 66 the game options end before the civilization lists.

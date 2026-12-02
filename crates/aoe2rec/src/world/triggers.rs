@@ -108,7 +108,10 @@ pub struct TribeTrigger {
     pub timer: i32,
     /// game: `mute_objectives`
     /// read at 0x14156c3a1; named by the save's write of this member at 0x141585c63
-    pub mute_objectives: u8,
+    /// Not in 63 (three 63.0 recs with triggers). 64 is assumed to have it: no 64 rec in
+    /// the corpus has triggers.
+    #[br(if(ver >= SAVE_64))]
+    pub mute_objectives: Option<u8>,
     /// game: `mDescription`
     /// helper 0x140932fa0; named by the save's write in the same place (0x141584a50, write at 0x141585e07)
     pub description: LenString32,
@@ -224,8 +227,10 @@ pub struct TriggerSystem {
     /// the trigger system's version, a double the load gates on (1.4 … 4.5), kept in DAT_143cd8990
     pub trigger_version: f64,
     /// HD TRIBE_Trigger_System::objectives_updated, the uchar after the world pointer.
-    /// Not before 66 (64.3 has trigger version 4.1, 66.3 has 4.5).
-    #[br(if(ver >= SAVE_66))]
+    /// In 63 (three 63.0 recs with triggers: the trigger count follows it) and from 66;
+    /// assumed absent in 64 (trigger version 4.1), where no rec in the corpus has triggers
+    /// and a missing byte here and a present `is_legacy_execution_order` read the same.
+    #[br(if(!(SAVE_64..SAVE_66).contains(&ver)))]
     pub objectives_updated: Option<u8>,
     /// game: `trigger_num`
     /// read at 0x14156dea5; named by the save's write in the same place (0x141587990, write at 0x141587d48)
@@ -288,7 +293,9 @@ pub struct TriggerSystem {
     pub attacked_object: Vec<TriggerSystemEntry5>,
     /// game: `m_isLegacyExecutionOrder`
     /// read at 0x14156fa3b; named by the save's write in the same place (0x141587990, write at 0x14158a237)
-    pub is_legacy_execution_order: u8,
+    /// Not in 63 (it would make up for `objectives_updated` in 63 recs without triggers).
+    #[br(if(ver >= SAVE_64))]
+    pub is_legacy_execution_order: Option<u8>,
 }
 
 impl Default for TriggerSystem {

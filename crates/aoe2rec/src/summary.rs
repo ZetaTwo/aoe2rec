@@ -303,7 +303,14 @@ impl MatchSummary {
             let ver = header
                 .as_ref()
                 .map_or(0, |h| h.file_header.new_save_game_version);
-            if read_operations(&mut reader, next_chapter, (ver >> 16) as u16, &mut events)? {
+            let first_chapter = events.chapters == 1;
+            if read_operations(
+                &mut reader,
+                next_chapter,
+                (ver >> 16) as u16,
+                first_chapter,
+                &mut events,
+            )? {
                 break;
             }
         }
@@ -423,8 +430,10 @@ fn read_operations<R: Read>(
     reader: &mut NoSeek<R>,
     next_chapter: u32,
     major: u16,
+    first_chapter: bool,
     events: &mut Events,
 ) -> Result<bool, Box<dyn Error>> {
+    let mut first = first_chapter;
     loop {
         if next_chapter != 0 && reader.stream_position()? >= u64::from(next_chapter) {
             return Ok(false);
@@ -434,6 +443,7 @@ fn read_operations<R: Read>(
             Err(err) if err.is_eof() => return Ok(true),
             Err(err) => return Err(err.into()),
         };
+        let first = std::mem::replace(&mut first, false);
         match kind {
             0 => skip(reader, 356)?,
             1 => {
@@ -454,7 +464,7 @@ fn read_operations<R: Read>(
                 skip(reader, 4)?;
                 return Ok(true);
             }
-            4..=6 => match Operation::read_options(reader, Endian::Little, (kind, major))? {
+            4..=6 => match Operation::read_options(reader, Endian::Little, (kind, major, first))? {
                 Operation::Chat { text, .. } => {
                     if let Ok(chat) = serde_json::from_str::<ChatJson>(&text.text()) {
                         events.chat.push(Chat {

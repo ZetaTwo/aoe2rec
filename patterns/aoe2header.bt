@@ -21,6 +21,7 @@ LittleEndian();
 
 local uint32 VER = 0;
 local uint32 BUILD = 0;
+const uint32 SAVE_63 = 63 << 16;
 const uint32 SAVE_64 = 64 << 16;
 const uint32 SAVE_66 = 66 << 16;
 const uint32 SAVE_66_6 = (66 << 16) | 39321;
@@ -3495,7 +3496,7 @@ struct TribeTrigger (double p_trigger_version) {
     ubyte short_description_display_on_screen;
     ubyte short_description_state;
     int32 timer;
-    ubyte mute_objectives;
+    if (VER >= SAVE_64) ubyte mute_objectives;
     LenString32 description;
     LenString32 name;
     LenString32 short_description;
@@ -3541,7 +3542,7 @@ struct TriggerSystemEntry5 {
 struct TriggerSystem {
     local int64 _i;
     double trigger_version;
-    if (VER >= SAVE_66) ubyte objectives_updated;
+    if (VER >= SAVE_66 || VER < SAVE_64) ubyte objectives_updated;
     int32 trigger_num;
     if (!(trigger_num < 1) && trigger_num > 0) for (_i = 0; _i < max0(trigger_num); _i++) TribeTrigger trigger_list(trigger_version);
     if (!(trigger_num < 1) && trigger_num > 0) if (max0(trigger_num) > 0) uint32 trigger_order[max0(trigger_num)];
@@ -3559,7 +3560,7 @@ struct TriggerSystem {
     if ((exists(decisions_count) ? decisions_count : 0) > 0) TriggerSystemEntry3 decisions[(exists(decisions_count) ? decisions_count : 0)] <optimize=false>;
     if (VER >= SAVE_64) uint64 attacked_object_size;
     if ((exists(attacked_object_size) ? attacked_object_size : 0) > 0) TriggerSystemEntry5 attacked_object[(exists(attacked_object_size) ? attacked_object_size : 0)] <optimize=false>;
-    ubyte is_legacy_execution_order;
+    if (VER >= SAVE_64) ubyte is_legacy_execution_order;
 };
 
 struct World {
@@ -3813,8 +3814,8 @@ struct GameOptions (float p_version) {
     ubyte game_was_saved;
     uint32 campaign_difficulty_modifier;
     ubyte is_event_scenario;
-    uint32 allowed_civs_option;
-    ubyte antiquity_mode;
+    if (VER >= SAVE_63) uint32 allowed_civs_option;
+    if (VER >= SAVE_63) ubyte antiquity_mode;
     if (VER >= SAVE_66) uint64 size;
     if ((exists(size) ? size : 0) > 0) uint32 civ[(exists(size) ? size : 0)];
     if (VER >= SAVE_66) uint64 size_pompeii;

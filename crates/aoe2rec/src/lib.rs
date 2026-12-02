@@ -114,7 +114,7 @@ impl Savegame {
 fn read_chapters() -> BinResult<Vec<Chapter>> {
     let mut chapters = Vec::new();
     loop {
-        let chapter = Chapter::read_options(reader, endian, ())?;
+        let chapter = Chapter::read_options(reader, endian, (chapters.is_empty(),))?;
         let last = chapter.next_chapter_address == 0;
         chapters.push(chapter);
         if last {
@@ -163,9 +163,10 @@ fn write_chapters(chapters: &Vec<Chapter>) -> BinResult<()> {
 pub(crate) const END_OF_REPLAY_TYPE: u32 = u32::from_le_bytes(*b"\xce\xa4\x59\xb1");
 
 /// Reads operations until the end of the chapter: `chapter_end` for all but the
-/// last chapter, the end-of-replay marker for the last one.
+/// last chapter, the end-of-replay marker for the last one. The rec's first operation
+/// (`first_chapter` and none read yet) is the only one that can be a [`Operation::Pregame`].
 #[binrw::parser(reader, endian)]
-fn read_operations(chapter_end: u32, major: u16) -> BinResult<Vec<Operation>> {
+fn read_operations(chapter_end: u32, major: u16, first_chapter: bool) -> BinResult<Vec<Operation>> {
     let mut operations = Vec::new();
     loop {
         if chapter_end != 0 {
@@ -181,7 +182,8 @@ fn read_operations(chapter_end: u32, major: u16) -> BinResult<Vec<Operation>> {
             }
         }
         let kind = u32::read_options(reader, endian, ())?;
-        let operation = Operation::read_options(reader, endian, (kind, major))?;
+        let first = first_chapter && operations.is_empty();
+        let operation = Operation::read_options(reader, endian, (kind, major, first))?;
         let end_of_replay = matches!(operation, Operation::EndOfReplay);
         operations.push(operation);
         if end_of_replay {
@@ -194,7 +196,7 @@ fn read_operations(chapter_end: u32, major: u16) -> BinResult<Vec<Operation>> {
 /// which recomputes the offsets.
 #[binread]
 #[derive(Serialize)]
-#[br(stream = s)]
+#[br(stream = s, import(first_chapter: bool))]
 pub struct Chapter {
     /// Absolute offset where the compressed header ends, as read.
     pub header_end: u32,
@@ -205,13 +207,13 @@ pub struct Chapter {
     /// The inflated header.
     #[br(count = header_len, try_map = decompress)]
     pub header: Save,
-    #[br(parse_with = read_operations, args(next_chapter_address, header.version_major()))]
+    #[br(parse_with = read_operations, args(next_chapter_address, header.version_major(), first_chapter))]
     pub operations: Vec<Operation>,
 }
 
 #[binrw]
 #[derive(Serialize, Debug)]
-#[br(import(kind: u32, major: u16))]
+#[br(import(kind: u32, major: u16, first: bool))]
 #[allow(clippy::large_enum_variant)]
 pub enum Operation {
     #[br(pre_assert(kind == 0))]
@@ -246,7 +248,8 @@ pub enum Operation {
         #[br(args(major))]
         text: ChatText,
     },
-    #[br(pre_assert(kind == 5))]
+    /// The rec's first operation.
+    #[br(pre_assert(kind == 5 && first))]
     #[bw(magic = 5u32)]
     Pregame {
         checksum_interval: u32,
@@ -257,6 +260,13 @@ pub enum Operation {
         number_of_chapters: u32,
         aok_or_de: u32,
     },
+    /// Type 5 after the rec's first operation: 8 bytes. Seen only in the three 63.0 recs
+    /// with triggers in the corpus, once a second of game time. The second value is a
+    /// trigger's index (assumed: in one rec the three triggers with an AI signal condition,
+    /// in another a trigger with object conditions); the first is -1 or 0.
+    #[br(pre_assert(kind == 5 && !first))]
+    #[bw(magic = 5u32)]
+    TriggerEvent { unknown: i32, trigger_id: i32 },
     #[br(pre_assert(kind == 6))]
     #[bw(magic = 6u32)]
     PostGame {

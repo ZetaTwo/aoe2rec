@@ -133,7 +133,10 @@ can even apply to them is open, and the use is being discussed with genie's auth
     a message rewritten by the profanity filter can be Windows-1252 (4 of 270000 in the
     corpus, all censored, 63.0 and 67.2; censored non-ASCII messages in 68.0 are UTF-8).
     No flag marks it: `ChatText` keeps the bytes and decodes with a fallback before 68.
-  - 5 PreGame: 7 × `u32`
+  - 5 PreGame: 7 × `u32`, only as the rec's first operation (once per file, not per
+    chapter). Any later type 5 is 8 bytes, `TriggerEvent` (`i32` -1 or 0, `i32` trigger
+    index, assumed): about once a second in the three 63.0 recs with triggers, nowhere
+    else in the corpus.
   - 6 PostGame: `u32 game_length, u32, u32, u32 count`, `count` leaderboards
     (`u32 id, [u8; 2], u32 n, n × (i32 player, i32 rank, i32 elo)`), `[u32; 4]`
   - end marker: 8 bytes, no type word.
@@ -211,7 +214,16 @@ can even apply to them is open, and the use is being discussed with genie's auth
     (`hit_something_valid_for_charge_attack`, `is_charge_projectile`; missiles show only one
     u8 between `attack_count` and `max_range`). No `skip_volley_attack`; buildings have no
     available units list; attack actions end after `last_target_position`.
-  - Trigger system: no decisions or attacked objects lists.
+  - Trigger system: no decisions or attacked objects lists. It has `objectives_updated`
+    (like 66+) but no `is_legacy_execution_order`, and triggers have no `mute_objectives`:
+    found from the three 63.0 recs with triggers (2026-12-02). In recs without triggers the
+    first two cancel out (the zeros in between read either way), so the earlier gates had
+    them the wrong way round. 64 (trigger version 4.1) is unconfirmed: no 64 rec in the
+    corpus has triggers. Their operations also hold type-5 `TriggerEvent`s (see "Format").
+- 61.5 and 62.0 have no `allowed_civs_option`/`antiquity_mode` at the end of `GameOptions`
+  (the save name's signature follows `is_event_scenario`). That is as far as they go: 62.0
+  then fails in gaia's unit definitions, 61.5 in a player's `WorldPlayerBase`; 60.1 fails
+  earlier, in `GameOptions.custom_scenario_or_campaign_file`.
 - 68.9 (unit definitions): 44 bytes after `RgeMasterStaticObject.name`, 5 after
   `RgeMasterMovingObject.obj_trail_spacing`, 1 after `RgeMasterActionObject.run_pattern`,
   19 at the end of `TribeMasterCombatObject`, 52 at the end of `TribeMasterBuildingObject`;
@@ -335,7 +347,9 @@ can even apply to them is open, and the use is being discussed with genie's auth
 - Full corpus (2026-12-01, the whole bucket: 4570 archives, 14056 recs with an end marker,
   14194 chapter headers): every rec that parses round-trips; 9 headers do not read (see
   "Future work"), and two archives are broken (truncated; PPMd compression). Four more
-  recs failed on Windows-1252 chat until 2026-12-02 (see "Format").
+  recs failed on Windows-1252 chat until 2026-12-02 (see "Format"). Since 2026-12-02 (63.0
+  triggers and `TriggerEvent`): 14049 of 14056 recs round-trip; the 5 others are the
+  headers in "Future work".
 
 ## Future work
 
@@ -361,9 +375,13 @@ can even apply to them is open, and the use is being discussed with genie's auth
 - End-of-game statistics: decode the `Achievements` packet (0xff, raw bytes now).
 - Test the 010 templates in 010 Editor.
 - Headers that do not read (full corpus): 60.1, 61.5 and 62.0 (one each; the layout starts
-  at 63); 63.0 in `TribeTrigger.description` (3, two from one match); 68.0 in a computer
-  player's `BxsRuntime.name` (1); 68.9 in `TribeCombatObjectEntry1` (1, a "G4b" rec, maybe
-  truncated).
+  at 63; see the 61.5/62.0 note under "World layout"); 68.0 in a computer
+  player's `BxsRuntime.name` (1); 68.9 in `TribeCombatObjectEntry1` (1, the restored game
+  `Joltzjoltz_vs_Levi_G4b`). That one is not truncated (the deflate stream ends cleanly):
+  object 0xa8d has a kind-3 action of 6 bytes (`00 00 4d e3 04 40`) where an
+  `RgeActionEnter` belongs, directly followed by a complete gather action. No other header
+  in the corpus has such an action (kind-3 actions with a full `RgeAction` occur in every
+  version), so it is left unmodeled.
 - With more data: `Patrol.num` is 1–2 below the id count in ~20 of 8000 packets in all
   versions (data or a layout difference?); the 63 placements marked "assumed" in the world
   layout docs; where the build 188329 `BxsRuntime` bytes belong (above).

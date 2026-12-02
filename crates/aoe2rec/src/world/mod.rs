@@ -49,6 +49,7 @@ use serde::Serialize;
 use std::borrow::Cow;
 
 // Save versions as the 16.16 `ver` the gates compare.
+const SAVE_63: u32 = 63 << 16;
 const SAVE_64: u32 = 64 << 16;
 const SAVE_66: u32 = 66 << 16;
 /// 66.6: the fraction is stored as 39321 / 65536.
