@@ -472,6 +472,7 @@ pub struct RgeMovingObject {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
+#[bw(import(num_players: usize))]
 pub struct RgeActionObject {
     /// read by 0x14115d480
     #[br(args(ver))]
@@ -493,6 +494,7 @@ pub struct RgeActionObject {
     pub unknown_68: Option<[u8; 8]>,
     /// read by 0x140a98850; named by the save's write in the same place (0x14106d940)
     #[br(args(ver, num_players))]
+    #[bw(args(num_players))]
     pub actions: ActionList,
 }
 
@@ -516,9 +518,11 @@ pub struct RgeCombatObjectEntry1 {
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
+#[bw(import(num_players: usize))]
 pub struct RgeCombatObject {
     /// read by 0x14106ec00
     #[br(args(ver, num_players))]
+    #[bw(args(num_players))]
     pub rge_action_object: RgeActionObject,
     /// game: `formation_id`
     /// read at 0x141089ad5; named by the save's write of this member at 0x1410872cf
@@ -635,9 +639,11 @@ pub struct TribeCombatObjectEntry1 {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
+#[bw(import(num_players: usize))]
 pub struct TribeCombatObject {
     /// read by 0x141089880
     #[br(args(ver, num_players))]
+    #[bw(args(num_players))]
     pub rge_combat_object: RgeCombatObject,
     /// game: `next_volley`
     /// read at 0x14121ef2b
@@ -848,9 +854,11 @@ pub struct TribeBuildingObjectEntry1 {
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
+#[bw(import(num_players: usize))]
 pub struct TribeBuildingObject {
     /// read by 0x14121ec90
     #[br(args(ver, num_players))]
+    #[bw(args(num_players))]
     pub tribe_combat_object: TribeCombatObject,
     /// game: `built`
     /// read at 0x1411df379
@@ -911,6 +919,7 @@ pub struct TribeBuildingObject {
     pub captured_unit_count: u8,
     /// read by 0x140a98850; named by the save's write in the same place (0x1411d72c0)
     #[br(args(ver, num_players))]
+    #[bw(args(num_players))]
     pub extra_actions: ActionList,
     /// game: `mProductionQueueSize`
     /// read at 0x1411e1528
@@ -932,6 +941,7 @@ pub struct TribeBuildingObject {
     pub production_queue_enabled: u8,
     /// read by 0x140a98850; named by the save's write in the same place (0x1411d72c0)
     #[br(args(ver, num_players))]
+    #[bw(args(num_players))]
     pub production_queue_actions: ActionList,
     /// game: `mEndpoint1`
     /// read at 0x1411e2f14
@@ -1129,9 +1139,11 @@ pub struct RgeDopplegangerObject {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
+#[bw(import(num_players: usize))]
 pub struct RgeMissileObject {
     /// read by 0x141089880
     #[br(args(ver, num_players))]
+    #[bw(args(num_players))]
     pub rge_combat_object: RgeCombatObject,
     /// game: `max_range`
     /// read at 0x141140835
@@ -1151,6 +1163,7 @@ pub struct RgeMissileObject {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, object_kind: u8, num_players: usize))]
+#[bw(import(num_players: usize))]
 pub struct RgeObject {
     /// read by 0x14116a500
     #[br(if(object_kind == 10), args(ver))]
@@ -1166,12 +1179,15 @@ pub struct RgeObject {
     pub rge_moving_object: Option<Box<RgeMovingObject>>,
     /// read by 0x141068160
     #[br(if(object_kind == 40), args(ver, num_players))]
+    #[bw(args(num_players))]
     pub rge_action_object: Option<Box<RgeActionObject>>,
     /// read by 0x141072d20
     #[br(if(object_kind == 50), args(ver, num_players))]
+    #[bw(args(num_players))]
     pub rge_combat_object: Option<Box<RgeCombatObject>>,
     /// read by 0x14113c660
     #[br(if(object_kind == 60), args(ver, num_players))]
+    #[bw(args(num_players))]
     pub rge_missile_object: Option<Box<RgeMissileObject>>,
 }
 
@@ -1180,16 +1196,20 @@ pub struct RgeObject {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, object_kind: u8, num_players: usize))]
+#[bw(import(num_players: usize))]
 pub struct Object {
     /// read by 0x1411ea960
     #[br(if(object_kind == 70), args(ver, num_players))]
+    #[bw(args(num_players))]
     pub tribe_combat_object: Option<Box<TribeCombatObject>>,
     /// read by 0x1411ac170
     #[br(if(!(object_kind == 70) && object_kind == 80), args(ver, num_players))]
+    #[bw(args(num_players))]
     pub tribe_building_object: Option<Box<TribeBuildingObject>>,
     /// unnamed in the binary
     /// read by 0x141165e30
     #[br(if(!(object_kind == 70) && !(object_kind == 80)), args(ver, object_kind, num_players))]
+    #[bw(args(num_players))]
     pub rge_object: Option<Box<RgeObject>>,
 }
 
@@ -1197,12 +1217,14 @@ pub struct Object {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
+#[bw(import(num_players: usize))]
 pub struct ObjectListEntry1 {
     /// the type the object factory (param_3) switches on
     pub object_kind: u8,
     /// unnamed in the binary
     /// read by 0x141278040
     #[br(if(object_kind != 0), args(ver, object_kind, num_players))]
+    #[bw(args(num_players))]
     pub object: Option<Box<Object>>,
 }
 
@@ -1211,6 +1233,7 @@ pub struct ObjectListEntry1 {
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
+#[bw(import(num_players: usize))]
 pub struct ObjectList {
     /// game: `ListSize`
     /// read at 0x1411682f2
@@ -1221,6 +1244,7 @@ pub struct ObjectList {
     /// unnamed in the binary
     /// entries until a object_kind of 0, that one included
     #[br(parse_with = binrw::helpers::until(|entry: &ObjectListEntry1| entry.object_kind == 0), args(ver, num_players))]
+    #[bw(args(num_players))]
     pub object_kind_list: Vec<ObjectListEntry1>,
 }
 

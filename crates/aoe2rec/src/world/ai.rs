@@ -789,6 +789,7 @@ pub struct TradeAiModule {
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
+#[bw(import(num_players: usize))]
 pub struct TribeMainDecisionAi {
     /// read by 0x140b43640
     #[br(args(ver))]
@@ -807,6 +808,7 @@ pub struct TribeMainDecisionAi {
     pub emotional_ai_module: EmotionalAiModule,
     /// read by 0x140b4c880
     #[br(args(ver, num_players))]
+    #[bw(args(num_players))]
     pub tribe_information_ai_module: TribeInformationAiState,
     /// read by 0x140ba5a40
     #[br(args(ver))]
@@ -816,6 +818,7 @@ pub struct TribeMainDecisionAi {
     pub tribe_strategy_ai_module: TribeStrategyAiState,
     /// read by 0x140bb1040
     #[br(args(ver, num_players))]
+    #[bw(args(num_players))]
     pub tribe_tactical_ai_module: TribeTacticalAiState,
     /// read by 0x140b452e0
     #[br(args(ver))]
@@ -857,6 +860,7 @@ pub struct TribeMainDecisionAi {
     pub unnamed_0x28f70: u32,
     /// one word per player (`local_3f0 * 4` bytes, local_3f0 = the player count)
     #[br(count = num_players)]
+    #[bw(assert(player_words.len() == num_players))]
     pub player_words: Vec<u32>,
     #[serde(skip_serializing)]
     pub unknown_before_unnamed_at_0x140b9d6b4: [u8; 2],

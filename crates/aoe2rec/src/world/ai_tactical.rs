@@ -199,6 +199,7 @@ pub struct TribeTacticalAiStateEntry1 {
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
+#[bw(import(num_players: usize))]
 pub struct TribeTacticalAiState {
     #[serde(skip_serializing)]
     pub unknown_before_unnamed_at_0x140bb15be: [u8; 2],
@@ -468,6 +469,7 @@ pub struct TribeTacticalAiState {
     pub unnamed_0x2cb8: [u8; 44],
     /// one word per player (`(longlong)iVar29 * 4` bytes, iVar29 = the player count)
     #[br(count = num_players)]
+    #[bw(assert(player_words.len() == num_players))]
     pub player_words: Vec<u32>,
     /// unnamed in the binary
     /// read at 0x140bb442b

@@ -84,9 +84,11 @@ pub struct WorldPlayerEntry1 {
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, build: u32, num_players: usize))]
+#[bw(import(num_players: usize))]
 pub struct WorldPlayer {
     /// the base player load FUN_14163e970 (WorldPlayerBase.cpp)
     #[br(args(ver, num_players))]
+    #[bw(args(num_players))]
     pub base: WorldPlayerBase,
     #[serde(skip_serializing)]
     pub unknown_before_kind: [u8; 1],
@@ -233,6 +235,7 @@ pub struct WorldPlayer {
     /// game: `mTCFlared[i]`
     /// read at 0x1415f358a; named by the save's write in the same place (0x141631420, write at 0x140ccd2d8)
     #[br(count = num_players)]
+    #[bw(assert(tc_flared.len() == num_players))]
     pub tc_flared: Vec<u8>,
     /// game: `old_kills`
     /// read at 0x1415f363f; named by the save's write of this member at 0x141634fa3
@@ -292,6 +295,7 @@ pub struct WorldPlayer {
     pub temp: Option<i32>,
     /// read by 0x140b9cae0
     #[br(if(kind == 3 && !(temp.unwrap_or_default() != 1)), args(ver, num_players))]
+    #[bw(args(num_players))]
     pub tribe_main_decision_ai_module: Option<Box<TribeMainDecisionAi>>,
     /// game: `usingXS`
     /// read at 0x1415f3f03; named by the save's write in the same place (0x141631420, write at 0x141635c9a)
@@ -517,6 +521,7 @@ pub struct PlayerMaster {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
+#[bw(import(num_players: usize))]
 pub struct PlayerObjects {
     #[serde(skip_serializing)]
     pub unknown_before_master_object_num: [u8; 1],
@@ -549,16 +554,19 @@ pub struct PlayerObjects {
     pub unknown_before_objects: [u8; 1],
     /// HD RGE_Player::objects, the live objects
     #[br(args(ver, num_players))]
+    #[bw(args(num_players))]
     pub objects: ObjectList,
     #[serde(skip_serializing)]
     pub unknown_before_sleeping_objects: [u8; 1],
     /// HD RGE_Player::sleeping_objects
     #[br(args(ver, num_players))]
+    #[bw(args(num_players))]
     pub sleeping_objects: ObjectList,
     #[serde(skip_serializing)]
     pub unknown_before_doppleganger_objects: [u8; 1],
     /// HD RGE_Player::doppleganger_objects
     #[br(args(ver, num_players))]
+    #[bw(args(num_players))]
     pub doppleganger_objects: ObjectList,
     #[serde(skip_serializing)]
     pub unknown_before_have_stat_modifiers: [u8; 1],
@@ -638,13 +646,16 @@ pub struct PlayerObjects {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, build: u32, num_players: usize))]
+#[bw(import(num_players: usize))]
 pub struct ScenarioEditorPhantomPlayer {
     /// read by 0x141681e80
     #[br(args(ver, build, num_players))]
+    #[bw(args(num_players))]
     pub world_player_scenario_editor_phantom: WorldPlayer,
     /// unnamed in the binary
     /// read by 0x1416267a0
     #[br(args(ver, num_players))]
+    #[bw(args(num_players))]
     pub player_objects: PlayerObjects,
 }
 
@@ -653,13 +664,16 @@ pub struct ScenarioEditorPhantomPlayer {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, build: u32, num_players: usize))]
+#[bw(import(num_players: usize))]
 pub struct HumanOrCoopPlayer {
     /// read by 0x141681d10
     #[br(args(ver, build, num_players))]
+    #[bw(args(num_players))]
     pub world_player_human_or_coop: WorldPlayer,
     /// unnamed in the binary
     /// read by 0x1416267a0
     #[br(args(ver, num_players))]
+    #[bw(args(num_players))]
     pub player_objects: PlayerObjects,
 }
 
@@ -683,9 +697,11 @@ pub struct WorldPlayerGaiaEntry1 {
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, build: u32, num_players: usize))]
+#[bw(import(num_players: usize))]
 pub struct WorldPlayerGaia {
     /// read by 0x1415f1160
     #[br(args(ver, build, num_players))]
+    #[bw(args(num_players))]
     pub world_player: WorldPlayer,
     /// game: `update_time`
     /// read at 0x14167c082; named by the save's write of this member at 0x14167fe2e
@@ -771,13 +787,16 @@ impl Default for WorldPlayerGaia {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, build: u32, num_players: usize))]
+#[bw(import(num_players: usize))]
 pub struct GaiaPlayer {
     /// read by 0x14167be80
     #[br(args(ver, build, num_players))]
+    #[bw(args(num_players))]
     pub world_player_gaia: WorldPlayerGaia,
     /// unnamed in the binary
     /// read by 0x1416267a0
     #[br(args(ver, num_players))]
+    #[bw(args(num_players))]
     pub player_objects: PlayerObjects,
 }
 
@@ -786,13 +805,16 @@ pub struct GaiaPlayer {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, build: u32, num_players: usize))]
+#[bw(import(num_players: usize))]
 pub struct ComputerPlayer {
     /// read by 0x141677a40
     #[br(args(ver, build, num_players))]
+    #[bw(args(num_players))]
     pub world_player_computer: WorldPlayer,
     /// unnamed in the binary
     /// read by 0x1416267a0
     #[br(args(ver, num_players))]
+    #[bw(args(num_players))]
     pub player_objects: PlayerObjects,
 }
 
@@ -801,6 +823,7 @@ pub struct ComputerPlayer {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, build: u32, num_players: usize))]
+#[bw(import(num_players: usize))]
 pub struct Player {
     /// game: `&type`
     /// helper 0x1415073f0
@@ -808,18 +831,22 @@ pub struct Player {
     /// unnamed in the binary
     /// read by 0x14167b2d0; the creator FUN_141679be0 registers for the type; its vtable slot 1 constructs the player
     #[br(if(kind == 0), args(ver, build, num_players))]
+    #[bw(args(num_players))]
     pub scenario_editor_phantom_player: Option<Box<ScenarioEditorPhantomPlayer>>,
     /// unnamed in the binary
     /// read by 0x14167aca0; the creator FUN_141679be0 registers for the type; its vtable slot 1 constructs the player
     #[br(if(kind == 1), args(ver, build, num_players))]
+    #[bw(args(num_players))]
     pub human_or_coop_player: Option<Box<HumanOrCoopPlayer>>,
     /// unnamed in the binary
     /// read by 0x14167a670; the creator FUN_141679be0 registers for the type; its vtable slot 1 constructs the player
     #[br(if(kind == 2), args(ver, build, num_players))]
+    #[bw(args(num_players))]
     pub gaia_player: Option<Box<GaiaPlayer>>,
     /// unnamed in the binary
     /// read by 0x14167a040; the creator FUN_141679be0 registers for the type; its vtable slot 1 constructs the player
     #[br(if(kind == 3), args(ver, build, num_players))]
+    #[bw(args(num_players))]
     pub computer_player: Option<Box<ComputerPlayer>>,
 }
 
@@ -838,15 +865,18 @@ pub struct SavedView {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
+#[bw(import(num_players: usize))]
 pub struct WorldPlayerBase {
     #[serde(skip_serializing)]
     pub unknown_before_relation: [u8; 1],
     /// game: `&relation`
     /// read at 0x14163f09e
     #[br(count = num_players)]
+    #[bw(assert(relation.len() == num_players))]
     pub relation: Vec<u8>,
     /// HD RGE_Player::unitDiplomacy (int32 per player)
     #[br(count = num_players)]
+    #[bw(assert(unit_diplomacy.len() == num_players))]
     pub unit_diplomacy: Vec<i32>,
     /// game: `allied_LOS_Enable`
     /// read at 0x14163f391; named by the save's write of this member at 0x14166c02a

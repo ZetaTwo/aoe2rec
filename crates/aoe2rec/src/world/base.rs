@@ -130,6 +130,7 @@ pub struct BaseWorld {
     /// the player list: one player per `&numPlayers` (the factory WorldPlayerFactory.cpp)
     #[br(count = num_players.max(0) as usize, args { inner: (ver, build, num_players.max(0) as usize,) })]
     #[bw(assert(players.len() == (*num_players).max(0) as usize))]
+    #[bw(args((*num_players).max(0) as usize))]
     pub players: Vec<Positioned<Player>>,
     /// the second pass over the players: each one's RGE_Victory_Conditions (slot 97)
     #[br(count = num_players.max(0) as usize, args { inner: (ver,) })]

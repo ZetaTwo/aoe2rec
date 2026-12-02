@@ -9,6 +9,7 @@ use serde::Serialize;
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
+#[bw(import(num_players: usize))]
 pub struct RgeAction {
     /// game: `state`
     /// read at 0x140a7a367
@@ -48,6 +49,7 @@ pub struct RgeAction {
     pub sub_action_value: u8,
     /// read by 0x140a98850; named by the save's write in the same place (0x140a78790)
     #[br(args(ver, num_players))]
+    #[bw(args(num_players))]
     pub sub_actions: ActionList,
     /// game: `short_val`
     /// read at 0x140a7b9c3
@@ -59,9 +61,11 @@ pub struct RgeAction {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
+#[bw(import(num_players: usize))]
 pub struct RgeActionEnter {
     /// read by 0x140a73f00
     #[br(args(ver, num_players))]
+    #[bw(args(num_players))]
     pub rge_action: RgeAction,
     /// game: `mFirstTimeEnter`
     /// read at 0x140a85771; named by the save's write of this member at 0x140a87169
@@ -73,10 +77,12 @@ pub struct RgeActionEnter {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
+#[bw(import(num_players: usize))]
 pub struct RgeActionMoveTo {
     // From 68 the move-to action ends after `range`: no wait state, timer or default wait.
     /// read by 0x140a73f00
     #[br(args(ver, num_players))]
+    #[bw(args(num_players))]
     pub rge_action: RgeAction,
     /// game: `range`
     /// read at 0x140aa12d6; named by the save's write of this member at 0x140aa2363
@@ -100,9 +106,11 @@ pub struct RgeActionMoveTo {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
+#[bw(import(num_players: usize))]
 pub struct RgeActionGather {
     /// read by 0x140a73f00
     #[br(args(ver, num_players))]
+    #[bw(args(num_players))]
     pub rge_action: RgeAction,
     /// game: `mTargetType`
     /// read at 0x140a889be; named by the save's write of this member at 0x140a8baf4
@@ -144,9 +152,11 @@ pub struct RgeActionGather {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
+#[bw(import(num_players: usize))]
 pub struct RgeActionMissile {
     /// read by 0x140a73f00
     #[br(args(ver, num_players))]
+    #[bw(args(num_players))]
     pub rge_action: RgeAction,
     /// game: `velocity_x`
     /// read at 0x140a9a549; named by the save's write of this member at 0x140a9cde7
@@ -188,9 +198,11 @@ pub struct RgeActionMissile {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
+#[bw(import(num_players: usize))]
 pub struct RgeActionAttack {
     /// read by 0x140a73f00
     #[br(args(ver, num_players))]
+    #[bw(args(num_players))]
     pub rge_action: RgeAction,
     /// game: `range`
     /// read at 0x140a7c94e; named by the save's write of this member at 0x140a80564
@@ -251,9 +263,11 @@ pub struct RgeActionAttack {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
+#[bw(import(num_players: usize))]
 pub struct RgeActionMake {
     /// read by 0x140a73f00
     #[br(args(ver, num_players))]
+    #[bw(args(num_players))]
     pub rge_action: RgeAction,
     /// game: `work_timer`
     /// read at 0x140a994f0; named by the save's write of this member at 0x140a99ba9
@@ -265,9 +279,11 @@ pub struct RgeActionMake {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
+#[bw(import(num_players: usize))]
 pub struct ActionHeroPower {
     /// read by 0x140a73f00
     #[br(args(ver, num_players))]
+    #[bw(args(num_players))]
     pub rge_action: RgeAction,
     /// game: `&mChargeType`
     /// read at 0x140a91771
@@ -309,36 +325,47 @@ pub struct ActionHeroPower {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, action_kind: i16, num_players: usize))]
+#[bw(import(num_players: usize))]
 pub struct RgeActionByKind {
     /// read by 0x140aa1240
     #[br(if(action_kind == 1), args(ver, num_players))]
+    #[bw(args(num_players))]
     pub rge_action_move_to: Option<Box<RgeActionMoveTo>>,
     /// read by 0x140a85700
     #[br(if(action_kind == 3), args(ver, num_players))]
+    #[bw(args(num_players))]
     pub rge_action_enter: Option<Box<RgeActionEnter>>,
     /// read by 0x140a87da0
     #[br(if(action_kind == 4), args(ver, num_players))]
+    #[bw(args(num_players))]
     pub rge_action_explore: Option<Box<RgeAction>>,
     /// read by 0x140a88940
     #[br(if(action_kind == 5), args(ver, num_players))]
+    #[bw(args(num_players))]
     pub rge_action_gather: Option<Box<RgeActionGather>>,
     /// read by 0x140a9a4d0
     #[br(if(action_kind == 8), args(ver, num_players))]
+    #[bw(args(num_players))]
     pub rge_action_missile: Option<Box<RgeActionMissile>>,
     /// read by 0x140a7c880
     #[br(if(action_kind == 9), args(ver, num_players))]
+    #[bw(args(num_players))]
     pub rge_action_attack: Option<Box<RgeActionAttack>>,
     /// read by 0x140a84700
     #[br(if(action_kind == 10), args(ver, num_players))]
+    #[bw(args(num_players))]
     pub rge_action_bird: Option<Box<RgeAction>>,
     /// read by 0x140a90c60
     #[br(if(action_kind == 13), args(ver, num_players))]
+    #[bw(args(num_players))]
     pub rge_action_guard: Option<Box<RgeAction>>,
     /// read by 0x140a99480
     #[br(if(action_kind == 21), args(ver, num_players))]
+    #[bw(args(num_players))]
     pub rge_action_make: Option<Box<RgeActionMake>>,
     /// read by 0x140a916c0
     #[br(if(action_kind == 126), args(ver, num_players))]
+    #[bw(args(num_players))]
     pub action_hero_power: Option<Box<ActionHeroPower>>,
 }
 
@@ -347,9 +374,11 @@ pub struct RgeActionByKind {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
+#[bw(import(num_players: usize))]
 pub struct TribeActionBuild {
     /// read by 0x140a73f00
     #[br(args(ver, num_players))]
+    #[bw(args(num_players))]
     pub rge_action: RgeAction,
     /// game: `added_to_num_builders`
     /// read at 0x140aad6db; named by the save's write of this member at 0x140aae049
@@ -361,9 +390,11 @@ pub struct TribeActionBuild {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
+#[bw(import(num_players: usize))]
 pub struct TribeActionMakeObj {
     /// read by 0x140a73f00
     #[br(args(ver, num_players))]
+    #[bw(args(num_players))]
     pub rge_action: RgeAction,
     /// game: `obj_id`
     /// read at 0x140acb2d2; named by the save's write of this member at 0x140acf6d3
@@ -390,9 +421,11 @@ pub struct TribeActionMakeObj {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
+#[bw(import(num_players: usize))]
 pub struct TribeActionMakeTech {
     /// read by 0x140a73f00
     #[br(args(ver, num_players))]
+    #[bw(args(num_players))]
     pub rge_action: RgeAction,
     /// game: `tech_id`
     /// read at 0x140ad08ae; named by the save's write of this member at 0x140ad2343
@@ -413,9 +446,11 @@ pub struct TribeActionMakeTech {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
+#[bw(import(num_players: usize))]
 pub struct TribeActionConvert {
     /// read by 0x140a73f00
     #[br(args(ver, num_players))]
+    #[bw(args(num_players))]
     pub rge_action: RgeAction,
     /// game: `was_same_owner`
     /// read at 0x140ab3c16; named by the save's write of this member at 0x140ab8c24
@@ -451,9 +486,11 @@ pub struct TribeActionConvert {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
+#[bw(import(num_players: usize))]
 pub struct TribeActionRepair {
     /// read by 0x140a7a2f0
     #[br(args(ver, num_players))]
+    #[bw(args(num_players))]
     pub rge_action: RgeAction,
     /// game: `save_target_command_flag`
     /// read at 0x140ada6a9
@@ -468,9 +505,11 @@ pub struct TribeActionRepair {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
+#[bw(import(num_players: usize))]
 pub struct TribeActionArtifact {
     /// read by 0x140a73f00
     #[br(args(ver, num_players))]
+    #[bw(args(num_players))]
     pub rge_action: RgeAction,
     /// game: `mAutomoveLivestock`
     /// read at 0x140aa8a78; named by the save's write of this member at 0x140aacc79
@@ -482,12 +521,15 @@ pub struct TribeActionArtifact {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
+#[bw(import(num_players: usize))]
 pub struct TribeActionDiscoveryArtifact {
     /// read by 0x140a73f00
     #[br(args(ver, num_players))]
+    #[bw(args(num_players))]
     pub rge_action: RgeAction,
     /// HD TRIBE_Action_Discovery_Artifact::flags (uchar*), one per player
     #[br(count = num_players)]
+    #[bw(assert(flags.len() == num_players))]
     pub flags: Vec<u8>,
 }
 
@@ -496,9 +538,11 @@ pub struct TribeActionDiscoveryArtifact {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
+#[bw(import(num_players: usize))]
 pub struct TribeActionHunt {
     /// read by 0x140a73f00
     #[br(args(ver, num_players))]
+    #[bw(args(num_players))]
     pub rge_action: RgeAction,
     /// game: `targetType`
     /// read at 0x140ac3159; named by the save's write of this member at 0x140ac5765
@@ -525,9 +569,11 @@ pub struct TribeActionHunt {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
+#[bw(import(num_players: usize))]
 pub struct TribeActionTrade {
     /// read by 0x140a73f00
     #[br(args(ver, num_players))]
+    #[bw(args(num_players))]
     pub rge_action: RgeAction,
     /// game: `trade_attribute`
     /// read at 0x140adeb93; named by the save's write of this member at 0x140ae2748
@@ -557,9 +603,11 @@ pub struct TribeActionTrade {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
+#[bw(import(num_players: usize))]
 pub struct TribeActionWonder {
     /// read by 0x140a73f00
     #[br(args(ver, num_players))]
+    #[bw(args(num_players))]
     pub rge_action: RgeAction,
     /// game: `wonder_time`
     /// read at 0x140ae9099; named by the save's write of this member at 0x140aec119
@@ -574,9 +622,11 @@ pub struct TribeActionWonder {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
+#[bw(import(num_players: usize))]
 pub struct TribeActionGather {
     /// read by 0x140a73f00
     #[br(args(ver, num_players))]
+    #[bw(args(num_players))]
     pub rge_action: RgeAction,
     /// game: `targetType`
     /// read at 0x140abdc88; named by the save's write of this member at 0x140abe9e9
@@ -588,9 +638,11 @@ pub struct TribeActionGather {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
+#[bw(import(num_players: usize))]
 pub struct TribeActionHousing {
     /// read by 0x140a73f00
     #[br(args(ver, num_players))]
+    #[bw(args(num_players))]
     pub rge_action: RgeAction,
     /// game: `unique_id`
     /// read at 0x140ac1c20; named by the save's write of this member at 0x140ac26b9
@@ -602,9 +654,11 @@ pub struct TribeActionHousing {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
+#[bw(import(num_players: usize))]
 pub struct TribeActionPack {
     /// read by 0x140a73f00
     #[br(args(ver, num_players))]
+    #[bw(args(num_players))]
     pub rge_action: RgeAction,
     /// game: `unique_id`
     /// read at 0x140ad517f; named by the save's write of this member at 0x140ad6423
@@ -622,9 +676,11 @@ pub struct TribeActionPack {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
+#[bw(import(num_players: usize))]
 pub struct TribeActionUnpack {
     /// read by 0x140a73f00
     #[br(args(ver, num_players))]
+    #[bw(args(num_players))]
     pub rge_action: RgeAction,
     /// game: `unique_id`
     /// read at 0x140ae5ac0; named by the save's write of this member at 0x140ae6f73
@@ -645,9 +701,11 @@ pub struct TribeActionUnpack {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
+#[bw(import(num_players: usize))]
 pub struct TribeActionOffboardTrade {
     /// read by 0x140a73f00
     #[br(args(ver, num_players))]
+    #[bw(args(num_players))]
     pub rge_action: RgeAction,
     /// game: `trade_route_being_used`
     /// read at 0x140ad30eb; named by the save's write of this member at 0x140ad3abf
@@ -662,9 +720,11 @@ pub struct TribeActionOffboardTrade {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
+#[bw(import(num_players: usize))]
 pub struct TribeActionUnitTransform {
     /// read by 0x140a73f00
     #[br(args(ver, num_players))]
+    #[bw(args(num_players))]
     pub rge_action: RgeAction,
     /// game: `transform_id`
     /// read at 0x140ae4908; named by the save's write of this member at 0x140ae5079
@@ -676,9 +736,11 @@ pub struct TribeActionUnitTransform {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
+#[bw(import(num_players: usize))]
 pub struct TribeActionWaitSolidify {
     /// read by 0x140a73f00
     #[br(args(ver, num_players))]
+    #[bw(args(num_players))]
     pub rge_action: RgeAction,
     /// game: `mTargetBuildingId`
     /// read at 0x140ae8279; named by the save's write of this member at 0x140ae89a9
@@ -690,91 +752,120 @@ pub struct TribeActionWaitSolidify {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, action_kind: i16, num_players: usize))]
+#[bw(import(num_players: usize))]
 pub struct Action {
     /// read by 0x140a85700
     #[br(if(action_kind == 3), args(ver, num_players))]
+    #[bw(args(num_players))]
     pub rge_action_enter: Option<Box<RgeActionEnter>>,
     /// unnamed in the binary
     /// read by 0x140a97a10
     #[br(if(!(action_kind == 3 || action_kind == 12 || action_kind == 14 || action_kind == 101 || action_kind == 102 || action_kind == 103 || action_kind == 104 || action_kind == 105 || action_kind == 106 || action_kind == 107 || action_kind == 108 || action_kind == 110 || action_kind == 111 || action_kind == 120 || action_kind == 121 || action_kind == 122 || action_kind == 123 || action_kind == 124 || action_kind == 125 || action_kind == 131 || action_kind == 132 || action_kind == 133 || action_kind == 134 || action_kind == 135 || action_kind == 136 || action_kind == 149 || action_kind == 154)), args(ver, action_kind, num_players))]
+    #[bw(args(num_players))]
     pub rge_action_by_kind: Option<Box<RgeActionByKind>>,
     /// read by 0x140aa3b20
     #[br(if(action_kind == 12), args(ver, num_players))]
+    #[bw(args(num_players))]
     pub rge_action_transport: Option<Box<RgeAction>>,
     /// read by 0x140aa4b90
     #[br(if(action_kind == 14), args(ver, num_players))]
+    #[bw(args(num_players))]
     pub rge_action_transport_over_wall: Option<Box<RgeAction>>,
     /// read by 0x140aad670
     #[br(if(action_kind == 101), args(ver, num_players))]
+    #[bw(args(num_players))]
     pub tribe_action_build: Option<Box<TribeActionBuild>>,
     /// read by 0x140acb1e0
     #[br(if(action_kind == 102), args(ver, num_players))]
+    #[bw(args(num_players))]
     pub tribe_action_make_obj: Option<Box<TribeActionMakeObj>>,
     /// read by 0x140ad0840
     #[br(if(action_kind == 103), args(ver, num_players))]
+    #[bw(args(num_players))]
     pub tribe_action_make_tech: Option<Box<TribeActionMakeTech>>,
     /// read by 0x140ab3b70
     #[br(if(action_kind == 104), args(ver, num_players))]
+    #[bw(args(num_players))]
     pub tribe_action_convert: Option<Box<TribeActionConvert>>,
     /// read by 0x140ac07e0
     #[br(if(action_kind == 105), args(ver, num_players))]
+    #[bw(args(num_players))]
     pub tribe_action_heal: Option<Box<RgeAction>>,
     /// read by 0x140ad8110
     #[br(if(action_kind == 106), args(ver, num_players))]
+    #[bw(args(num_players))]
     pub tribe_action_repair: Option<Box<TribeActionRepair>>,
     /// read by 0x140aa8a10
     #[br(if(action_kind == 107), args(ver, num_players))]
+    #[bw(args(num_players))]
     pub tribe_action_artifact: Option<Box<TribeActionArtifact>>,
     /// read by 0x140abc4d0
     #[br(if(action_kind == 108), args(ver, num_players))]
+    #[bw(args(num_players))]
     pub tribe_action_discovery_artifact: Option<Box<TribeActionDiscoveryArtifact>>,
     /// read by 0x140ac3010
     #[br(if(action_kind == 110), args(ver, num_players))]
+    #[bw(args(num_players))]
     pub tribe_action_hunt: Option<Box<TribeActionHunt>>,
     /// read by 0x140adea70
     #[br(if(action_kind == 111), args(ver, num_players))]
+    #[bw(args(num_players))]
     pub tribe_action_trade: Option<Box<TribeActionTrade>>,
     /// read by 0x140ae8fa0
     #[br(if(action_kind == 120), args(ver, num_players))]
+    #[bw(args(num_players))]
     pub tribe_action_wonder: Option<Box<TribeActionWonder>>,
     /// read by 0x140abd5c0
     #[br(if(action_kind == 121), args(ver, num_players))]
+    #[bw(args(num_players))]
     pub tribe_action_farm: Option<Box<RgeAction>>,
     /// read by 0x140abdba0
     #[br(if(action_kind == 122), args(ver, num_players))]
+    #[bw(args(num_players))]
     pub tribe_action_gather: Option<Box<TribeActionGather>>,
     /// read by 0x140ac1bc0
     #[br(if(action_kind == 123), args(ver, num_players))]
+    #[bw(args(num_players))]
     pub tribe_action_housing: Option<Box<TribeActionHousing>>,
     /// read by 0x140ad5090
     #[br(if(action_kind == 124), args(ver, num_players))]
+    #[bw(args(num_players))]
     pub tribe_action_pack: Option<Box<TribeActionPack>>,
     /// read by 0x140ae59d0
     #[br(if(action_kind == 125), args(ver, num_players))]
+    #[bw(args(num_players))]
     pub tribe_action_unpack: Option<Box<TribeActionUnpack>>,
     /// read by 0x140ad3080
     #[br(if(action_kind == 131), args(ver, num_players))]
+    #[bw(args(num_players))]
     pub tribe_action_offboard_trade: Option<Box<TribeActionOffboardTrade>>,
     /// read by 0x140ad70c0
     #[br(if(action_kind == 132), args(ver, num_players))]
+    #[bw(args(num_players))]
     pub tribe_action_pickup_relic: Option<Box<RgeAction>>,
     /// read by 0x140ab2f40
     #[br(if(action_kind == 133), args(ver, num_players))]
+    #[bw(args(num_players))]
     pub tribe_action_charge: Option<Box<RgeAction>>,
     /// read by 0x140ae4820
     #[br(if(action_kind == 134), args(ver, num_players))]
+    #[bw(args(num_players))]
     pub tribe_action_unit_transform: Option<Box<TribeActionUnitTransform>>,
     /// read by 0x140ab1c20
     #[br(if(action_kind == 135), args(ver, num_players))]
+    #[bw(args(num_players))]
     pub tribe_action_capture: Option<Box<RgeAction>>,
     /// read by 0x140abb720
     #[br(if(action_kind == 136), args(ver, num_players))]
+    #[bw(args(num_players))]
     pub tribe_action_deliver_relic: Option<Box<RgeAction>>,
     /// read by 0x140adb7a0
     #[br(if(action_kind == 149), args(ver, num_players))]
+    #[bw(args(num_players))]
     pub tribe_action_shepherd: Option<Box<RgeAction>>,
     /// read by 0x140ae8220
     #[br(if(action_kind == 154), args(ver, num_players))]
+    #[bw(args(num_players))]
     pub tribe_action_wait_solidify: Option<Box<TribeActionWaitSolidify>>,
 }
 
@@ -782,12 +873,14 @@ pub struct Action {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
+#[bw(import(num_players: usize))]
 pub struct ActionListEntry1 {
     /// the type the action factory (param_4) switches on
     pub action_kind: i16,
     /// unnamed in the binary
     /// read by 0x140ac9b40
     #[br(if(action_kind != 0), args(ver, action_kind, num_players))]
+    #[bw(args(num_players))]
     pub action: Option<Box<Action>>,
 }
 
@@ -796,10 +889,12 @@ pub struct ActionListEntry1 {
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
+#[bw(import(num_players: usize))]
 pub struct ActionList {
     /// unnamed in the binary
     /// entries until a action_kind of 0, that one included
     #[br(parse_with = binrw::helpers::until(|entry: &ActionListEntry1| entry.action_kind == 0), args(ver, num_players))]
+    #[bw(args(num_players))]
     pub action_kind_list: Vec<ActionListEntry1>,
 }
 

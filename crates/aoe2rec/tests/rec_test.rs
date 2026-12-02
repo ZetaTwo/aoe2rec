@@ -133,6 +133,16 @@ fn it_writes_edited_lists_with_their_counts() {
     let extra = row.tiles[0].clone();
     row.tiles.push(extra);
     assert!(savegame.to_bytes().is_err());
+    // and so are the per-player lists deep inside the players, against `num_players`
+    let mut savegame = Savegame::from_slice(&data).unwrap();
+    let players = &mut savegame.chapters[0].header.world.base_world.players;
+    let human = players
+        .iter_mut()
+        .find_map(|p| p.val.human_or_coop_player.as_mut())
+        .unwrap();
+    human.world_player_human_or_coop.base.relation.push(0);
+    let error = savegame.to_bytes().unwrap_err().to_string();
+    assert!(error.contains("relation.len() == num_players"), "{error}");
 }
 
 #[test]

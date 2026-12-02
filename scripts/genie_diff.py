@@ -6,9 +6,9 @@ Usage:
     python3 scripts/genie_diff.py genie.json ours.json
 
 Sorts every difference, field by field, into the kinds AGENT.md documents (version gates,
-`unknown_before_*` fields, genie's magics and asserts removed, `ver`/`build` passed down,
-fixed counts read into arrays, counts computed or asserted on write,
-genie's `if(count > 0)` on a list dropped, `aoe2rec:` notes) and prints the rest.
+`unknown_before_*` fields, genie's magics and asserts removed, `ver`/`build` (and on write
+`num_players`) passed down, fixed counts read into arrays, counts computed or asserted on
+write, genie's `if(count > 0)` on a list dropped, `aoe2rec:` notes) and prints the rest.
 Exits with 1 when something is unexplained.
 """
 
@@ -66,9 +66,14 @@ def without_genie_only(attrs):
 
 
 def mechanical(attrs):
-    """`.unwrap_or(0)` on gated counts and the `ver`/`build` arguments passed down."""
+    """`.unwrap_or(0)` on gated counts, the `ver`/`build` arguments passed down, and
+    `num_players` passed down on write too."""
     out = []
     for attr in attrs:
+        if attr == "bw(import(num_players: usize))" or re.fullmatch(
+            r"bw\(args\((num_players|\(\*num_players\)\.max\(0\) as usize)\)\)", attr
+        ):
+            continue
         attr = attr.replace(".unwrap_or(0)", "")
         attr = re.sub(r"\bbuild(: u32)?, ", "", attr)
         attr = re.sub(r", build(: u32)?\b", "", attr)

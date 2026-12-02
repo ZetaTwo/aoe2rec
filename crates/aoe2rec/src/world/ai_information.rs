@@ -287,6 +287,7 @@ pub struct TribeInformationAiStateEntry12 {
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
+#[bw(import(num_players: usize))]
 pub struct TribeInformationAiState {
     #[serde(skip_serializing)]
     pub unknown_before_unnamed_0x4e0: [u8; 2],
@@ -308,6 +309,7 @@ pub struct TribeInformationAiState {
     /// unnamed in the binary
     /// a loop of 1 reads; unnamed in the binary
     #[br(count = num_players)]
+    #[bw(assert(unnamed_list_at_0x140b4d3e2.len() == num_players))]
     pub unnamed_list_at_0x140b4d3e2: Vec<TribeInformationAiStateEntry2>,
     #[serde(skip_serializing)]
     pub unknown_before_unnamed_list_at_0x140b4d74e: [u8; 2],
@@ -479,9 +481,11 @@ pub struct TribeInformationAiState {
     pub unnamed_at_0x140b51274: u32,
     /// one byte per player (`pvVar26` = the player count bytes)
     #[br(count = num_players)]
+    #[bw(assert(player_bytes_a.len() == num_players))]
     pub player_bytes_a: Vec<u8>,
     /// one byte per player (`pvVar26` = the player count bytes)
     #[br(count = num_players)]
+    #[bw(assert(player_bytes_b.len() == num_players))]
     pub player_bytes_b: Vec<u8>,
     /// unnamed in the binary
     /// read into puVar23+0x32e6
@@ -510,15 +514,19 @@ pub struct TribeInformationAiState {
     /// a loop of 1 reads; unnamed in the binary
     #[br(count = num_players, args { inner: (read_count,) })]
     #[bw(assert(unnamed_list_at_0x140b517c6.iter().all(|e| e.unit_counts.len() == (*read_count).max(0) as usize)))]
+    #[bw(assert(unnamed_list_at_0x140b517c6.len() == num_players))]
     pub unnamed_list_at_0x140b517c6: Vec<TribeInformationAiStateEntry9>,
     /// one word per player (`(local_3510 - local_34f8) << 2` bytes)
     #[br(count = num_players)]
+    #[bw(assert(player_words_0x140b51872.len() == num_players))]
     pub player_words_0x140b51872: Vec<u32>,
     /// one word per player (`(local_3510 - local_34f8) << 2` bytes)
     #[br(count = num_players)]
+    #[bw(assert(player_words_0x140b518c4.len() == num_players))]
     pub player_words_0x140b518c4: Vec<u32>,
     /// one word per player (`(local_3510 - local_34f8) << 2` bytes)
     #[br(count = num_players)]
+    #[bw(assert(player_words_0x140b5190a.len() == num_players))]
     pub player_words_0x140b5190a: Vec<u32>,
     /// unnamed in the binary
     /// read into puVar23+0x32f5
@@ -553,6 +561,7 @@ pub struct TribeInformationAiState {
     /// unnamed in the binary
     /// read into *puVar11+(longlong)iVar30*4
     #[br(count = num_players)]
+    #[bw(assert(unnamed_at_0x140b51fe1.len() == num_players))]
     pub unnamed_at_0x140b51fe1: Vec<u32>,
     /// unnamed in the binary
     /// read at 0x140b52045 into a local (local_37c)
