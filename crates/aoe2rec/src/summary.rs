@@ -292,7 +292,10 @@ impl MatchSummary {
             let mut compressed = (&mut reader).take(compressed_len);
             if header.is_none() {
                 let inflated = flate2::read::DeflateDecoder::new(&mut compressed);
-                header = Some(HeaderStart::read(&mut NoSeek::new(inflated))?);
+                header = Some(
+                    HeaderStart::read(&mut NoSeek::new(inflated))
+                        .map_err(crate::without_rewinds)?,
+                );
             }
             let rest = compressed.limit();
             skip(&mut compressed, rest)?;

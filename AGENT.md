@@ -19,6 +19,9 @@ work happens on `main`.
    the tag passed in and `#[br(pre_assert(tag == N))]` + `#[bw(magic = N)]` (a variant
    rejected before reading anything "rewinds" to where it is). Unit enums read their
    magic once; integer-valued enums with an `Unknown(n)` fallback use `map`.
+   binrw also rewinds after every failed read; `NoSeek` refuses, and binrw then reports
+   the seek. `without_rewinds` (`lib.rs`) undoes that at each parse entry point, so errors
+   name the real cause (a bad magic, invalid UTF-8) and the field path.
 4. **No magic constants.** A "magic" inside a struct is an unidentified value: read it as
    a field (`unknown*`, `#[serde(skip_serializing)]` is fine). Enum discriminants
    (operation type, command byte, subcommand) are not magics.

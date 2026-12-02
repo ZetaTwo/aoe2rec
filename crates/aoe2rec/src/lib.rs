@@ -15,6 +15,62 @@ use std::error::Error;
 use std::fs::File;
 use world::{compress, decompress, PlayerInfo, Save};
 
+/// Undoes binrw's failed rewinds, so a parse error is the error that happened.
+///
+/// After a failed read, binrw seeks back to where the struct or enum started. `NoSeek`
+/// refuses that seek, and binrw then reports the seek error, keeping the original error
+/// as the frame after a "rewinding after a failure" message. Every such layer is peeled
+/// off here. A rewind only follows a failure, so dropping it hides nothing; seeks the
+/// parser itself asks for still fail with `NoSeek`'s error. A backtrace nested in another
+/// (a chapter header's error, which `try_map` wraps in `Error::Custom`, inside the
+/// chapter's) is merged into one, innermost first.
+pub(crate) fn without_rewinds(error: binrw::Error) -> binrw::Error {
+    use binrw::error::BacktraceFrame;
+    let mut bt = match unwrap_custom(error) {
+        binrw::Error::Backtrace(bt) => bt,
+        error => return error,
+    };
+    loop {
+        if let [BacktraceFrame::Message(reason), BacktraceFrame::Custom(_), ..] = &bt.frames[..] {
+            if reason == "rewinding after a failure" {
+                let BacktraceFrame::Custom(previous) = bt.frames.remove(1) else {
+                    unreachable!()
+                };
+                match previous.downcast::<binrw::Error>() {
+                    Ok(previous) => {
+                        bt.frames.remove(0);
+                        bt.error = previous;
+                        continue;
+                    }
+                    Err(previous) => bt.frames.insert(1, BacktraceFrame::Custom(previous)),
+                }
+            }
+        }
+        match unwrap_custom(*bt.error) {
+            binrw::Error::Backtrace(mut inner) => {
+                inner.frames.append(&mut bt.frames);
+                bt = inner;
+            }
+            error if bt.frames.is_empty() => return error,
+            error => {
+                bt.error = Box::new(error);
+                return binrw::Error::Backtrace(bt);
+            }
+        }
+    }
+}
+
+/// The `binrw::Error` that `try_map` wrapped in `Error::Custom`, or the error itself.
+fn unwrap_custom(error: binrw::Error) -> binrw::Error {
+    match error {
+        binrw::Error::Custom { pos, err } => match err.downcast::<binrw::Error>() {
+            Ok(inner) => unwrap_custom(*inner),
+            Err(err) => binrw::Error::Custom { pos, err },
+        },
+        error => error,
+    }
+}
+
 #[binrw]
 #[derive(Serialize)]
 pub struct Savegame {
@@ -247,7 +303,7 @@ impl Savegame {
     /// Parses a rec. The parser never seeks: the reader is wrapped in `NoSeek`, which
     /// fails on any seek other than to the current position.
     pub fn from_reader<R: std::io::Read>(reader: R) -> Result<Savegame, Box<dyn Error>> {
-        Ok(Savegame::read_le(&mut NoSeek::new(reader))?)
+        Ok(Savegame::read_le(&mut NoSeek::new(reader)).map_err(without_rewinds)?)
     }
     pub fn from_slice(data: &[u8]) -> Result<Savegame, Box<dyn Error>> {
         Self::from_reader(Cursor::new(data))

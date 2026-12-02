@@ -140,3 +140,18 @@ fn it_summarizes_without_the_full_model() {
     let winners: Vec<bool> = summary.teams.iter().map(|t| t.winner).collect();
     assert_eq!(winners, [false, true]);
 }
+
+#[test]
+fn it_reports_the_error_rather_than_the_refused_rewind() {
+    // binrw rewinds after a failed read; `NoSeek` refuses, and the parse error must still
+    // be the one that happened. Cut inside the operations and inside the first header.
+    let data = std::fs::read("beargwyn_vs_kamlesh.aoe2record").unwrap();
+    for len in [data.len() / 2, 100] {
+        let error = Savegame::from_slice(&data[..len])
+            .err()
+            .unwrap()
+            .to_string();
+        assert!(!error.contains("seek"), "{len}: {error}");
+        assert!(!error.contains("rewinding"), "{len}: {error}");
+    }
+}

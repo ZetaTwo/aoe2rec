@@ -112,7 +112,7 @@ impl Save {
 /// Parses a raw-deflate compressed chapter header.
 pub fn decompress(compressed: Vec<u8>) -> BinResult<Save> {
     let reader = flate2::read::DeflateDecoder::new(&compressed[..]);
-    Save::read(&mut NoSeek::new(std::io::BufReader::new(reader)))
+    Save::read(&mut NoSeek::new(std::io::BufReader::new(reader))).map_err(crate::without_rewinds)
 }
 
 /// Serializes and raw-deflate compresses a chapter header.
