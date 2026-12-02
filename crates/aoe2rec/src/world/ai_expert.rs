@@ -1,5 +1,6 @@
 //! The AI script (expert) engine and its state.
 
+use super::shapes::NulString8;
 use binrw::binrw;
 use serde::Serialize;
 
@@ -28,15 +29,13 @@ pub struct AiRule {
     #[br(count = rule[13] as usize)]
     #[bw(assert(list_rule_elements.len() == (*rule)[13] as usize))]
     pub list_rule_elements: Vec<[u8; 24]>,
-    /// game: `&stringLengthByte`
-    /// `&stringLengthByte` (line 0x11d), only with scriptDebugging
+    /// game: `buffer`, behind `&stringLengthByte` (line 0x11d; helper 0x14092a340), only with
+    /// scriptDebugging
+    ///
+    /// aoe2rec: genie's `rule_name_length` and `buffer` (length + 1 bytes) as one string; the
+    /// length is the text's.
     #[br(if(script_debugging == 1))]
-    pub rule_name_length: Option<u8>,
-    /// game: `buffer`
-    /// helper 0x14092a340
-    #[br(if(script_debugging == 1), count = (rule_name_length.unwrap_or_default() + 1) as usize)]
-    #[bw(assert(buffer.as_ref().is_none_or(|v| v.len() == ((*rule_name_length).unwrap_or_default() + 1) as usize)))]
-    pub buffer: Option<Vec<u8>>,
+    pub buffer: Option<NulString8>,
 }
 
 #[binrw]

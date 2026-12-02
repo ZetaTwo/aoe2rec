@@ -434,10 +434,14 @@ can even apply to them is open, and the use is being discussed with genie's auth
     read also take it on write (`#[bw(import(num_players: usize))]`, 101 fields pass it with
     `#[bw(args(...))]`), and the lists assert `len() == num_players`. Only `num_players` is
     passed on write; `genie_diff.py` treats it like `ver`/`build`.
-  - Open: the `n + 1` strings (`BxsSymbol.symbol`, `XsFileEntry.filename`/`source`,
-    `AiRule.buffer`) could become a NUL-terminated string shape with a computed length. A
-    gated `Option` that is `Some` where its gate is false is written anyway (nothing
-    checks presence against the gate).
+  - Done (2026-12-02): the `n + 1` strings (`BxsSymbol.symbol`, `XsFileEntry.filename`/
+    `source`, `AiRule.buffer`: a length, then that many bytes and a NUL) are the shapes
+    `NulString8`/`NulString32`/`NulStringI32` (`shapes.rs`): the text without the NUL, the
+    length computed on write, serialized as text. The NUL is asserted on read (every one in
+    the corpus is 0). genie's length fields are folded in (an `aoe2rec:` note names them;
+    `genie_diff.py` accepts a genie-only field that a note names).
+  - Open: a gated `Option` that is `Some` where its gate is false is written anyway
+    (nothing checks presence against the gate).
 - Test the 010 templates in 010 Editor.
 - Headers that do not read (full corpus): 60.1, 61.5 and 62.0 (one each; the layout starts
   at 63; see the 61.5/62.0 note under "World layout"); 68.9 in `TribeCombatObjectEntry1`

@@ -274,8 +274,13 @@ def main():
                     f"\n    ours  {field['type']} {field['attrs']}"
                 )
         names = {f["name"] for f in item["fields"]}
+        notes = " ".join(f.get("note") or "" for f in item["fields"])
         for fname, field in their_fields.items():
-            if fname not in names:
+            if fname in names:
+                continue
+            if f"`{fname}`" in notes:
+                kinds["aoe2rec: note (genie's field folded into ours)"] += 1
+            else:
                 rest.append(f"{name}.{fname}: only in genie ({field['type']})")
     rest += [f"only in genie: {name}" for name in genie if name not in ours]
     for kind, count in kinds.most_common():

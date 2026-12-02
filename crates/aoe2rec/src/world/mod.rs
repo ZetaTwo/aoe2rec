@@ -41,7 +41,10 @@ pub mod xs;
 
 pub use base::World;
 pub use header::{GameOptions, PlayerInfo, SaveGameFileHeader};
-pub use shapes::{buffer_text, LenString16, LenString32, LenVec32, Positioned, SigString};
+pub use shapes::{
+    buffer_text, LenString16, LenString32, LenVec32, NulString32, NulString8, NulStringI32,
+    Positioned, SigString,
+};
 
 use binrw::io::NoSeek;
 use binrw::{binrw, BinRead, BinResult, BinWrite};

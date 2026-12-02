@@ -102,6 +102,56 @@ impl BinWrite for SigString {
     }
 }
 
+/// A NUL-terminated string behind a length that leaves out the NUL (158041: the length,
+/// then helper `0x14092a340` reading length + 1 bytes). `$read` says when the bytes are
+/// there at all; written, the length is the text's.
+macro_rules! nul_string {
+    ($(#[$doc:meta])* $name:ident, $len:ty, |$n:ident| $read:expr) => {
+        $(#[$doc])*
+        #[binrw]
+        #[derive(Debug, Clone, PartialEq, Eq, Default)]
+        #[brw(little)]
+        pub struct $name {
+            #[br(temp)]
+            #[bw(try_calc = <$len>::try_from(bytes.len()))]
+            len: $len,
+            /// The text, without the NUL.
+            #[br(if({ let $n = len; $read }), count = len)]
+            pub bytes: Vec<u8>,
+            #[br(temp, if({ let $n = len; $read }), assert(nul.unwrap_or(0) == 0, "string not NUL-terminated"))]
+            #[bw(calc = { let $n = bytes.len(); $read }.then_some(0))]
+            nul: Option<u8>,
+        }
+
+        impl $name {
+            /// The text, invalid UTF-8 replaced.
+            pub fn text(&self) -> Cow<'_, str> {
+                text(&self.bytes)
+            }
+        }
+
+        impl Serialize for $name {
+            fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+                serializer.serialize_str(&self.text())
+            }
+        }
+    };
+}
+
+nul_string!(
+    /// A u8 length, then that many bytes and a NUL, also for an empty text (`AiRule`).
+    NulString8, u8, |n| { let _ = n; true }
+);
+nul_string!(
+    /// A u32 length, then that many bytes and a NUL; nothing more when it is 0 (`BxsSymbol`).
+    NulString32, u32, |n| n > 0
+);
+nul_string!(
+    /// An i32 length, then that many bytes and a NUL; nothing more when it is not positive
+    /// (`XsFileEntry`).
+    NulStringI32, i32, |n| n > 0
+);
+
 /// A u32 count, then that many values (158041: `0x140d46ce0`, a `vector<int64_t>`).
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct LenVec32<T>(pub Vec<T>);

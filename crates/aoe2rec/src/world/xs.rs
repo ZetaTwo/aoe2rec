@@ -1,6 +1,6 @@
 //! The XS script runtime: symbols, sources, rules, functions and data.
 
-use super::shapes::SigString;
+use super::shapes::{NulString32, NulStringI32, SigString};
 use super::BUILD_188329;
 use binrw::binrw;
 use serde::Serialize;
@@ -202,14 +202,11 @@ pub struct BxsSyscallEntry {
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct BxsSymbol {
-    /// game: `&symbolLength`
-    /// read at 0x141732d7f
-    pub symbol_length: u32,
-    /// game: `mSymbol`
-    /// helper 0x14092a340
-    #[br(if(!(symbol_length < 1)), count = (symbol_length + 1) as usize)]
-    #[bw(assert(symbol.as_ref().is_none_or(|v| v.len() == ((*symbol_length) + 1) as usize)))]
-    pub symbol: Option<Vec<u8>>,
+    /// game: `mSymbol`, behind `&symbolLength` (read at 0x141732d7f; helper 0x14092a340)
+    ///
+    /// aoe2rec: genie's `symbol_length` and `symbol` (length + 1 bytes when the length is not
+    /// 0) as one string; the length is the text's.
+    pub symbol: NulString32,
     /// game: `&mType`
     /// helper 0x140c94e10
     pub kind: u8,
@@ -345,22 +342,16 @@ pub struct XsFileEntry {
     /// game: `&mID`
     /// helper 0x140a91060
     pub id: i32,
-    /// game: `&mFilenameLength`
-    /// helper 0x140a91060
-    pub filename_length: i32,
-    /// game: `mFilename`
-    /// helper 0x14092a340
-    #[br(if(filename_length > 0), count = (filename_length + 1) as usize)]
-    #[bw(assert(filename.as_ref().is_none_or(|v| v.len() == ((*filename_length) + 1) as usize)))]
-    pub filename: Option<Vec<u8>>,
-    /// game: `&mSourceLength`
-    /// helper 0x140a91060
-    pub source_length: i32,
-    /// game: `mSource`
-    /// helper 0x14092a340
-    #[br(if(source_length > 0), count = (source_length + 1) as usize)]
-    #[bw(assert(source.as_ref().is_none_or(|v| v.len() == ((*source_length) + 1) as usize)))]
-    pub source: Option<Vec<u8>>,
+    /// game: `mFilename`, behind `&mFilenameLength` (helpers 0x140a91060, 0x14092a340)
+    ///
+    /// aoe2rec: genie's `filename_length` and `filename` (length + 1 bytes when the length is
+    /// positive) as one string; the length is the text's.
+    pub filename: NulStringI32,
+    /// game: `mSource`, behind `&mSourceLength` (helpers 0x140a91060, 0x14092a340)
+    ///
+    /// aoe2rec: genie's `source_length` and `source` (length + 1 bytes when the length is
+    /// positive) as one string; the length is the text's.
+    pub source: NulStringI32,
     /// game: `&numberSourceLines`
     /// read at 0x1416f19f2
     #[br(temp)]
