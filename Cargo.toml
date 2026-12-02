@@ -28,3 +28,9 @@ members = [
 opt-level = 3
 lto = "thin"
 codegen-units = 1
+
+# Optimized dependencies in debug builds: the header inflate (miniz_oxide) and binrw's
+# runtime dominate the tests, so `cargo test --workspace` takes ~8 s instead of ~23 s.
+# Rebuilding our own crates is no slower; dependencies take longer to build once.
+[profile.dev.package."*"]
+opt-level = 2

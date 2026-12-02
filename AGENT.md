@@ -395,9 +395,11 @@ can even apply to them is open, and the use is being discussed with genie's auth
   | "z" | 3.16 MB | 617 KB | 604 ms | – |
   So 3 for wasm too; no separate wasm profile: wasm32 already aborts on panic, release
   has no debug info, and wasm-bindgen strips the rest. The `parseRec` column was measured
-  with 64-bit integers as BigInt, before the 64-bit fields were retyped. Open:
-  - Optional: `[profile.dev.package."*"] opt-level = 2` to speed up the debug tests
-    (~45 s now); measure first.
+  with 64-bit integers as BigInt, before the 64-bit fields were retyped.
+  - Done (2026-12-02): `[profile.dev.package."*"] opt-level = 2`. `cargo test --workspace`
+    (built) takes 8.3 s instead of 22.6 s, `rec_test` 9.3 instead of 24 s; rebuilding after
+    touching a world file is unchanged (3.6 against 4.1–4.5 s). The inflate (miniz_oxide)
+    and binrw's runtime are dependencies, so they are optimized.
   Not for native release: `panic = "abort"` (PyO3 needs unwinding).
 - End-of-game statistics: DE recs have none. No 0xff (`Achievements`, the AoC/UserPatch
   packet) in the corpus; the only end-of-game data is the `PostGame` operation (game
