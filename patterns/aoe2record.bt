@@ -38,8 +38,10 @@ struct OperationAction {
     uint32 length;
     local int64 start = FTell();
     Command command;
-    if (FTell() != start + length)
+    if (FTell() != start + length) {
         Warning("Action at 0x%LX: packet is %Ld bytes, action is %u", start, FTell() - start, length);
+        Printf("WARNING: action at 0x%LX: packet is %Ld bytes, action is %u\n", start, FTell() - start, length);
+    }
     uint32 world_time;
 };
 
@@ -115,7 +117,10 @@ struct Operation {
         case 6: OperationPostGame post_game; break;
         // The end marker CE A4 59 B1 05 DB 7B 43; its first four bytes read as the type.
         case 0xB159A4CE: uint32 end_of_replay <format=hex>; break;
-        default: Warning("Unknown operation type 0x%X at 0x%LX", type, FTell() - 4); break;
+        default:
+            Warning("Unknown operation type 0x%X at 0x%LX", type, FTell() - 4);
+            Printf("WARNING: unknown operation type 0x%X at 0x%LX\n", type, FTell() - 4);
+            break;
     }
     FIRST_OPERATION = 0;
 };

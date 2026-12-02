@@ -72,7 +72,8 @@ work happens on `main`.
 - `scripts/recwalk.py`: Python operation/packet walker for ad-hoc diagnostics.
 - `scripts/genie_diff.py <genie.json> <ours.json>`: the differences from genie's world
   layout that no documented kind explains (see "Following genie").
-- Testing the 010 templates: see "Testing the 010 templates" below.
+- `scripts/010/check.sh header|record <files>`: run a 010 template headless on files and
+  check it read them cleanly (see "Testing the 010 templates").
 - `scripts/check_counts.py <rec dirs>`: per command and save version, whether `num`
   matches the id count, for the layouts in `commands.rs` (read with `dump-layout --json`).
   A word tail absorbs 4-byte layout shifts, so this is how version differences show up.
@@ -80,35 +81,41 @@ work happens on `main`.
 
 ### Testing the 010 templates
 
-010 Editor (`~/tools/010editor/010editor`, 16.0.2) runs a template from a script, but it is
-the user's GUI install: past runs corrupted its config (lost license), reached the user's
-open instance and put popups on their screen. So:
+`scripts/010/check.sh header|record <files>...` runs a template headless on each file and
+says whether it read cleanly: `header` takes inflated headers (`aoe2rec-tools inflate <rec>
+<dir>`) and checks that `aoe2header.bt` reads to the end of the file; `record` takes recs,
+sets `VERSION_MAJOR` from a `v<major>` file name prefix (else 68), and checks that every
+chapter ends where the next starts and the last at the end marker. Both fail on `*ERROR` or
+a warning in the output. Last run (2026-12-02): one corpus header and rec per save version
+(63.0–68.9) and the 9-chapter test rec, all clean; a 63 rec read as 68 fails as it should.
 
-- Never run it in the sandbox (it rewrites its config there). Run it only with the user's
-  OK and with 010 Editor closed: a running instance receives the command instead
-  (single-instance option). Check with `pgrep -af 010editor`.
-- Before each session, copy `~/.config/SweetScape/010 Editor.ini` and
-  `~/.local/share/SweetScape/010 Editor/010Editor160.cfg`; afterwards compare them. Never
+010 Editor (`~/tools/010editor/010editor`, 16.0.2) is the user's GUI install: early runs
+corrupted its config (lost license), reached the user's open instance and put popups on
+their screen. `check.sh` handles most of this; the rules:
+
+- Never run it in the sandbox (it rewrites its config there). The user has turned off the
+  single-instance option (otherwise a running 010 receives the command) and the "large
+  number of variables" popup (2026-12-02).
+- `check.sh` copies `~/.config/SweetScape/010 Editor.ini` and
+  `~/.local/share/SweetScape/010 Editor/010Editor160.cfg` and fails if they changed. Never
   write them, accept the EULA or enter a license.
-- Run it under `env -u WAYLAND_DISPLAY QT_QPA_PLATFORM=xcb xvfb-run -a` with the real `HOME`
-  (outside the sandbox): popups stay off the user's display and the license is the user's.
-  A private `HOME` shows the License Agreement dialog instead. A popup on the hidden display
-  blocks until `timeout`; to see it, pass `-s "-screen 0 1024x768x24 -fbdir <dir>"`, copy
+- It runs under `env -u WAYLAND_DISPLAY QT_QPA_PLATFORM=xcb xvfb-run -a` with the real
+  `HOME`: popups stay off the user's display and the license is the user's. A private
+  `HOME` shows the License Agreement dialog instead. A popup on the hidden display blocks
+  until `timeout`; to see it, pass `-s "-screen 0 1024x768x24 -fbdir <dir>"`, copy
   `<dir>/Xvfb_screen0` while 010 runs (it is removed on exit) and convert the XWD to PNG.
 - Command: from the script's directory (the script name must be relative),
-  `010editor <input> "-script:run.1sc:(<template.bt>,<out.txt>)" -noui -nowarnings`, under
-  `timeout`. No `-exit`: it exits before the script runs.
-- The script: `RunTemplate(GetArg(0)); Printf("END %Ld OF %Ld\n", startof(world) +
-  sizeof(world), FileSize()); OutputPaneSave(GetArg(1)); Exit(0);`. Template errors do not
-  stop the script (010 may segfault on exit after one): look for `*ERROR` in the saved
-  output, and END equal to the file size means the template covers the whole file.
-- Inputs: `aoe2rec-tools inflate <rec> <dir>` for `aoe2header.bt`; the rec itself for
-  `aoe2record.bt`.
-- Templates with many variables pop up "this template is defining a large number of
-  variables" even with `-noui`, and it waits for Continue. The header has too many to avoid
-  it; the user has turned the popup off (2026-12-02; the dialog's "Do not show this message again", or
-  Options > Compiling > Configure warnings). Use `<optimize=true>` for arrays of
-  fixed-size structs anyway (only `VER`/`BUILD` conditions and constant lengths).
+  `010editor <input> "-script:run.1sc:(<template.bt>,<out.txt>)" -noui`, under `timeout`.
+  No `-exit`: it exits before the script runs. Without `-nowarnings` the output has 010's
+  runtime warnings (`check.sh` ignores only "Empty structure": empty per-player lists).
+- The scripts (`scripts/010/*.1sc`) run the template, print the coverage and save the output
+  pane (`OutputPaneSave`). Template errors do not stop the script. `Warning()` goes to the
+  status bar only, so the templates also `Printf("WARNING: ...")`.
+- A crash in 0.5 s with no output (exit 139, or 0 under `timeout`) is a template that does
+  not compile: 010 crashed on a field named `int` (a type keyword; now `int_`). Bisect by
+  cutting the template at top-level items.
+- Use `<optimize=true>` for arrays of fixed-size structs (only `VER`/`BUILD` conditions and
+  constant lengths): far fewer variables.
 
 ## Following genie
 
@@ -225,7 +232,7 @@ can even apply to them is open, and the use is being discussed with genie's auth
 - `Savegame` parses every chapter header with it (`Chapter::header`, a `world::Save`);
   `Save` has the version, game string and lobby players.
 - The 010 template `patterns/aoe2header.bt` mirrors it (a one-time port, 2026-12-01; keep
-  in sync; reads the 64.3 header in 010 Editor, see "Testing the 010 templates").
+  in sync; tested in 010 Editor, see "Testing the 010 templates").
 - Workflow: `aoe2rec-tools world <recs> | scripts/world_summary.py` lists, per save
   version, how many chapter headers parse and write back, and the innermost field where
   the rest fail. It locates chapters by the file's offsets, so it also works when
@@ -384,7 +391,7 @@ can even apply to them is open, and the use is being discussed with genie's auth
   still round-trip.
 - Done: the 010 template matches the Rust operation model and includes the
   command packets (`patterns/aoe2commands.bt`, `VERSION_MAJOR` selects version-gated
-  fields). Not yet tested in 010 Editor itself (it crashes 010; see "Future work").
+  fields). Reads one rec per save version in 010 Editor (`scripts/010/check.sh record`).
 - Done: step 4. `Savegame` parses chapter headers with the world layout; `RecHeader` (the
   hand-written model with a raw `rest`), `minimal.rs` and the ImHex patterns are gone
   (new ImHex patterns can be derived from the 010 templates if needed). Parse time is
@@ -392,7 +399,8 @@ can even apply to them is open, and the use is being discussed with genie's auth
   (2026-12-01, 1055 recs with an end marker, 63.0–68.9): all parse and round-trip, every
   chapter header reads and writes back.
 - Done: `patterns/aoe2header.bt`, the inflated chapter header for 010 Editor, and
-  `aoe2rec-tools inflate` to produce its input. Reads the 64.3 test header in 010 Editor.
+  `aoe2rec-tools inflate` to produce its input. Reads one header per save version in 010
+  Editor (`scripts/010/check.sh header`).
 - Done: `summary::MatchSummary`, the match result read without the full model: the first
   header up to the recording player (the AI scripts before it when there are AI players),
   the other headers skipped uninflated, and from the operations only time, chat,
@@ -482,11 +490,8 @@ can even apply to them is open, and the use is being discussed with genie's auth
     `#[bw(import(...))]`, 184 fields pass `#[bw(args(...))]`). Gates on per-entry args
     (`args_iter`: `AiRule.buffer`, `AiGroupTable.groups`) are asserted by `AiExpertEngine`;
     `genie_diff.py` counts the asserts as "gate checked on write". Corpus unchanged (14050).
-- Test the 010 templates in 010 Editor (see "Testing the 010 templates"). Done once
-  (2026-12-02): `aoe2header.bt` reads the 64.3 header `beargwyn_vs_kamlesh.0.header` to its
-  end; since then every save version (63.0, 64.3, 66.3, 66.6, 67.2, 68.0, 68.9, one corpus
-  header each) reads to its end without errors. Open: `aoe2record.bt` crashes 010 (exit
-  139 within 0.5 s, from `patterns/` too; a trivial template runs on the same rec).
+- Done (2026-12-02): the 010 templates tested in 010 Editor, both on every save version
+  (see "Testing the 010 templates"). `aoe2record.bt` did not compile (a field named `int`).
 - Replay packer (`../aoe2-replay-packer`, agreed 2026-12-02; after the 010 work, the rest
   of CI on the new commits, and pushing). Placeholders are only seen by parsers and
   previews (Capture Age etc.), never opened in the game.

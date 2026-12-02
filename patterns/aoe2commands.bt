@@ -623,7 +623,7 @@ struct Diplomacy (uint16 size) {
     ubyte status;
     ubyte declare;
     ubyte diplo;
-    ubyte int;
+    ubyte int_;  // Rust `int`, a keyword here
     ubyte trade;
     ubyte demand;
     int16 gold;

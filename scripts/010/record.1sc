@@ -1,0 +1,13 @@
+// Runs aoe2record.bt (argument 0) on the open file and saves the output pane to argument 1.
+// Every chapter must end where the next starts and the last at the end marker.
+RunTemplate(GetArg(0));
+local int n = 0;
+while (exists(chapter[n])) n++;
+local int i, bad = 0;
+for (i = 0; i + 1 < n; i++)
+    if (startof(chapter[i + 1]) != chapter[i].next_chapter_address) bad++;
+local int last = chapter[n - 1].count - 1;
+Printf("CHAPTERS %d BADCHAPTERS %d LASTOPS %d LAST 0x%X ENDPOS %Ld OF %Ld\n", n, bad, chapter[n - 1].count,
+       chapter[n - 1].operations[last].type, startof(chapter[n - 1]) + sizeof(chapter[n - 1]), FileSize());
+OutputPaneSave(GetArg(1));
+Exit(0);

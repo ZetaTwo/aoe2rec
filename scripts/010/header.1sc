@@ -1,0 +1,6 @@
+// Runs aoe2header.bt (argument 0) on the open file and saves the output pane to argument 1.
+// END equal to the file size: the template read the whole header.
+RunTemplate(GetArg(0));
+Printf("END %Ld OF %Ld\n", startof(world) + sizeof(world), FileSize());
+OutputPaneSave(GetArg(1));
+Exit(0);
