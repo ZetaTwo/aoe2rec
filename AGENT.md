@@ -500,8 +500,15 @@ can even apply to them is open, and the use is being discussed with genie's auth
 - Replay packer (`../aoe2-replay-packer`, agreed 2026-12-02; after the 010 work, the rest
   of CI on the new commits, and pushing). Placeholders are only seen by parsers and
   previews (Capture Age etc.), never opened in the game.
-  1. A Rust crate in the packer (`rust/`, wasm-pack `--target bundler`, a pnpm workspace
-     package) depending on `aoe2rec` by git rev (a `[patch]` to `../aoe2rec` locally). It
+  Status (2026-12-02): steps 1-4 done on the packer's branch `aoe2rec-fork` (79211a5,
+  2ae7d94; not pushed). Open: push aoe2rec (the push was not permitted unattended), then
+  make `aoe2rec`/`aoe2rec-edit` git dependencies of `wasm/` (now paths to `../aoe2rec`, so
+  the packer's CI cannot build yet); drop `aoe2rec-js` from the packer's `package.json`
+  once its lockfile can be re-resolved (pnpm's release-age policy rejects
+  `@vitest/coverage-v8` 5.1.0 for now, so the wasm package is imported through a Vite/TS
+  alias instead of a dependency); try it in a browser.
+  1. A Rust crate in the packer (`wasm/`, wasm-pack `--target bundler`) depending on
+     `aoe2rec` by git rev. It
      exports `parseRecSummary` (a wrapper) and replaces the npm `aoe2rec-js` (upstream's
      `SavegameSummary`); the packer moves to `MatchSummary` (`played_at`,
      `settings.resolved_map`/`random_map_file`, `players[]` + `teams[].players`,
