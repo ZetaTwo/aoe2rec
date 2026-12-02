@@ -384,7 +384,7 @@ can even apply to them is open, and the use is being discussed with genie's auth
   still round-trip.
 - Done: the 010 template matches the Rust operation model and includes the
   command packets (`patterns/aoe2commands.bt`, `VERSION_MAJOR` selects version-gated
-  fields). Not yet tested in 010 Editor itself.
+  fields). Not yet tested in 010 Editor itself (it crashes 010; see "Future work").
 - Done: step 4. `Savegame` parses chapter headers with the world layout; `RecHeader` (the
   hand-written model with a raw `rest`), `minimal.rs` and the ImHex patterns are gone
   (new ImHex patterns can be derived from the 010 templates if needed). Parse time is
@@ -484,8 +484,35 @@ can even apply to them is open, and the use is being discussed with genie's auth
     `genie_diff.py` counts the asserts as "gate checked on write". Corpus unchanged (14050).
 - Test the 010 templates in 010 Editor (see "Testing the 010 templates"). Done once
   (2026-12-02): `aoe2header.bt` reads the 64.3 header `beargwyn_vs_kamlesh.0.header` to its
-  end. Open: other versions; `aoe2record.bt`; the "large number of variables" popup (use
-  `<optimize=true>` arrays or on-demand structs).
+  end; since then every save version (63.0, 64.3, 66.3, 66.6, 67.2, 68.0, 68.9, one corpus
+  header each) reads to its end without errors. Open: `aoe2record.bt` crashes 010 (exit
+  139 within 0.5 s, from `patterns/` too; a trivial template runs on the same rec).
+- Replay packer (`../aoe2-replay-packer`, agreed 2026-12-02; after the 010 work, the rest
+  of CI on the new commits, and pushing). Placeholders are only seen by parsers and
+  previews (Capture Age etc.), never opened in the game.
+  1. A Rust crate in the packer (`rust/`, wasm-pack `--target bundler`, a pnpm workspace
+     package) depending on `aoe2rec` by git rev (a `[patch]` to `../aoe2rec` locally). It
+     exports `parseRecSummary` (a wrapper) and replaces the npm `aoe2rec-js` (upstream's
+     `SavegameSummary`); the packer moves to `MatchSummary` (`played_at`,
+     `settings.resolved_map`/`random_map_file`, `players[]` + `teams[].players`,
+     `number`/`civ`/`color`/`team`/`resign_time`). CI gets Rust, wasm32 and wasm-pack.
+  2. A new crate here for the generic edits of a `Savegame` (name to pick, e.g.
+     `aoe2rec-edit`): set the map (selected/resolved, map file, seed), a player's civ
+     (game options, and the civ lists from 66), lobby game/session ids and the played-at
+     time; drop chat; remove or repeat a block of middle operations to reach a target size
+     (operations are not compressed), keeping the start and the end (resignations,
+     `PostGame`, end marker) and recomputing `Checkpoint.world_time` and the actions'
+     `world_time`. Randomness from a seed passed in.
+  3. The packer's `makePlaceholder(base, options)` uses it: a single-chapter base replay of
+     the set; the unplayed maps and civs of the drafts, else random ones from the map pool
+     and civ list; a played-at time after the set's last game; the target size from the
+     set's replay sizes. The base's outcome stays. A trailer after the end marker still
+     marks it as a dummy (aoe2rec ignores bytes after the end marker, checked with the
+     current `0xaa` padding + length + `DUMMYREC`; `aoe2rec-tools check`/`roundtrip` skip
+     such files as "no end marker"). Replaces `padBlob`'s random padding.
+  4. Tests: here, edits round-trip and read back (civ, map, ids, no chat, size near the
+     target, checkpoint times); in the packer, the zipped placeholders parse as normal
+     games.
 - Headers that do not read (full corpus): 60.1, 61.5 and 62.0 (one each; the layout starts
   at 63; see the 61.5/62.0 note under "World layout"); 68.9 in `TribeCombatObjectEntry1`
   (1, the restored game `Joltzjoltz_vs_Levi_G4b`). That one is not truncated (the deflate stream ends cleanly):
