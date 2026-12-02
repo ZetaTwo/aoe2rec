@@ -34,6 +34,7 @@ pub struct GameOptionsDlcs {
     /// game: `&mrefGameDataSet`
     /// read by 0x140ea1e90, a routine of one read
     #[br(if(!(version < 2)))]
+    #[bw(assert(mref_game_data_set.is_some() == (!((*version) < 2))))]
     pub mref_game_data_set: Option<u32>,
     /// game: `&dependencies`
     /// read by 0x140cba350
@@ -81,6 +82,7 @@ pub struct PlayerCivilization {
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
+#[bw(import(ver: u32))]
 pub struct PlayerInfo {
     /// game: `&version`
     /// PlayerInfo's own version
@@ -119,6 +121,7 @@ pub struct PlayerInfo {
     /// game: `&mHumanSanitizedPlayerName`
     /// read by 0x140ed8050, a routine of one read
     #[br(if(ver >= SAVE_66))]
+    #[bw(assert(human_sanitized_player_name.is_some() == (ver >= SAVE_66)))]
     pub human_sanitized_player_name: Option<SigString>,
     /// game: `&mHumanUnsanitizedPlayerName`
     /// read by 0x140ed8050, a routine of one read
@@ -148,9 +151,11 @@ pub struct PlayerInfo {
     /// game: `&mPlayerPlatform`
     /// read at 0x14131d8d4
     #[br(if(ver >= SAVE_64))]
+    #[bw(assert(player_platform.is_some() == (ver >= SAVE_64)))]
     pub player_platform: Option<u32>,
     /// aoe2rec: from 67, an empty string in the corpus.
     #[br(if(ver >= SAVE_67))]
+    #[bw(assert(unknown_67.is_some() == (ver >= SAVE_67)))]
     pub unknown_67: Option<SigString>,
 }
 
@@ -266,6 +271,7 @@ pub struct GameOptionsEntry3 {
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, version: f32))]
+#[bw(import(ver: u32))]
 pub struct GameOptions {
     /// unnamed in the binary
     /// read by 0x140efb590
@@ -391,6 +397,7 @@ pub struct GameOptions {
     /// read by 0x1412dcf30
     #[br(count = max_players_for_lobby as usize, args { inner: (ver,) })]
     #[bw(assert(player_info.len() == (*max_players_for_lobby) as usize))]
+    #[bw(args(ver))]
     pub player_info: Vec<PlayerInfo>,
     /// game: `&dummyNumberOfMapTiles`
     /// read by 0x140ee45b0, a routine of one read
@@ -567,11 +574,13 @@ pub struct GameOptions {
     /// read by 0x1412dd130, a routine of one read
     /// Not before 63 (61.5 and 62.0 read the save name's signature here).
     #[br(if(ver >= SAVE_63))]
+    #[bw(assert(allowed_civs_option.is_some() == (ver >= SAVE_63)))]
     pub allowed_civs_option: Option<u32>,
     /// game: `&mAntiquityMode`
     /// read by 0x1412dd820, a routine of one read
     /// Not before 63.
     #[br(if(ver >= SAVE_63))]
+    #[bw(assert(antiquity_mode.is_some() == (ver >= SAVE_63)))]
     pub antiquity_mode: Option<u8>,
     /// game: `&size`
     /// read by 0x1412dd700, a routine of one read
@@ -582,6 +591,7 @@ pub struct GameOptions {
     /// game: `&civ`
     /// read by 0x1412dd230, a routine of one read
     #[br(if(ver >= SAVE_66), count = size.unwrap_or(0) as usize)]
+    #[bw(assert(civ.is_some() == (ver >= SAVE_66)))]
     pub civ: Option<Vec<u32>>,
     /// game: `&size_pompeii`
     /// read by 0x1412dd700, a routine of one read
@@ -591,6 +601,7 @@ pub struct GameOptions {
     /// game: `&civ`
     /// read by 0x1412dd230, a routine of one read
     #[br(if(ver >= SAVE_66), count = size_pompeii.unwrap_or(0) as usize)]
+    #[bw(assert(civ_2.is_some() == (ver >= SAVE_66)))]
     pub civ_2: Option<Vec<u32>>,
 }
 
@@ -703,6 +714,7 @@ impl Default for GameOptions {
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
+#[bw(import(ver: u32))]
 pub struct GameOptionsRead {
     /// game: `&version`
     /// GameOptions' `&version`, passed to the serializer
@@ -710,6 +722,7 @@ pub struct GameOptionsRead {
     /// unnamed in the binary
     /// read by 0x141305310
     #[br(args(ver, version))]
+    #[bw(args(ver))]
     pub game_options: GameOptions,
 }
 
@@ -750,14 +763,17 @@ pub struct SaveGameFileHeader {
     /// read by 0x1412ff850
     /// aoe2rec: with this header's `new_save_game_version` (genie: an imported `ver`).
     #[br(args(new_save_game_version))]
+    #[bw(args((*new_save_game_version)))]
     pub game_options_read: GameOptionsRead,
     /// game: `&mSaveGameName`
     /// read by 0x140ed8050, a routine of one read
     pub save_game_name: SigString,
     /// aoe2rec: from 67, two strings follow the save's name.
     #[br(if(new_save_game_version >= SAVE_67))]
+    #[bw(assert(unknown_67_1.is_some() == ((*new_save_game_version) >= SAVE_67)))]
     pub unknown_67_1: Option<SigString>,
     #[br(if(new_save_game_version >= SAVE_67))]
+    #[bw(assert(unknown_67_2.is_some() == ((*new_save_game_version) >= SAVE_67)))]
     pub unknown_67_2: Option<SigString>,
     /// game: `&mRandomSeed`
     /// helper 0x140a91060

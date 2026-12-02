@@ -16,6 +16,7 @@ use serde::Serialize;
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
+#[bw(import(ver: u32))]
 pub struct WorldPlayerEntry1 {
     /// game: `diplomacy[i]`
     /// read at 0x1415f21be; named by the save's write in the same place (0x141631420, write at 0x1416332f8)
@@ -76,6 +77,7 @@ pub struct WorldPlayerEntry1 {
     pub offer_status: u8,
     /// From 68 each entry is a byte longer (position within the entry unconfirmed).
     #[br(if(ver >= SAVE_68))]
+    #[bw(assert(unknown_68.is_some() == (ver >= SAVE_68)))]
     pub unknown_68: Option<u8>,
 }
 
@@ -84,11 +86,11 @@ pub struct WorldPlayerEntry1 {
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, build: u32, num_players: usize))]
-#[bw(import(num_players: usize))]
+#[bw(import(ver: u32, build: u32, num_players: usize))]
 pub struct WorldPlayer {
     /// the base player load FUN_14163e970 (WorldPlayerBase.cpp)
     #[br(args(ver, num_players))]
-    #[bw(args(num_players))]
+    #[bw(args(ver, num_players))]
     pub base: WorldPlayerBase,
     #[serde(skip_serializing)]
     pub unknown_before_kind: [u8; 1],
@@ -136,6 +138,7 @@ pub struct WorldPlayer {
     pub update_time: f32,
     /// read by 0x1413c2a40; named by the save's write in the same place (0x141631420)
     #[br(args(ver))]
+    #[bw(args(ver))]
     pub tech_tree: TribePlayerTech,
     /// game: `update_history_count`
     /// read at 0x1415f1c65; named by the save's write of this member at 0x141632d57
@@ -153,6 +156,7 @@ pub struct WorldPlayer {
     pub unknown_before_per_player: [u8; 1],
     /// a loop of 18 reads; one entry per player slot (`diplomacy[i]`, `trade[i]`, `offer[i]` for i < 9: arrays of 9 bytes at +0xe12, +0xe1b, +0xe24)
     #[br(args(ver))]
+    #[bw(args(ver))]
     pub per_player: [WorldPlayerEntry1; 9],
     /// game: `fealty`
     /// read at 0x1415f2c69; named by the save's write in the same place (0x141631420, write at 0x1416339c0)
@@ -266,13 +270,16 @@ pub struct WorldPlayer {
     pub old_player_kills: [i32; 9],
     /// read by 0x1413d5390; named by the save's write in the same place (0x141631420)
     #[br(args(ver))]
+    #[bw(args(ver))]
     pub tech_tree_help: TechTree,
     /// game: `&mIsScoutMapEnabled`
     /// helper 0x140a91060
     #[br(if(kind == 1))]
+    #[bw(assert(is_scout_map_enabled.is_some() == ((*kind) == 1)))]
     pub is_scout_map_enabled: Option<i32>,
     /// read by 0x140f4c080; named by the save's write in the same place (0x141631420)
     #[br(if(kind == 1 && is_scout_map_enabled.unwrap_or_default() != 0), args(ver))]
+    #[bw(assert(scout_map.is_some() == ((*kind) == 1 && (*is_scout_map_enabled).unwrap_or_default() != 0)))]
     pub scout_map: Option<Box<TribeInformationAiModule>>,
     /// game: `&mFinalBattleRoyalePosition`
     /// helper 0x140b4b760
@@ -292,27 +299,34 @@ pub struct WorldPlayer {
     /// game: `temp`
     /// read at 0x1415f3df2; named by the save's write in the same place (0x141631420, write at 0x141635b45)
     #[br(if(kind == 3))]
+    #[bw(assert(temp.is_some() == ((*kind) == 3)))]
     pub temp: Option<i32>,
     /// read by 0x140b9cae0
     #[br(if(kind == 3 && !(temp.unwrap_or_default() != 1)), args(ver, num_players))]
-    #[bw(args(num_players))]
+    #[bw(assert(tribe_main_decision_ai_module.is_some() == ((*kind) == 3 && !((*temp).unwrap_or_default() != 1))))]
+    #[bw(args(ver, num_players))]
     pub tribe_main_decision_ai_module: Option<Box<TribeMainDecisionAi>>,
     /// game: `usingXS`
     /// read at 0x1415f3f03; named by the save's write in the same place (0x141631420, write at 0x141635c9a)
     #[br(if(kind == 3 && !(temp.unwrap_or_default() != 1)))]
+    #[bw(assert(using_xs.is_some() == ((*kind) == 3 && !((*temp).unwrap_or_default() != 1))))]
     pub using_xs: Option<u8>,
     /// unnamed in the binary
     /// read by 0x141613020
     #[br(if(kind == 3 && !(temp.unwrap_or_default() != 1) && using_xs.unwrap_or_default() != 0), args(ver, build))]
+    #[bw(assert(bxs_runtime.is_some() == ((*kind) == 3 && !((*temp).unwrap_or_default() != 1) && (*using_xs).unwrap_or_default() != 0)))]
+    #[bw(args(build))]
     pub bxs_runtime: Option<Box<BxsRuntime>>,
     /// unnamed in the binary
     /// the routine's closing marker
     /// From 68.9, 8 bytes before the end marker (zero in the corpus).
     #[br(if(ver >= SAVE_68_9))]
+    #[bw(assert(unknown_68_9.is_some() == (ver >= SAVE_68_9)))]
     pub unknown_68_9: Option<[u8; 8]>,
     pub end_marker: [u8; 1],
     /// From 68.9, 4 bytes after the end marker (zero in the corpus).
     #[br(if(ver >= SAVE_68_9))]
+    #[bw(assert(unknown_68_9_end.is_some() == (ver >= SAVE_68_9)))]
     pub unknown_68_9_end: Option<[u8; 4]>,
 }
 
@@ -419,6 +433,7 @@ pub struct RgeVisibleMap {
     /// HD RGE_Visible_Map::visible_map (int16 per tile)
     #[br(if(!((width_value < 1) || (height_value < 1))), count = (width_value.max(0) as usize) * (height_value.max(0) as usize))]
     #[bw(assert(visible_map.as_ref().is_none_or(|v| v.len() == ((*width_value).max(0) as usize) * ((*height_value).max(0) as usize))))]
+    #[bw(assert(visible_map.is_some() == (!(((*width_value) < 1) || ((*height_value) < 1)))))]
     pub visible_map: Option<Vec<i16>>,
 }
 
@@ -490,10 +505,12 @@ pub struct VisibleResourceManager {
     /// size and used count per list
     #[br(if(!(num_visible_resource_lists < 1) && num_visible_resource_lists > 0), count = num_visible_resource_lists.max(0) as usize)]
     #[bw(assert(list_sizes.as_ref().is_none_or(|v| v.len() == (*num_visible_resource_lists).max(0) as usize)))]
+    #[bw(assert(list_sizes.is_some() == (!((*num_visible_resource_lists) < 1) && (*num_visible_resource_lists) > 0)))]
     pub list_sizes: Option<Vec<VisibleResourceListSize>>,
     /// the used records per list
     #[br(if(!(num_visible_resource_lists < 1) && num_visible_resource_lists > 0), parse_with = binrw::helpers::args_iter(list_sizes.iter().flatten().map(|sizes| sizes.vr_list_used.max(0)).map(|value| (ver, value as i32,)).collect::<Vec<_>>()))]
     #[bw(assert(lists.as_ref().is_none_or(|lists| lists.len() == list_sizes.iter().flatten().count() && lists.iter().zip(list_sizes.iter().flatten()).all(|(l, s)| l.visible_resource_rec.len() == s.vr_list_used.max(0) as usize))))]
+    #[bw(assert(lists.is_some() == (!((*num_visible_resource_lists) < 1) && (*num_visible_resource_lists) > 0)))]
     pub lists: Option<Vec<VisibleResourceList>>,
 }
 
@@ -501,6 +518,7 @@ pub struct VisibleResourceManager {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
+#[bw(import(ver: u32))]
 pub struct PlayerMaster {
     #[serde(skip_serializing)]
     pub unknown_before_master_kind: [u8; 1],
@@ -510,6 +528,7 @@ pub struct PlayerMaster {
     /// unnamed in the binary
     /// read by 0x14162bef0
     #[br(args(ver, master_kind))]
+    #[bw(args(ver, (*master_kind)))]
     pub master: Master,
     /// unnamed in the binary
     /// the entry's closing marker
@@ -521,7 +540,7 @@ pub struct PlayerMaster {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
-#[bw(import(num_players: usize))]
+#[bw(import(ver: u32, num_players: usize))]
 pub struct PlayerObjects {
     #[serde(skip_serializing)]
     pub unknown_before_master_object_num: [u8; 1],
@@ -535,10 +554,13 @@ pub struct PlayerObjects {
     /// unnamed in the binary
     /// a marker the game checks
     #[br(if(!(master_object_num < 1)))]
+    #[bw(assert(marker.is_some() == (!((*master_object_num) < 1))))]
     pub marker: Option<[u8; 1]>,
     /// an enabled master: marker, type, the master, marker
     #[br(if(!(master_object_num < 1) && master_object_num > 0), count = enabled.iter().filter(|&&flag| flag != 0).count() as usize, args { inner: (ver,) })]
     #[bw(assert(masters.as_ref().is_none_or(|v| v.len() == (*enabled).iter().filter(|&& flag| flag != 0).count() as usize)))]
+    #[bw(assert(masters.is_some() == (!((*master_object_num) < 1) && (*master_object_num) > 0)))]
+    #[bw(args(ver))]
     pub masters: Option<Vec<PlayerMaster>>,
     #[serde(skip_serializing)]
     pub unknown_before_rge_visible_map: [u8; 1],
@@ -554,19 +576,19 @@ pub struct PlayerObjects {
     pub unknown_before_objects: [u8; 1],
     /// HD RGE_Player::objects, the live objects
     #[br(args(ver, num_players))]
-    #[bw(args(num_players))]
+    #[bw(args(ver, num_players))]
     pub objects: ObjectList,
     #[serde(skip_serializing)]
     pub unknown_before_sleeping_objects: [u8; 1],
     /// HD RGE_Player::sleeping_objects
     #[br(args(ver, num_players))]
-    #[bw(args(num_players))]
+    #[bw(args(ver, num_players))]
     pub sleeping_objects: ObjectList,
     #[serde(skip_serializing)]
     pub unknown_before_doppleganger_objects: [u8; 1],
     /// HD RGE_Player::doppleganger_objects
     #[br(args(ver, num_players))]
-    #[bw(args(num_players))]
+    #[bw(args(ver, num_players))]
     pub doppleganger_objects: ObjectList,
     #[serde(skip_serializing)]
     pub unknown_before_have_stat_modifiers: [u8; 1],
@@ -576,42 +598,52 @@ pub struct PlayerObjects {
     /// game: `&mStatModifiers->mWorkRate`
     /// helper 0x140a91160
     #[br(if(!(have_stat_modifiers == 0)))]
+    #[bw(assert(stat_modifiers_work_rate.is_some() == (!((*have_stat_modifiers) == 0))))]
     pub stat_modifiers_work_rate: Option<f32>,
     /// game: `&mStatModifiers->mCarryCapacity`
     /// helper 0x140a91160
     #[br(if(!(have_stat_modifiers == 0)))]
+    #[bw(assert(stat_modifiers_carry_capacity.is_some() == (!((*have_stat_modifiers) == 0))))]
     pub stat_modifiers_carry_capacity: Option<f32>,
     /// game: `&mStatModifiers->mStartingResources`
     /// helper 0x140a91160
     #[br(if(!(have_stat_modifiers == 0)))]
+    #[bw(assert(stat_modifiers_starting_resources.is_some() == (!((*have_stat_modifiers) == 0))))]
     pub stat_modifiers_starting_resources: Option<f32>,
     /// game: `&mStatModifiers->mVillagerHP`
     /// helper 0x140a91160
     #[br(if(!(have_stat_modifiers == 0)))]
+    #[bw(assert(stat_modifiers_villager_hp.is_some() == (!((*have_stat_modifiers) == 0))))]
     pub stat_modifiers_villager_hp: Option<f32>,
     /// game: `&mStatModifiers->mBuildingHP`
     /// helper 0x140a91160
     #[br(if(!(have_stat_modifiers == 0)))]
+    #[bw(assert(stat_modifiers_building_hp.is_some() == (!((*have_stat_modifiers) == 0))))]
     pub stat_modifiers_building_hp: Option<f32>,
     /// game: `&mStatModifiers->mCounterUnitDamage`
     /// helper 0x140a91160
     #[br(if(!(have_stat_modifiers == 0)))]
+    #[bw(assert(stat_modifiers_counter_unit_damage.is_some() == (!((*have_stat_modifiers) == 0))))]
     pub stat_modifiers_counter_unit_damage: Option<f32>,
     /// game: `&mStatModifiers->mMilitaryBuildingWorkRate`
     /// helper 0x140a91160
     #[br(if(!(have_stat_modifiers == 0)))]
+    #[bw(assert(stat_modifiers_military_building_work_rate.is_some() == (!((*have_stat_modifiers) == 0))))]
     pub stat_modifiers_military_building_work_rate: Option<f32>,
     /// game: `&mStatModifiers->mArmor`
     /// helper 0x140a91160
     #[br(if(!(have_stat_modifiers == 0)))]
+    #[bw(assert(stat_modifiers_armor.is_some() == (!((*have_stat_modifiers) == 0))))]
     pub stat_modifiers_armor: Option<f32>,
     /// game: `&mStatModifiers->mHeroRegenerationRate`
     /// helper 0x140a91160
     #[br(if(!(have_stat_modifiers == 0)))]
+    #[bw(assert(stat_modifiers_hero_regeneration_rate.is_some() == (!((*have_stat_modifiers) == 0))))]
     pub stat_modifiers_hero_regeneration_rate: Option<f32>,
     /// game: `&mStatModifiers->mMonkConvertRate`
     /// helper 0x140a91160
     #[br(if(!(have_stat_modifiers == 0)))]
+    #[bw(assert(stat_modifiers_monk_convert_rate.is_some() == (!((*have_stat_modifiers) == 0))))]
     pub stat_modifiers_monk_convert_rate: Option<f32>,
     #[serde(skip_serializing)]
     pub unknown_before_preset_mask: [u8; 1],
@@ -646,16 +678,16 @@ pub struct PlayerObjects {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, build: u32, num_players: usize))]
-#[bw(import(num_players: usize))]
+#[bw(import(ver: u32, build: u32, num_players: usize))]
 pub struct ScenarioEditorPhantomPlayer {
     /// read by 0x141681e80
     #[br(args(ver, build, num_players))]
-    #[bw(args(num_players))]
+    #[bw(args(ver, build, num_players))]
     pub world_player_scenario_editor_phantom: WorldPlayer,
     /// unnamed in the binary
     /// read by 0x1416267a0
     #[br(args(ver, num_players))]
-    #[bw(args(num_players))]
+    #[bw(args(ver, num_players))]
     pub player_objects: PlayerObjects,
 }
 
@@ -664,16 +696,16 @@ pub struct ScenarioEditorPhantomPlayer {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, build: u32, num_players: usize))]
-#[bw(import(num_players: usize))]
+#[bw(import(ver: u32, build: u32, num_players: usize))]
 pub struct HumanOrCoopPlayer {
     /// read by 0x141681d10
     #[br(args(ver, build, num_players))]
-    #[bw(args(num_players))]
+    #[bw(args(ver, build, num_players))]
     pub world_player_human_or_coop: WorldPlayer,
     /// unnamed in the binary
     /// read by 0x1416267a0
     #[br(args(ver, num_players))]
-    #[bw(args(num_players))]
+    #[bw(args(ver, num_players))]
     pub player_objects: PlayerObjects,
 }
 
@@ -697,11 +729,11 @@ pub struct WorldPlayerGaiaEntry1 {
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, build: u32, num_players: usize))]
-#[bw(import(num_players: usize))]
+#[bw(import(ver: u32, build: u32, num_players: usize))]
 pub struct WorldPlayerGaia {
     /// read by 0x1415f1160
     #[br(args(ver, build, num_players))]
-    #[bw(args(num_players))]
+    #[bw(args(ver, build, num_players))]
     pub world_player: WorldPlayer,
     /// game: `update_time`
     /// read at 0x14167c082; named by the save's write of this member at 0x14167fe2e
@@ -787,16 +819,16 @@ impl Default for WorldPlayerGaia {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, build: u32, num_players: usize))]
-#[bw(import(num_players: usize))]
+#[bw(import(ver: u32, build: u32, num_players: usize))]
 pub struct GaiaPlayer {
     /// read by 0x14167be80
     #[br(args(ver, build, num_players))]
-    #[bw(args(num_players))]
+    #[bw(args(ver, build, num_players))]
     pub world_player_gaia: WorldPlayerGaia,
     /// unnamed in the binary
     /// read by 0x1416267a0
     #[br(args(ver, num_players))]
-    #[bw(args(num_players))]
+    #[bw(args(ver, num_players))]
     pub player_objects: PlayerObjects,
 }
 
@@ -805,16 +837,16 @@ pub struct GaiaPlayer {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, build: u32, num_players: usize))]
-#[bw(import(num_players: usize))]
+#[bw(import(ver: u32, build: u32, num_players: usize))]
 pub struct ComputerPlayer {
     /// read by 0x141677a40
     #[br(args(ver, build, num_players))]
-    #[bw(args(num_players))]
+    #[bw(args(ver, build, num_players))]
     pub world_player_computer: WorldPlayer,
     /// unnamed in the binary
     /// read by 0x1416267a0
     #[br(args(ver, num_players))]
-    #[bw(args(num_players))]
+    #[bw(args(ver, num_players))]
     pub player_objects: PlayerObjects,
 }
 
@@ -823,7 +855,7 @@ pub struct ComputerPlayer {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, build: u32, num_players: usize))]
-#[bw(import(num_players: usize))]
+#[bw(import(ver: u32, build: u32, num_players: usize))]
 pub struct Player {
     /// game: `&type`
     /// helper 0x1415073f0
@@ -831,22 +863,26 @@ pub struct Player {
     /// unnamed in the binary
     /// read by 0x14167b2d0; the creator FUN_141679be0 registers for the type; its vtable slot 1 constructs the player
     #[br(if(kind == 0), args(ver, build, num_players))]
-    #[bw(args(num_players))]
+    #[bw(assert(scenario_editor_phantom_player.is_some() == ((*kind) == 0)))]
+    #[bw(args(ver, build, num_players))]
     pub scenario_editor_phantom_player: Option<Box<ScenarioEditorPhantomPlayer>>,
     /// unnamed in the binary
     /// read by 0x14167aca0; the creator FUN_141679be0 registers for the type; its vtable slot 1 constructs the player
     #[br(if(kind == 1), args(ver, build, num_players))]
-    #[bw(args(num_players))]
+    #[bw(assert(human_or_coop_player.is_some() == ((*kind) == 1)))]
+    #[bw(args(ver, build, num_players))]
     pub human_or_coop_player: Option<Box<HumanOrCoopPlayer>>,
     /// unnamed in the binary
     /// read by 0x14167a670; the creator FUN_141679be0 registers for the type; its vtable slot 1 constructs the player
     #[br(if(kind == 2), args(ver, build, num_players))]
-    #[bw(args(num_players))]
+    #[bw(assert(gaia_player.is_some() == ((*kind) == 2)))]
+    #[bw(args(ver, build, num_players))]
     pub gaia_player: Option<Box<GaiaPlayer>>,
     /// unnamed in the binary
     /// read by 0x14167a040; the creator FUN_141679be0 registers for the type; its vtable slot 1 constructs the player
     #[br(if(kind == 3), args(ver, build, num_players))]
-    #[bw(args(num_players))]
+    #[bw(assert(computer_player.is_some() == ((*kind) == 3)))]
+    #[bw(args(ver, build, num_players))]
     pub computer_player: Option<Box<ComputerPlayer>>,
 }
 
@@ -865,7 +901,7 @@ pub struct SavedView {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
-#[bw(import(num_players: usize))]
+#[bw(import(ver: u32, num_players: usize))]
 pub struct WorldPlayerBase {
     #[serde(skip_serializing)]
     pub unknown_before_relation: [u8; 1],
@@ -915,6 +951,7 @@ pub struct WorldPlayerBase {
     /// HD RGE_Player::view_stack: (x, y) per saved view
     #[br(if((1..=10).contains(&view_stack_size)), count = view_stack_size.max(0) as usize)]
     #[bw(assert(views.as_ref().is_none_or(|v| v.len() == (*view_stack_size).max(0) as usize)))]
+    #[bw(assert(views.is_some() == ((1..=10).contains(view_stack_size))))]
     pub views: Option<Vec<SavedView>>,
     /// game: `map_x`
     /// read at 0x1416408b4; named by the save's write of this member at 0x14166d212
@@ -927,10 +964,12 @@ pub struct WorldPlayerBase {
     pub culture: u8,
     /// From 67 the civilization is saved by name (e.g. `KHITANS-CIV`) instead of `civ_id`.
     #[br(if(ver >= SAVE_67))]
+    #[bw(assert(civ_name.is_some() == (ver >= SAVE_67)))]
     pub civ_name: Option<SigString>,
     /// game: `&civId`
     /// helper 0x14163c630
     #[br(if(ver < SAVE_67))]
+    #[bw(assert(civ_id.is_some() == (ver < SAVE_67)))]
     pub civ_id: Option<u8>,
     /// game: `&mEquippedSkins`
     /// helper 0x140d46ce0
@@ -1066,10 +1105,12 @@ pub struct WorldPlayerBase {
     /// game: `(selected_obj->id)`
     /// read at 0x1416421a4; named by the save's write in the same place (0x14166b820, write at 0x1416703b6)
     #[br(if(active_selection_count > 0))]
+    #[bw(assert(selected_obj_id.is_some() == ((*active_selection_count) > 0)))]
     pub selected_obj_id: Option<u32>,
     /// game: `selected_object_properties`
     /// read at 0x1416421f2; named by the save's write of this member at 0x141670475
     #[br(if(active_selection_count > 0))]
+    #[bw(assert(selected_object_properties.is_some() == ((*active_selection_count) > 0)))]
     pub selected_object_properties: Option<u32>,
     /// game: `temp_int`
     /// read at 0x14164224a; named by the save's write in the same place (0x14166b820, write at 0x1416705a2)

@@ -156,11 +156,13 @@ pub struct XsVariableEntry {
     /// helper 0x140c94660
     #[br(if((kind == 16) || (kind == 64)), count = data_length.max(0) as usize)]
     #[bw(assert(datasizeofint32_t.as_ref().is_none_or(|v| v.len() == (*data_length).max(0) as usize)))]
+    #[bw(assert(datasizeofint32_t.is_some() == (((*kind) == 16) || ((*kind) == 64))))]
     pub datasizeofint32_t: Option<Vec<u8>>,
     /// game: `(BYTE*)mData`
     /// helper 0x140c94660
     #[br(if(!((kind == 16) || (kind == 64))), count = data_length.max(0) as usize)]
     #[bw(assert(data.as_ref().is_none_or(|v| v.len() == (*data_length).max(0) as usize)))]
+    #[bw(assert(data.is_some() == (!(((*kind) == 16) || ((*kind) == 64)))))]
     pub data: Option<Vec<u8>>,
 }
 
@@ -274,38 +276,47 @@ pub struct BxsSyscallModule {
     /// unnamed in the binary
     /// read by 0x1416b3320
     #[br(if(!(version < 2)), args(ver))]
+    #[bw(assert(xs_activation_record_version.is_some() == (!((*version) < 2))))]
     pub xs_activation_record_version: Option<Box<XsActivationRecordVersion>>,
     /// unnamed in the binary
     /// read by 0x1416e41e0
     #[br(if(!(version < 2)), args(ver))]
+    #[bw(assert(xs_data_version.is_some() == (!((*version) < 2))))]
     pub xs_data_version: Option<Box<XsDataVersion>>,
     /// unnamed in the binary
     /// read by 0x1416e4530
     #[br(if(!(version < 2)), args(ver))]
+    #[bw(assert(xs_data_version2.is_some() == (!((*version) < 2))))]
     pub xs_data_version2: Option<Box<XsDataVersion2>>,
     /// unnamed in the binary
     /// read by 0x14174d040
     #[br(if(!(version < 2)), args(ver))]
+    #[bw(assert(xs_variable_entry_version.is_some() == (!((*version) < 2))))]
     pub xs_variable_entry_version: Option<Box<XsVariableEntryVersion>>,
     /// unnamed in the binary
     /// read by 0x1416f1ee0
     #[br(if(!(version < 2)), args(ver))]
+    #[bw(assert(xs_file_entry_version.is_some() == (!((*version) < 2))))]
     pub xs_file_entry_version: Option<Box<XsFileEntryVersion>>,
     /// unnamed in the binary
     /// read by 0x1416fcb10
     #[br(if(!(version < 2)), args(ver))]
+    #[bw(assert(xs_function_entry_version.is_some() == (!((*version) < 2))))]
     pub xs_function_entry_version: Option<Box<XsFunctionEntryVersion>>,
     /// unnamed in the binary
     /// read by 0x141734cf0
     #[br(if(!(version < 2)), args(ver))]
+    #[bw(assert(xs_symbol_table_version.is_some() == (!((*version) < 2))))]
     pub xs_symbol_table_version: Option<Box<XsSymbolTableVersion>>,
     /// unnamed in the binary
     /// read by 0x141735010
     #[br(if(!(version < 2)), args(ver))]
+    #[bw(assert(xs_symbol_table_version2.is_some() == (!((*version) < 2))))]
     pub xs_symbol_table_version2: Option<Box<XsSymbolTableVersion2>>,
     /// unnamed in the binary
     /// read by 0x14173ae90
     #[br(if(!(version < 2)), args(ver))]
+    #[bw(assert(xs_syscall_entry_version.is_some() == (!((*version) < 2))))]
     pub xs_syscall_entry_version: Option<Box<XsSyscallEntryVersion>>,
     /// game: `&numberSyscalls`
     /// read at 0x1417408b1
@@ -326,10 +337,12 @@ pub struct BxsSyscallModule {
     /// game: `&mAddSymbols`
     /// helper 0x140ccd170
     #[br(if(!(version == 0)))]
+    #[bw(assert(add_symbols.is_some() == (!((*version) == 0))))]
     pub add_symbols: Option<u8>,
     /// game: `&mStoreHelp`
     /// helper 0x140ccd170
     #[br(if(!(version == 0)))]
+    #[bw(assert(store_help.is_some() == (!((*version) == 0))))]
     pub store_help: Option<u8>,
 }
 
@@ -936,10 +949,12 @@ pub struct BxsData {
     output_get_number: Option<i32>,
     /// a loop of 4 reads; named after its count `output_get_number`
     #[br(if(has_output == 1), count = output_get_number.unwrap_or_default().max(0) as usize)]
+    #[bw(assert(output.is_some() == ((*has_output) == 1)))]
     pub output: Option<Vec<BxsDataEntry1>>,
     /// game: `&mOutputLineNumber`
     /// helper 0x140a91060
     #[br(if(has_output == 1))]
+    #[bw(assert(output_line_number.is_some() == ((*has_output) == 1)))]
     pub output_line_number: Option<i32>,
     /// game: `mArrayInfos.getNumber()`
     /// helper 0x140a91060; read into the temporary `&length`; named by the save's write in the same place (0x1416e4fa0, write at 0x140a913c7)
@@ -949,6 +964,7 @@ pub struct BxsData {
     /// game: `mArrayInfos`
     /// a loop of 3 reads; named by the save's write in the same place (0x1416e4fa0)
     #[br(if(version > 1), count = array_infos_get_number.unwrap_or_default() as usize)]
+    #[bw(assert(array_infos.is_some() == ((*version) > 1)))]
     pub array_infos: Option<Vec<BxsDataEntry2>>,
     /// game: `mIntegerArrays.getNumber()`
     /// helper 0x140a91060; read into the temporary `&length`; named by the save's write in the same place (0x1416e4fa0, write at 0x140a913c7)
@@ -957,6 +973,7 @@ pub struct BxsData {
     integer_arrays_get_number: Option<i32>,
     /// a loop of 2 reads; named after its count `integer_arrays_get_number`
     #[br(if(version > 1), count = integer_arrays_get_number.unwrap_or_default() as usize)]
+    #[bw(assert(integer_arrays.is_some() == ((*version) > 1)))]
     pub integer_arrays: Option<Vec<BxsDataEntry3>>,
     /// game: `mFloatArrays.getNumber()`
     /// helper 0x140a91060; read into the temporary `&length`; named by the save's write in the same place (0x1416e4fa0, write at 0x140a913c7)
@@ -965,6 +982,7 @@ pub struct BxsData {
     float_arrays_get_number: Option<i32>,
     /// a loop of 2 reads; named after its count `float_arrays_get_number`
     #[br(if(version > 1), count = float_arrays_get_number.unwrap_or_default() as usize)]
+    #[bw(assert(float_arrays.is_some() == ((*version) > 1)))]
     pub float_arrays: Option<Vec<BxsDataEntry4>>,
     /// game: `mBoolArrays.getNumber()`
     /// helper 0x140a91060; read into the temporary `&length`; named by the save's write in the same place (0x1416e4fa0, write at 0x140a913c7)
@@ -973,6 +991,7 @@ pub struct BxsData {
     bool_arrays_get_number: Option<i32>,
     /// a loop of 2 reads; named after its count `bool_arrays_get_number`
     #[br(if(version > 1), count = bool_arrays_get_number.unwrap_or_default() as usize)]
+    #[bw(assert(bool_arrays.is_some() == ((*version) > 1)))]
     pub bool_arrays: Option<Vec<BxsDataEntry5>>,
     /// game: `mStringArrays.getNumber()`
     /// helper 0x140a91060; read into the temporary `&length`; named by the save's write in the same place (0x1416e4fa0, write at 0x140a913c7)
@@ -981,6 +1000,7 @@ pub struct BxsData {
     string_arrays_get_number: Option<i32>,
     /// a loop of 2 reads; named after its count `string_arrays_get_number`
     #[br(if(version > 1), count = string_arrays_get_number.unwrap_or_default() as usize)]
+    #[bw(assert(string_arrays.is_some() == ((*version) > 1)))]
     pub string_arrays: Option<Vec<BxsDataEntry6>>,
     /// game: `mVectorArrays.getNumber()`
     /// helper 0x140a91060; read into the temporary `&length`; named by the save's write in the same place (0x1416e4fa0, write at 0x140a913c7)
@@ -990,6 +1010,7 @@ pub struct BxsData {
     /// game: `array`
     /// a loop of 2 reads; named by the save's write in the same place (0x1416e4fa0)
     #[br(if(version > 1), count = vector_arrays_get_number.unwrap_or_default() as usize)]
+    #[bw(assert(array.is_some() == ((*version) > 1)))]
     pub array: Option<Vec<BxsDataEntry7>>,
     /// game: `&numberUserHeap`
     /// helper 0x140a91060
@@ -998,10 +1019,12 @@ pub struct BxsData {
     number_user_heap: Option<i32>,
     /// a loop of 5 reads; named after its count `number_user_heap`
     #[br(if(version > 3), count = number_user_heap.unwrap_or_default() as usize)]
+    #[bw(assert(user_heap.is_some() == ((*version) > 3)))]
     pub user_heap: Option<Vec<BxsDataEntry8>>,
     /// game: `&mUnitID`
     /// helper 0x140a91060
     #[br(if(!(version < 3)))]
+    #[bw(assert(unit_id.is_some() == (!((*version) < 3))))]
     pub unit_id: Option<i32>,
 }
 
@@ -1016,6 +1039,7 @@ pub struct BxsRuntimeEntry1 {
     /// unnamed in the binary
     /// read by 0x1416dbab0
     #[br(if(have_data == 1), args(ver))]
+    #[bw(assert(bxs_data.is_some() == ((*have_data) == 1)))]
     pub bxs_data: Option<Box<BxsData>>,
 }
 
@@ -1024,6 +1048,7 @@ pub struct BxsRuntimeEntry1 {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, build: u32))]
+#[bw(import(build: u32))]
 pub struct BxsRuntime {
     /// game: `&version`
     /// read at 0x14171c543
@@ -1031,6 +1056,7 @@ pub struct BxsRuntime {
     /// game: `&tempID`
     /// read at 0x14171c7ba
     #[br(if(version < 3))]
+    #[bw(assert(temp_id.is_some() == ((*version) < 3)))]
     pub temp_id: Option<u32>,
     /// game: `&mPlayerID`
     /// helper 0x140a91060
@@ -1088,5 +1114,6 @@ pub struct BxsRuntime {
     /// `01 01 01 00 00 00 00 01` in the corpus. Assumed at the end of the runtime: every rec
     /// of that build in the corpus has an XS script, so they could also follow it in `World`.
     #[br(if(build >= BUILD_188329))]
+    #[bw(assert(unknown_68_9.is_some() == (build >= BUILD_188329)))]
     pub unknown_68_9: Option<[u8; 8]>,
 }

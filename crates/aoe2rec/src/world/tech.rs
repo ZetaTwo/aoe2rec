@@ -45,6 +45,7 @@ pub struct TribePlayerTechEntry2 {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
+#[bw(import(ver: u32))]
 pub struct TechPlayerTree {
     /// HD Tech_Player_Tree::research_done (float, +0)
     pub research_done: f32,
@@ -58,6 +59,7 @@ pub struct TechPlayerTree {
     /// Before 66, 5 bytes before allow_multiple_research (zero in the corpus).
     #[br(if(ver < SAVE_66))]
     #[serde(skip_serializing)]
+    #[bw(assert(unknown_before_66.is_some() == (ver < SAVE_66)))]
     pub unknown_before_66: Option<[u8; 5]>,
     /// game: `(tech_player_tree[index].mAllowMultipleResearch)`
     /// read at 0x1413c34d9; named by the save's write in the same place (0x1413d1a60, write at 0x1413d1f1e)
@@ -68,6 +70,7 @@ pub struct TechPlayerTree {
     pub description_override: SigString,
     /// From 68.9 a third string follows the name and description overrides (empty in the corpus).
     #[br(if(ver >= SAVE_68_9))]
+    #[bw(assert(unknown_68_9.is_some() == (ver >= SAVE_68_9)))]
     pub unknown_68_9: Option<SigString>,
     /// game: `(tech_player_tree[index].mStackTech)`
     /// read at 0x1413c3621; named by the save's write in the same place (0x1413d1a60, write at 0x1413d205e)
@@ -93,6 +96,7 @@ pub struct TechPlayerTree {
     /// read at 0x1413c3c38; named by the save's write in the same place (0x1413d1a60, write at 0x1413d25bc)
     /// Not in 63.
     #[br(if(ver >= SAVE_64))]
+    #[bw(assert(tech_player_tree_effect_override.is_some() == (ver >= SAVE_64)))]
     pub tech_player_tree_effect_override: Option<u16>,
     /// game: `numLocations`
     /// read at 0x1413c3cde; named by the save's write in the same place (0x1413d1a60, write at 0x1413d265a)
@@ -103,10 +107,12 @@ pub struct TechPlayerTree {
     /// game: `location`
     /// a loop of 5 reads; named by the save's write in the same place (0x1413d1a60)
     #[br(if(ver >= SAVE_66), count = num_locations.unwrap_or(0) as usize)]
+    #[bw(assert(location.is_some() == (ver >= SAVE_66)))]
     pub location: Option<Vec<TribePlayerTechEntry2>>,
     /// game: `tech_player_tree[index].mResearchBuildingMasterId`
     /// read at 0x1413c3ff5; named by the save's write in the same place (0x1413d1a60, write at 0x1413d293e)
     #[br(if(ver >= SAVE_66))]
+    #[bw(assert(tech_player_tree_research_building_master_id.is_some() == (ver >= SAVE_66)))]
     pub tech_player_tree_research_building_master_id: Option<u16>,
 }
 
@@ -115,6 +121,7 @@ pub struct TechPlayerTree {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
+#[bw(import(ver: u32))]
 pub struct TribePlayerTech {
     /// HD TRIBE_Player_Tech::tech_player_tree_num (int16), the count of the tech states
     #[br(temp)]
@@ -122,6 +129,7 @@ pub struct TribePlayerTech {
     tech_player_tree_num: i16,
     /// HD TRIBE_Player_Tech::tech_player_tree, one state per tech
     #[br(count = tech_player_tree_num.max(0) as usize, args { inner: (ver,) })]
+    #[bw(args(ver))]
     pub tech_player_tree: Vec<TechPlayerTree>,
 }
 
@@ -414,6 +422,7 @@ impl Default for TechTreeEntry4 {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
+#[bw(import(ver: u32))]
 pub struct TechTree {
     /// game: `mNumber_ages`
     /// read at 0x1413e9804
@@ -429,8 +438,10 @@ pub struct TechTree {
     /// read at 0x1413e9b35
     /// Before 68 the unit count is a u8, from 68 a u16 (`number_units_68`).
     #[br(if(ver < SAVE_68))]
+    #[bw(assert(number_units.is_some() == (ver < SAVE_68)))]
     pub number_units: Option<u8>,
     #[br(if(ver >= SAVE_68))]
+    #[bw(assert(number_units_68.is_some() == (ver >= SAVE_68)))]
     pub number_units_68: Option<u16>,
     /// game: `mNumber_techs`
     /// read at 0x1413e9cd5

@@ -49,6 +49,7 @@ pub struct UnitAiModuleEntry2 {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
+#[bw(import(ver: u32))]
 pub struct UnitAiModule {
     /// game: `moodValue`
     /// read at 0x140c4f02c
@@ -176,6 +177,7 @@ pub struct UnitAiModule {
     pub has_patrol_path: u32,
     /// read by 0x140f961e0; named by the save's write in the same place (0x140c5f900)
     #[br(if(has_patrol_path == 1), args(ver))]
+    #[bw(assert(patrol_path.is_some() == ((*has_patrol_path) == 1)))]
     pub patrol_path: Option<Box<Path>>,
     /// game: `mPatrolCurrentWaypoint`
     /// read at 0x140c52c43
@@ -217,6 +219,7 @@ pub struct UnitAiModule {
     pub disable_retargeting: u8,
     /// From 67, 15 more bytes (in the corpus: a byte, then what looks like an f32 x and y, then zeros).
     #[br(if(ver >= SAVE_67))]
+    #[bw(assert(unknown_67.is_some() == (ver >= SAVE_67)))]
     pub unknown_67: Option<[u8; 15]>,
 }
 
@@ -225,10 +228,12 @@ pub struct UnitAiModule {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
+#[bw(import(ver: u32))]
 pub struct TribeElephantUnitAiModule {
     /// unnamed in the binary
     /// read by 0x140c4efc0
     #[br(args(ver))]
+    #[bw(args(ver))]
     pub unit_ai_module: UnitAiModule,
     /// game: `mOriginX`
     /// read at 0x140c1d919
@@ -249,10 +254,12 @@ pub struct TribeElephantUnitAiModule {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
+#[bw(import(ver: u32))]
 pub struct TribeTowerUnitAiModule {
     /// unnamed in the binary
     /// read by 0x140c4efc0
     #[br(args(ver))]
+    #[bw(args(ver))]
     pub unit_ai_module: UnitAiModule,
     /// game: `buildingCommandQueueSize`
     /// read at 0x140c1e03d
@@ -271,10 +278,12 @@ pub struct TribeTowerUnitAiModule {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
+#[bw(import(ver: u32))]
 pub struct TribeBuildingUnitAiModule {
     /// unnamed in the binary
     /// read by 0x140c4efc0
     #[br(args(ver))]
+    #[bw(args(ver))]
     pub unit_ai_module: UnitAiModule,
     /// game: `buildingCommandQueueSize`
     /// read at 0x140c1d47f

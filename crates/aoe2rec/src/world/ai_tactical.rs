@@ -199,7 +199,7 @@ pub struct TribeTacticalAiStateEntry1 {
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
-#[bw(import(num_players: usize))]
+#[bw(import(ver: u32, num_players: usize))]
 pub struct TribeTacticalAiState {
     #[serde(skip_serializing)]
     pub unknown_before_unnamed_at_0x140bb15be: [u8; 2],
@@ -531,16 +531,19 @@ pub struct TribeTacticalAiState {
     /// unnamed in the binary
     /// read at 0x140bb4bb0 into a local (local_224)
     #[br(if(ver >= 0x424ccd))]
+    #[bw(assert(unnamed_at_0x140bb4bb0.is_some() == (ver >= 0x424ccd)))]
     pub unnamed_at_0x140bb4bb0: Option<u32>,
     /// unnamed in the binary
     /// read at 0x140bb4bed into a local (local_224)
     #[br(if(ver >= 0x424ccd))]
+    #[bw(assert(unnamed_at_0x140bb4bed.is_some() == (ver >= 0x424ccd)))]
     pub unnamed_at_0x140bb4bed: Option<u32>,
     /// aoe2rec: from 68, 8 bytes before the end marker (zero in the corpus). Seen in one
     /// rec, the only header with a tactical AI module from 66.3 on (68.0, build 180059);
     /// genie's 66.6 layout ends after the two fields before, so 67 or 68 added them. The
     /// position within the zero run is assumed.
     #[br(if(ver >= SAVE_68))]
+    #[bw(assert(unknown_68.is_some() == (ver >= SAVE_68)))]
     pub unknown_68: Option<[u8; 8]>,
     /// unnamed in the binary
     /// the routine's closing marker

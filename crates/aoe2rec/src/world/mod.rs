@@ -75,6 +75,7 @@ const BUILD_188329: u32 = 188329;
 pub struct Save {
     pub file_header: SaveGameFileHeader,
     #[br(args(file_header.new_save_game_version, file_header.game_build_number))]
+    #[bw(args(file_header.new_save_game_version, file_header.game_build_number))]
     pub world: World,
 }
 

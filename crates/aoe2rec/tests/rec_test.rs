@@ -111,7 +111,7 @@ fn it_writes_recs_back() {
 }
 
 #[test]
-fn it_writes_edited_lists_with_their_counts() {
+fn it_writes_edited_recs_only_when_consistent() {
     let data = std::fs::read("beargwyn_vs_kamlesh.aoe2record").unwrap();
     let mut savegame = Savegame::from_slice(&data).unwrap();
     let base_world = &mut savegame.chapters[0].header.world.base_world;
@@ -143,6 +143,13 @@ fn it_writes_edited_lists_with_their_counts() {
     human.world_player_human_or_coop.base.relation.push(0);
     let error = savegame.to_bytes().unwrap_err().to_string();
     assert!(error.contains("relation.len() == num_players"), "{error}");
+    // a field that the rec's version does not have cannot be written
+    let mut savegame = Savegame::from_slice(&data).unwrap();
+    let file_header = &mut savegame.chapters[0].header.file_header;
+    assert!(file_header.unknown_67_1.is_none());
+    file_header.unknown_67_1 = Some(Default::default());
+    let error = savegame.to_bytes().unwrap_err().to_string();
+    assert!(error.contains("unknown_67_1.is_some()"), "{error}");
 }
 
 #[test]

@@ -32,6 +32,7 @@ pub struct RgeStaticObjectEntry1 {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
+#[bw(import(ver: u32))]
 pub struct RgeStaticObject {
     /// game: `byte_val`
     /// the owner's player id: `param_1[0x27] = FUN_14152fe40(world, byte_val)`, HD RGE_Static_Object::owner
@@ -109,10 +110,12 @@ pub struct RgeStaticObject {
     /// read at 0x1411a0958
     /// Not before 66.
     #[br(if(ver >= SAVE_66))]
+    #[bw(assert(curr_damage_percent.is_some() == (ver >= SAVE_66)))]
     pub curr_damage_percent: Option<i8>,
     /// game: `damaged_lately_timer`
     /// read at 0x1411a0abb
     #[br(if(ver >= SAVE_66))]
+    #[bw(assert(damaged_lately_timer.is_some() == (ver >= SAVE_66)))]
     pub damaged_lately_timer: Option<i8>,
     /// game: `short_val`
     /// read at 0x1411a0c2e
@@ -153,52 +156,82 @@ pub struct RgeStaticObject {
     /// game: `masterType`
     /// read at 0x1411a222a
     #[br(if(has_own_master_object != 0))]
+    #[bw(assert(master_kind.is_some() == ((*has_own_master_object) != 0)))]
     pub master_kind: Option<u8>,
     /// read by 0x1410ed770
     #[br(if(has_own_master_object != 0 && master_kind.unwrap_or_default() == 10), args(ver))]
+    #[bw(assert(rge_master_static_object.is_some() == ((*has_own_master_object) != 0 && (*master_kind).unwrap_or_default() == 10)))]
+    #[bw(args(ver))]
     pub rge_master_static_object: Option<Box<OwnRgeMasterStaticObject>>,
     /// read by 0x1410a69e0
     #[br(if(has_own_master_object != 0 && master_kind.unwrap_or_default() == 20), args(ver))]
+    #[bw(assert(rge_master_animated_object.is_some() == ((*has_own_master_object) != 0 && (*master_kind).unwrap_or_default() == 20)))]
+    #[bw(args(ver))]
     pub rge_master_animated_object: Option<Box<OwnRgeMasterAnimatedObject>>,
     /// read by 0x1410d95b0
     #[br(if(has_own_master_object != 0 && master_kind.unwrap_or_default() == 30), args(ver))]
+    #[bw(assert(rge_master_moving_object.is_some() == ((*has_own_master_object) != 0 && (*master_kind).unwrap_or_default() == 30)))]
+    #[bw(args(ver))]
     pub rge_master_moving_object: Option<Box<OwnRgeMasterMovingObject>>,
     /// read by 0x141094b50
     #[br(if(has_own_master_object != 0 && master_kind.unwrap_or_default() == 40), args(ver))]
+    #[bw(assert(rge_master_action_object.is_some() == ((*has_own_master_object) != 0 && (*master_kind).unwrap_or_default() == 40)))]
+    #[bw(args(ver))]
     pub rge_master_action_object: Option<Box<OwnRgeMasterActionObject>>,
     /// read by 0x1410d1050
     #[br(if(has_own_master_object != 0 && master_kind.unwrap_or_default() == 60), args(ver))]
+    #[bw(assert(rge_master_missile_object.is_some() == ((*has_own_master_object) != 0 && (*master_kind).unwrap_or_default() == 60)))]
+    #[bw(args(ver))]
     pub rge_master_missile_object: Option<Box<OwnRgeMasterMissileObject>>,
     /// read by 0x14124aec0
     #[br(if(has_own_master_object != 0 && master_kind.unwrap_or_default() == 70), args(ver))]
+    #[bw(assert(tribe_master_combat_object.is_some() == ((*has_own_master_object) != 0 && (*master_kind).unwrap_or_default() == 70)))]
+    #[bw(args(ver))]
     pub tribe_master_combat_object: Option<Box<OwnTribeMasterCombatObject>>,
     /// read by 0x141229a30
     #[br(if(has_own_master_object != 0 && master_kind.unwrap_or_default() == 80), args(ver))]
+    #[bw(assert(tribe_master_building_object.is_some() == ((*has_own_master_object) != 0 && (*master_kind).unwrap_or_default() == 80)))]
+    #[bw(args(ver))]
     pub tribe_master_building_object: Option<Box<OwnTribeMasterBuildingObject>>,
     /// game: `masterType`
     /// read at 0x1411a2714
     #[br(if(has_successor_master_obj != 0))]
+    #[bw(assert(master_kind_2.is_some() == ((*has_successor_master_obj) != 0)))]
     pub master_kind_2: Option<u8>,
     /// read by 0x1410ed770
     #[br(if(has_successor_master_obj != 0 && master_kind_2.unwrap_or_default() == 10), args(ver))]
+    #[bw(assert(rge_master_static_object_2.is_some() == ((*has_successor_master_obj) != 0 && (*master_kind_2).unwrap_or_default() == 10)))]
+    #[bw(args(ver))]
     pub rge_master_static_object_2: Option<Box<OwnRgeMasterStaticObject>>,
     /// read by 0x1410a69e0
     #[br(if(has_successor_master_obj != 0 && master_kind_2.unwrap_or_default() == 20), args(ver))]
+    #[bw(assert(rge_master_animated_object_2.is_some() == ((*has_successor_master_obj) != 0 && (*master_kind_2).unwrap_or_default() == 20)))]
+    #[bw(args(ver))]
     pub rge_master_animated_object_2: Option<Box<OwnRgeMasterAnimatedObject>>,
     /// read by 0x1410d95b0
     #[br(if(has_successor_master_obj != 0 && master_kind_2.unwrap_or_default() == 30), args(ver))]
+    #[bw(assert(rge_master_moving_object_2.is_some() == ((*has_successor_master_obj) != 0 && (*master_kind_2).unwrap_or_default() == 30)))]
+    #[bw(args(ver))]
     pub rge_master_moving_object_2: Option<Box<OwnRgeMasterMovingObject>>,
     /// read by 0x141094b50
     #[br(if(has_successor_master_obj != 0 && master_kind_2.unwrap_or_default() == 40), args(ver))]
+    #[bw(assert(rge_master_action_object_2.is_some() == ((*has_successor_master_obj) != 0 && (*master_kind_2).unwrap_or_default() == 40)))]
+    #[bw(args(ver))]
     pub rge_master_action_object_2: Option<Box<OwnRgeMasterActionObject>>,
     /// read by 0x1410d1050
     #[br(if(has_successor_master_obj != 0 && master_kind_2.unwrap_or_default() == 60), args(ver))]
+    #[bw(assert(rge_master_missile_object_2.is_some() == ((*has_successor_master_obj) != 0 && (*master_kind_2).unwrap_or_default() == 60)))]
+    #[bw(args(ver))]
     pub rge_master_missile_object_2: Option<Box<OwnRgeMasterMissileObject>>,
     /// read by 0x14124aec0
     #[br(if(has_successor_master_obj != 0 && master_kind_2.unwrap_or_default() == 70), args(ver))]
+    #[bw(assert(tribe_master_combat_object_2.is_some() == ((*has_successor_master_obj) != 0 && (*master_kind_2).unwrap_or_default() == 70)))]
+    #[bw(args(ver))]
     pub tribe_master_combat_object_2: Option<Box<OwnTribeMasterCombatObject>>,
     /// read by 0x141229a30
     #[br(if(has_successor_master_obj != 0 && master_kind_2.unwrap_or_default() == 80), args(ver))]
+    #[bw(assert(tribe_master_building_object_2.is_some() == ((*has_successor_master_obj) != 0 && (*master_kind_2).unwrap_or_default() == 80)))]
+    #[bw(args(ver))]
     pub tribe_master_building_object_2: Option<Box<OwnTribeMasterBuildingObject>>,
     /// game: `temp_load_sprite_list`
     /// read at 0x1411a2c56
@@ -206,12 +239,15 @@ pub struct RgeStaticObject {
     /// unnamed in the binary
     /// read by 0x1413b87c0
     #[br(if(!(temp_load_sprite_list == 0)), args(ver))]
+    #[bw(assert(active_sprite_list.is_some() == (!((*temp_load_sprite_list) == 0))))]
+    #[bw(args(ver))]
     pub active_sprite_list: Option<Box<ActiveSpriteList>>,
     /// game: `short_val`
     /// read at 0x1411a2eee
     pub short_val_2: i16,
     /// read by 0x1408cb520; named by the save's write in the same place (0x1411985d0)
     #[br(if(short_val_2 != 0), args(ver))]
+    #[bw(assert(particle_instance.is_some() == ((*short_val_2) != 0)))]
     pub particle_instance: Option<Box<Particle>>,
     /// game: `short_val`
     /// read at 0x1411a307a
@@ -261,6 +297,7 @@ pub struct RgeStaticObject {
     /// Not in 63 (one of the four flags is missing; this one assumed, since the others read
     /// as plausible values for every object).
     #[br(if(ver >= SAVE_64))]
+    #[bw(assert(select_object_flag.is_some() == (ver >= SAVE_64)))]
     pub select_object_flag: Option<u8>,
     /// game: `mTempUnitGroupRemoval`
     /// read at 0x1411a3c2e
@@ -289,6 +326,7 @@ pub struct RgeStaticObject {
     /// game: `mCaption.c_str()`
     /// read at 0x1411a417a; named by the save's write in the same place (0x1411985d0, write at 0x14119cff1)
     #[br(if(ver >= SAVE_66), count = caption_length.unwrap_or(0).max(0) as usize)]
+    #[bw(assert(caption.is_some() == (ver >= SAVE_66)))]
     pub caption: Option<Vec<u8>>,
 }
 
@@ -297,9 +335,11 @@ pub struct RgeStaticObject {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
+#[bw(import(ver: u32))]
 pub struct RgeAnimatedObject {
     /// read by 0x14119df60
     #[br(args(ver))]
+    #[bw(args(ver))]
     pub rge_static_object: RgeStaticObject,
     /// game: `mCurrentSpeed`
     /// read at 0x1410724f1
@@ -355,9 +395,11 @@ pub struct PathData {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
+#[bw(import(ver: u32))]
 pub struct RgeMovingObject {
     /// read by 0x141072310
     #[br(args(ver))]
+    #[bw(args(ver))]
     pub rge_animated_object: RgeAnimatedObject,
     /// game: `trail_remainder`
     /// read at 0x14115d69e
@@ -402,6 +444,7 @@ pub struct RgeMovingObject {
     pub have_future_path_data: u32,
     /// read by 0x140f97360; named by the save's write in the same place (0x141159ab0)
     #[br(if(have_future_path_data == 1), args(ver))]
+    #[bw(assert(future_path_data.is_some() == ((*have_future_path_data) == 1)))]
     pub future_path_data: Option<Box<PathData>>,
     /// game: `haveMovement`
     /// read at 0x14115f7ea
@@ -409,10 +452,12 @@ pub struct RgeMovingObject {
     /// game: `velocity`
     /// read at 0x14115f96b into the temporary `tempVector`; named by the save's write in the same place (0x141159ab0, write at 0x14115b64f)
     #[br(if(have_movement == 1))]
+    #[bw(assert(velocity.is_some() == ((*have_movement) == 1)))]
     pub velocity: Option<[u8; 12]>,
     /// game: `acceleration`
     /// read at 0x14115fad9 into the temporary `tempVector`; named by the save's write in the same place (0x141159ab0, write at 0x14115b803)
     #[br(if(have_movement == 1))]
+    #[bw(assert(acceleration.is_some() == ((*have_movement) == 1)))]
     pub acceleration: Option<[u8; 12]>,
     /// game: `positionValue`
     /// read at 0x14115fc49
@@ -425,6 +470,7 @@ pub struct RgeMovingObject {
     pub orientation_right_value: [u8; 12],
     /// From 68.9, 4 bytes before last_move_time_value (zero in the corpus).
     #[br(if(ver >= SAVE_68_9))]
+    #[bw(assert(unknown_68_9.is_some() == (ver >= SAVE_68_9)))]
     pub unknown_68_9: Option<[u8; 4]>,
     /// game: `lastMoveTimeValue`
     /// read at 0x14116002d
@@ -472,10 +518,11 @@ pub struct RgeMovingObject {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
-#[bw(import(num_players: usize))]
+#[bw(import(ver: u32, num_players: usize))]
 pub struct RgeActionObject {
     /// read by 0x14115d480
     #[br(args(ver))]
+    #[bw(args(ver))]
     pub rge_moving_object: RgeMovingObject,
     /// game: `command_flag`
     /// read at 0x14106efba
@@ -491,10 +538,11 @@ pub struct RgeActionObject {
     pub speedup_value: f32,
     /// From 68, 8 bytes before the action list (zero in the corpus; pinned by a moving unit whose action list is not empty).
     #[br(if(ver >= SAVE_68))]
+    #[bw(assert(unknown_68.is_some() == (ver >= SAVE_68)))]
     pub unknown_68: Option<[u8; 8]>,
     /// read by 0x140a98850; named by the save's write in the same place (0x14106d940)
     #[br(args(ver, num_players))]
-    #[bw(args(num_players))]
+    #[bw(args(ver, num_players))]
     pub actions: ActionList,
 }
 
@@ -518,11 +566,11 @@ pub struct RgeCombatObjectEntry1 {
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
-#[bw(import(num_players: usize))]
+#[bw(import(ver: u32, num_players: usize))]
 pub struct RgeCombatObject {
     /// read by 0x14106ec00
     #[br(args(ver, num_players))]
-    #[bw(args(num_players))]
+    #[bw(args(ver, num_players))]
     pub rge_action_object: RgeActionObject,
     /// game: `formation_id`
     /// read at 0x141089ad5; named by the save's write of this member at 0x1410872cf
@@ -539,6 +587,7 @@ pub struct RgeCombatObject {
     /// game: `mReloadWorldtime`
     /// read at 0x14108a0b9
     #[br(if(ver >= 0x423333))]
+    #[bw(assert(reload_worldtime.is_some() == (ver >= 0x423333)))]
     pub reload_worldtime: Option<u32>,
     /// game: `capture_flag`
     /// read at 0x14108a285
@@ -557,6 +606,7 @@ pub struct RgeCombatObject {
     /// Not in 63: missiles have only one u8 between attack_count and max_range, and no
     /// is_charge_projectile, so the charge attack fields are assumed to be missing.
     #[br(if(ver >= SAVE_64))]
+    #[bw(assert(hit_something_valid_for_charge_attack.is_some() == (ver >= SAVE_64)))]
     pub hit_something_valid_for_charge_attack: Option<u8>,
     /// game: `numKillRewards`
     /// read at 0x14108ab72
@@ -571,28 +621,34 @@ pub struct RgeCombatObject {
     /// read at 0x14108af38
     /// Not in 63 (no previous master id; the other fields are zero in the corpus, so which ones are missing is assumed).
     #[br(if(ver >= SAVE_64))]
+    #[bw(assert(object_trigger_flags_bits.is_some() == (ver >= SAVE_64)))]
     pub object_trigger_flags_bits: Option<u32>,
     /// game: `&previousMasterId`
     /// read at 0x14108b4c3
     #[br(if(ver >= SAVE_64))]
+    #[bw(assert(previous_master_id.is_some() == (ver >= SAVE_64)))]
     pub previous_master_id: Option<u16>,
     /// game: `&m_transformBackTimerMs`
     /// helper 0x140b4b760
     #[br(if(ver >= SAVE_64))]
+    #[bw(assert(transform_back_timer_ms.is_some() == (ver >= SAVE_64)))]
     pub transform_back_timer_ms: Option<u32>,
     /// game: `&m_specialAbilityDurationMs`
     /// helper 0x140b4b760
     #[br(if(ver >= SAVE_64))]
+    #[bw(assert(special_ability_duration_ms.is_some() == (ver >= SAVE_64)))]
     pub special_ability_duration_ms: Option<u32>,
     /// game: `&m_abilityActivatedTimeMs`
     /// helper 0x140b4b760
     #[br(if(ver >= SAVE_64))]
+    #[bw(assert(ability_activated_time_ms.is_some() == (ver >= SAVE_64)))]
     pub ability_activated_time_ms: Option<u32>,
     /// game: `&mProcessedKill`
     /// helper 0x140ccd170
     pub processed_kill: u8,
     /// From 68.9, 8 bytes after processed_kill (an i32 -1 and zeros in the corpus).
     #[br(if(ver >= SAVE_68_9))]
+    #[bw(assert(unknown_68_9.is_some() == (ver >= SAVE_68_9)))]
     pub unknown_68_9: Option<[u8; 8]>,
 }
 
@@ -639,11 +695,11 @@ pub struct TribeCombatObjectEntry1 {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
-#[bw(import(num_players: usize))]
+#[bw(import(ver: u32, num_players: usize))]
 pub struct TribeCombatObject {
     /// read by 0x141089880
     #[br(args(ver, num_players))]
-    #[bw(args(num_players))]
+    #[bw(args(ver, num_players))]
     pub rge_combat_object: RgeCombatObject,
     /// game: `next_volley`
     /// read at 0x14121ef2b
@@ -672,22 +728,32 @@ pub struct TribeCombatObject {
     /// unnamed in the binary
     /// read by 0x140c4efc0
     #[br(if(need_unit_ai < 2 && need_unit_ai == 1), args(ver))]
+    #[bw(assert(unit_ai_module.is_some() == ((*need_unit_ai) < 2 && (*need_unit_ai) == 1)))]
+    #[bw(args(ver))]
     pub unit_ai_module: Option<Box<UnitAiModule>>,
     /// unnamed in the binary
     /// read by 0x140c1d860; the unit AI class FUN_141215560 builds for the type; its vtable slot 2
     #[br(if(!(need_unit_ai < 2) && need_unit_ai == 4), args(ver))]
+    #[bw(assert(tribe_elephant_unit_ai_module.is_some() == (!((*need_unit_ai) < 2) && (*need_unit_ai) == 4)))]
+    #[bw(args(ver))]
     pub tribe_elephant_unit_ai_module: Option<Box<TribeElephantUnitAiModule>>,
     /// unnamed in the binary
     /// read by 0x140c1df80; the unit AI class FUN_141215560 builds for the type; its vtable slot 2
     #[br(if(!(need_unit_ai < 2) && need_unit_ai == 15), args(ver))]
+    #[bw(assert(tribe_tower_unit_ai_module.is_some() == (!((*need_unit_ai) < 2) && (*need_unit_ai) == 15)))]
+    #[bw(args(ver))]
     pub tribe_tower_unit_ai_module: Option<Box<TribeTowerUnitAiModule>>,
     /// unnamed in the binary
     /// read by 0x140c1d3c0; the unit AI class FUN_141215560 builds for the type; its vtable slot 2
     #[br(if(!(need_unit_ai < 2) && need_unit_ai == 17), args(ver))]
+    #[bw(assert(tribe_building_unit_ai_module.is_some() == (!((*need_unit_ai) < 2) && (*need_unit_ai) == 17)))]
+    #[bw(args(ver))]
     pub tribe_building_unit_ai_module: Option<Box<TribeBuildingUnitAiModule>>,
     /// unnamed in the binary
     /// read by 0x140c4efc0; the unit AI class FUN_141215560 builds for the type; its vtable slot 2
     #[br(if(!(need_unit_ai < 2) && !(need_unit_ai == 4 || need_unit_ai == 15 || need_unit_ai == 17)), args(ver))]
+    #[bw(assert(unit_ai_module_2.is_some() == (!((*need_unit_ai) < 2) && !((*need_unit_ai) == 4 || (*need_unit_ai) == 15 || (*need_unit_ai) == 17))))]
+    #[bw(args(ver))]
     pub unit_ai_module_2: Option<Box<UnitAiModule>>,
     /// game: `mTownBellFlag`
     /// read at 0x141220a3d
@@ -815,9 +881,11 @@ pub struct TribeCombatObject {
     /// read at 0x1412251eb
     /// Not in 63.
     #[br(if(ver >= SAVE_64))]
+    #[bw(assert(skip_volley_attack.is_some() == (ver >= SAVE_64)))]
     pub skip_volley_attack: Option<u8>,
     /// From 68 a byte follows skip_volley_attack (0 in the corpus).
     #[br(if(ver >= SAVE_68))]
+    #[bw(assert(unknown_68.is_some() == (ver >= SAVE_68)))]
     pub unknown_68: Option<u8>,
 }
 
@@ -825,6 +893,7 @@ pub struct TribeCombatObject {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
+#[bw(import(ver: u32))]
 pub struct TribeBuildingObjectEntry1 {
     /// game: `(mProductionQueue[i].mMasterUnitId)`
     /// read at 0x1411e169b
@@ -839,10 +908,12 @@ pub struct TribeBuildingObjectEntry1 {
     /// read at 0x1411e1810
     /// Not before 66.
     #[br(if(ver >= SAVE_66))]
+    #[bw(assert(production_queue_train_time.is_some() == (ver >= SAVE_66)))]
     pub production_queue_train_time: Option<i16>,
     /// game: `(mProductionQueue[i].mButtonLocationId)`
     /// read at 0x1411e187e
     #[br(if(ver >= SAVE_66))]
+    #[bw(assert(production_queue_button_location_id.is_some() == (ver >= SAVE_66)))]
     pub production_queue_button_location_id: Option<i32>,
     /// game: `(mProductionQueue[i].mCosts)`
     /// read at 0x1411e1994
@@ -854,11 +925,11 @@ pub struct TribeBuildingObjectEntry1 {
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
-#[bw(import(num_players: usize))]
+#[bw(import(ver: u32, num_players: usize))]
 pub struct TribeBuildingObject {
     /// read by 0x14121ec90
     #[br(args(ver, num_players))]
-    #[bw(args(num_players))]
+    #[bw(args(ver, num_players))]
     pub tribe_combat_object: TribeCombatObject,
     /// game: `built`
     /// read at 0x1411df379
@@ -919,7 +990,7 @@ pub struct TribeBuildingObject {
     pub captured_unit_count: u8,
     /// read by 0x140a98850; named by the save's write in the same place (0x1411d72c0)
     #[br(args(ver, num_players))]
-    #[bw(args(num_players))]
+    #[bw(args(ver, num_players))]
     pub extra_actions: ActionList,
     /// game: `mProductionQueueSize`
     /// read at 0x1411e1528
@@ -929,6 +1000,7 @@ pub struct TribeBuildingObject {
     /// game: `mProductionQueue`
     /// a loop of 6 reads; named by the save's write in the same place (0x1411d72c0)
     #[br(count = production_queue_size.max(0) as usize, args { inner: (ver,) })]
+    #[bw(args(ver))]
     pub production_queue: Vec<TribeBuildingObjectEntry1>,
     /// game: `mProductionQueueCount`
     /// read at 0x1411e2326
@@ -941,7 +1013,7 @@ pub struct TribeBuildingObject {
     pub production_queue_enabled: u8,
     /// read by 0x140a98850; named by the save's write in the same place (0x1411d72c0)
     #[br(args(ver, num_players))]
-    #[bw(args(num_players))]
+    #[bw(args(ver, num_players))]
     pub production_queue_actions: ActionList,
     /// game: `mEndpoint1`
     /// read at 0x1411e2f14
@@ -1000,9 +1072,12 @@ pub struct TribeBuildingObject {
     /// game: `masterType`
     /// read at 0x1411e44e3
     #[br(if(has_open_closed_master_object != 0))]
+    #[bw(assert(master_kind.is_some() == ((*has_open_closed_master_object) != 0)))]
     pub master_kind: Option<u8>,
     /// read by 0x141229a30
     #[br(if(has_open_closed_master_object != 0), args(ver))]
+    #[bw(assert(tribe_master_building_object.is_some() == ((*has_open_closed_master_object) != 0)))]
+    #[bw(args(ver))]
     pub tribe_master_building_object: Option<Box<OwnTribeMasterBuildingObject>>,
     /// game: `attackingUnitsCount`
     /// read at 0x1411e4805
@@ -1031,6 +1106,7 @@ pub struct TribeBuildingObject {
     /// game: `value`
     /// read at 0x1411e4f9c
     #[br(if(ver >= SAVE_64), count = local_available_units_size.unwrap_or(0) as usize)]
+    #[bw(assert(value_2.is_some() == (ver >= SAVE_64)))]
     pub value_2: Option<Vec<i16>>,
     /// game: `localResearchedTechsSize`
     /// read at 0x1411e502f
@@ -1041,10 +1117,12 @@ pub struct TribeBuildingObject {
     /// game: `value`
     /// read at 0x1411e5294
     #[br(if(ver >= SAVE_66), count = local_researched_techs_size.unwrap_or(0) as usize)]
+    #[bw(assert(value_3.is_some() == (ver >= SAVE_66)))]
     pub value_3: Option<Vec<i16>>,
     /// game: `mIsOnMangroveShallows`
     /// read at 0x1411e532c
     #[br(if(ver >= 0x421999))]
+    #[bw(assert(is_on_mangrove_shallows.is_some() == (ver >= 0x421999)))]
     pub is_on_mangrove_shallows: Option<u8>,
 }
 
@@ -1107,9 +1185,11 @@ impl Default for TribeBuildingObject {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
+#[bw(import(ver: u32))]
 pub struct RgeDopplegangerObject {
     /// read by 0x141092570
     #[br(args(ver))]
+    #[bw(args(ver))]
     pub rge_animated_object: RgeAnimatedObject,
     /// game: `long_val`
     /// read at 0x14108df65; named by the save's write in the same place (0x1410913c0, write at 0x1410915e4)
@@ -1139,11 +1219,11 @@ pub struct RgeDopplegangerObject {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
-#[bw(import(num_players: usize))]
+#[bw(import(ver: u32, num_players: usize))]
 pub struct RgeMissileObject {
     /// read by 0x141089880
     #[br(args(ver, num_players))]
-    #[bw(args(num_players))]
+    #[bw(args(ver, num_players))]
     pub rge_combat_object: RgeCombatObject,
     /// game: `max_range`
     /// read at 0x141140835
@@ -1155,6 +1235,7 @@ pub struct RgeMissileObject {
     /// read at 0x141141207
     /// Not in 63.
     #[br(if(ver >= SAVE_64))]
+    #[bw(assert(is_charge_projectile.is_some() == (ver >= SAVE_64)))]
     pub is_charge_projectile: Option<u8>,
 }
 
@@ -1163,31 +1244,42 @@ pub struct RgeMissileObject {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, object_kind: u8, num_players: usize))]
-#[bw(import(num_players: usize))]
+#[bw(import(ver: u32, object_kind: u8, num_players: usize))]
 pub struct RgeObject {
     /// read by 0x14116a500
     #[br(if(object_kind == 10), args(ver))]
+    #[bw(assert(rge_static_object.is_some() == (object_kind == 10)))]
+    #[bw(args(ver))]
     pub rge_static_object: Option<Box<RgeStaticObject>>,
     /// read by 0x141070e10
     #[br(if(object_kind == 20), args(ver))]
+    #[bw(assert(rge_animated_object.is_some() == (object_kind == 20)))]
+    #[bw(args(ver))]
     pub rge_animated_object: Option<Box<RgeAnimatedObject>>,
     /// read by 0x14108dda0
     #[br(if(object_kind == 25), args(ver))]
+    #[bw(assert(rge_doppleganger_object.is_some() == (object_kind == 25)))]
+    #[bw(args(ver))]
     pub rge_doppleganger_object: Option<Box<RgeDopplegangerObject>>,
     /// read by 0x141141b10
     #[br(if(object_kind == 30), args(ver))]
+    #[bw(assert(rge_moving_object.is_some() == (object_kind == 30)))]
+    #[bw(args(ver))]
     pub rge_moving_object: Option<Box<RgeMovingObject>>,
     /// read by 0x141068160
     #[br(if(object_kind == 40), args(ver, num_players))]
-    #[bw(args(num_players))]
+    #[bw(assert(rge_action_object.is_some() == (object_kind == 40)))]
+    #[bw(args(ver, num_players))]
     pub rge_action_object: Option<Box<RgeActionObject>>,
     /// read by 0x141072d20
     #[br(if(object_kind == 50), args(ver, num_players))]
-    #[bw(args(num_players))]
+    #[bw(assert(rge_combat_object.is_some() == (object_kind == 50)))]
+    #[bw(args(ver, num_players))]
     pub rge_combat_object: Option<Box<RgeCombatObject>>,
     /// read by 0x14113c660
     #[br(if(object_kind == 60), args(ver, num_players))]
-    #[bw(args(num_players))]
+    #[bw(assert(rge_missile_object.is_some() == (object_kind == 60)))]
+    #[bw(args(ver, num_players))]
     pub rge_missile_object: Option<Box<RgeMissileObject>>,
 }
 
@@ -1196,20 +1288,23 @@ pub struct RgeObject {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, object_kind: u8, num_players: usize))]
-#[bw(import(num_players: usize))]
+#[bw(import(ver: u32, object_kind: u8, num_players: usize))]
 pub struct Object {
     /// read by 0x1411ea960
     #[br(if(object_kind == 70), args(ver, num_players))]
-    #[bw(args(num_players))]
+    #[bw(assert(tribe_combat_object.is_some() == (object_kind == 70)))]
+    #[bw(args(ver, num_players))]
     pub tribe_combat_object: Option<Box<TribeCombatObject>>,
     /// read by 0x1411ac170
     #[br(if(!(object_kind == 70) && object_kind == 80), args(ver, num_players))]
-    #[bw(args(num_players))]
+    #[bw(assert(tribe_building_object.is_some() == (!(object_kind == 70) && object_kind == 80)))]
+    #[bw(args(ver, num_players))]
     pub tribe_building_object: Option<Box<TribeBuildingObject>>,
     /// unnamed in the binary
     /// read by 0x141165e30
     #[br(if(!(object_kind == 70) && !(object_kind == 80)), args(ver, object_kind, num_players))]
-    #[bw(args(num_players))]
+    #[bw(assert(rge_object.is_some() == (!(object_kind == 70) && !(object_kind == 80))))]
+    #[bw(args(ver, object_kind, num_players))]
     pub rge_object: Option<Box<RgeObject>>,
 }
 
@@ -1217,14 +1312,15 @@ pub struct Object {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
-#[bw(import(num_players: usize))]
+#[bw(import(ver: u32, num_players: usize))]
 pub struct ObjectListEntry1 {
     /// the type the object factory (param_3) switches on
     pub object_kind: u8,
     /// unnamed in the binary
     /// read by 0x141278040
     #[br(if(object_kind != 0), args(ver, object_kind, num_players))]
-    #[bw(args(num_players))]
+    #[bw(assert(object.is_some() == ((*object_kind) != 0)))]
+    #[bw(args(ver, (*object_kind), num_players))]
     pub object: Option<Box<Object>>,
 }
 
@@ -1233,7 +1329,7 @@ pub struct ObjectListEntry1 {
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
-#[bw(import(num_players: usize))]
+#[bw(import(ver: u32, num_players: usize))]
 pub struct ObjectList {
     /// game: `ListSize`
     /// read at 0x1411682f2
@@ -1244,7 +1340,7 @@ pub struct ObjectList {
     /// unnamed in the binary
     /// entries until a object_kind of 0, that one included
     #[br(parse_with = binrw::helpers::until(|entry: &ObjectListEntry1| entry.object_kind == 0), args(ver, num_players))]
-    #[bw(args(num_players))]
+    #[bw(args(ver, num_players))]
     pub object_kind_list: Vec<ObjectListEntry1>,
 }
 

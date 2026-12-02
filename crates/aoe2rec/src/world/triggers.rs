@@ -37,6 +37,7 @@ pub struct TriggerEffect {
     /// the save's `Write(objects, values[FieldSetObjects] * sizeof(int32_t))`
     #[br(if(values.get(4).copied().unwrap_or(-1) > 0), count = values.get(4).map_or(0, |&count| count.max(0) as usize) as usize)]
     #[bw(assert(objects.as_ref().is_none_or(|v| v.len() == (*values).get(4).map_or(0, |&count| count.max(0) as usize) as usize)))]
+    #[bw(assert(objects.is_some() == ((*values).get(4).copied().unwrap_or(-1) > 0)))]
     pub objects: Option<Vec<i32>>,
     /// the save's `Write(&option1TextLength, sizeof(int32_t))`
     #[br(temp)]
@@ -87,6 +88,7 @@ pub struct TribeTriggerCondition {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, trigger_version: f64))]
+#[bw(import(ver: u32))]
 pub struct TribeTrigger {
     /// game: `state`
     /// read at 0x14156bdff; named by the save's write in the same place (0x141584a50, write at 0x141584ab4)
@@ -126,6 +128,7 @@ pub struct TribeTrigger {
     /// Not in 63 (three 63.0 recs with triggers). 64 is assumed to have it: no 64 rec in
     /// the corpus has triggers.
     #[br(if(ver >= SAVE_64))]
+    #[bw(assert(mute_objectives.is_some() == (ver >= SAVE_64)))]
     pub mute_objectives: Option<u8>,
     /// game: `mDescription`
     /// helper 0x140932fa0; named by the save's write in the same place (0x141584a50, write at 0x141585e07)
@@ -151,6 +154,7 @@ pub struct TribeTrigger {
     /// read by 0x14156d0b0; named by the save's write in the same place (0x141584a50)
     #[br(if(!(condition_num < 1) && condition_num > 0), count = condition_num.max(0) as usize, args { inner: (ver, trigger_version,) })]
     #[bw(assert(condition_list.as_ref().is_none_or(|v| v.len() == (*condition_num).max(0) as usize)))]
+    #[bw(assert(condition_list.is_some() == (!((*condition_num) < 1) && (*condition_num) > 0)))]
     pub condition_list: Option<Vec<TribeTriggerCondition>>,
     /// the save's `Write(&condition_order[i], …)`
     #[br(count = condition_num.max(0) as usize)]
@@ -246,6 +250,7 @@ pub struct TriggerSystemEntry5 {
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
+#[bw(import(ver: u32))]
 pub struct TriggerSystem {
     /// the trigger system's version, a double the load gates on (1.4 … 4.5), kept in DAT_143cd8990
     pub trigger_version: f64,
@@ -254,6 +259,7 @@ pub struct TriggerSystem {
     /// assumed absent in 64 (trigger version 4.1), where no rec in the corpus has triggers
     /// and a missing byte here and a present `is_legacy_execution_order` read the same.
     #[br(if(!(SAVE_64..SAVE_66).contains(&ver)))]
+    #[bw(assert(objectives_updated.is_some() == (!(SAVE_64..SAVE_66).contains(&ver))))]
     pub objectives_updated: Option<u8>,
     /// game: `trigger_num`
     /// read at 0x14156dea5; named by the save's write in the same place (0x141587990, write at 0x141587d48)
@@ -261,11 +267,14 @@ pub struct TriggerSystem {
     /// read by 0x14156bd00; named by the save's write in the same place (0x141587990)
     #[br(if(!(trigger_num < 1) && trigger_num > 0), count = trigger_num.max(0) as usize, args { inner: (ver, trigger_version,) })]
     #[bw(assert(trigger_list.as_ref().is_none_or(|v| v.len() == (*trigger_num).max(0) as usize)))]
+    #[bw(assert(trigger_list.is_some() == (!((*trigger_num) < 1) && (*trigger_num) > 0)))]
+    #[bw(args(ver))]
     pub trigger_list: Option<Vec<TribeTrigger>>,
     /// game: `trigger_order[i]`
     /// read at 0x14156e1c6; named by the save's write in the same place (0x141587990, write at 0x141587f83)
     #[br(if(!(trigger_num < 1) && trigger_num > 0), count = trigger_num.max(0) as usize)]
     #[bw(assert(trigger_order.as_ref().is_none_or(|v| v.len() == (*trigger_num).max(0) as usize)))]
+    #[bw(assert(trigger_order.is_some() == (!((*trigger_num) < 1) && (*trigger_num) > 0)))]
     pub trigger_order: Option<Vec<u32>>,
     /// game: `variables[i]`
     /// read at 0x14156e2e8; named by the save's write in the same place (0x141587990, write at 0x14158802c)
@@ -315,6 +324,7 @@ pub struct TriggerSystem {
     decisions_count: Option<u64>,
     /// a loop of 2 reads; named after its count `decisions_count`
     #[br(if(ver >= SAVE_64), count = decisions_count.unwrap_or(0) as usize)]
+    #[bw(assert(decisions.is_some() == (ver >= SAVE_64)))]
     pub decisions: Option<Vec<TriggerSystemEntry3>>,
     /// game: `attackedObjectSize`
     /// read at 0x14156f34d; named by the save's write in the same place (0x141587990, write at 0x141589adb)
@@ -324,11 +334,13 @@ pub struct TriggerSystem {
     attacked_object_size: Option<u64>,
     /// a loop of 3 reads; named after its count `attacked_object_size`
     #[br(if(ver >= SAVE_64), count = attacked_object_size.unwrap_or(0) as usize)]
+    #[bw(assert(attacked_object.is_some() == (ver >= SAVE_64)))]
     pub attacked_object: Option<Vec<TriggerSystemEntry5>>,
     /// game: `m_isLegacyExecutionOrder`
     /// read at 0x14156fa3b; named by the save's write in the same place (0x141587990, write at 0x14158a237)
     /// Not in 63 (it would make up for `objectives_updated` in 63 recs without triggers).
     #[br(if(ver >= SAVE_64))]
+    #[bw(assert(is_legacy_execution_order.is_some() == (ver >= SAVE_64)))]
     pub is_legacy_execution_order: Option<u8>,
 }
 

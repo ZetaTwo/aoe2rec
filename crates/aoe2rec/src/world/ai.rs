@@ -10,10 +10,12 @@ use serde::Serialize;
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(xsize_value: i32))]
+#[bw(import(xsize_value: i32))]
 pub struct TribeInformationAiModuleEntry1 {
     /// game: `(rowValue[j][i])`
     /// read at 0x140f4c865 into the temporary `tempBYTE`; named by the save's write in the same place (0x140f4cb50, write at 0x140f4d3ce)
     #[br(if(xsize_value > 0), count = xsize_value.max(0) as usize)]
+    #[bw(assert(row_value.is_some() == (xsize_value > 0)))]
     pub row_value: Option<Vec<u8>>,
 }
 
@@ -43,6 +45,7 @@ pub struct TribeInformationAiModule {
     /// a loop of 1 reads; named after the member its entries index (`rowValue`)
     #[br(count = ysize_value.max(0) as usize, args { inner: (xsize_value,) })]
     #[bw(assert(row_value.iter().all(|r| r.row_value.as_ref().map_or(0, Vec::len) == (*xsize_value).max(0) as usize)))]
+    #[bw(args((*xsize_value)))]
     pub row_value: Vec<TribeInformationAiModuleEntry1>,
 }
 
@@ -789,7 +792,7 @@ pub struct TradeAiModule {
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
-#[bw(import(num_players: usize))]
+#[bw(import(ver: u32, num_players: usize))]
 pub struct TribeMainDecisionAi {
     /// read by 0x140b43640
     #[br(args(ver))]
@@ -818,7 +821,7 @@ pub struct TribeMainDecisionAi {
     pub tribe_strategy_ai_module: TribeStrategyAiState,
     /// read by 0x140bb1040
     #[br(args(ver, num_players))]
-    #[bw(args(num_players))]
+    #[bw(args(ver, num_players))]
     pub tribe_tactical_ai_module: TribeTacticalAiState,
     /// read by 0x140b452e0
     #[br(args(ver))]

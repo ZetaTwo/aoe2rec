@@ -65,36 +65,45 @@ pub struct RgeActiveAnimatedSprite {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, sprite_kind: u8))]
+#[bw(import(sprite_kind: u8))]
 pub struct ActiveSprite {
     /// read by 0x1413b0c50
     #[br(if(sprite_kind == 1), args(ver))]
+    #[bw(assert(rge_active_sprite.is_some() == (sprite_kind == 1)))]
     pub rge_active_sprite: Option<Box<RgeActiveSprite>>,
     /// game: `node->order`
     /// read at 0x1413b977e
     #[br(if(sprite_kind == 1))]
+    #[bw(assert(node_order.is_some() == (sprite_kind == 1)))]
     pub node_order: Option<u8>,
     /// game: `node->flag`
     /// read at 0x1413b9930
     #[br(if(sprite_kind == 1))]
+    #[bw(assert(node_flag.is_some() == (sprite_kind == 1)))]
     pub node_flag: Option<u8>,
     /// game: `node->count`
     /// read at 0x1413b9ae0
     #[br(if(sprite_kind == 1))]
+    #[bw(assert(node_count.is_some() == (sprite_kind == 1)))]
     pub node_count: Option<u8>,
     /// read by 0x1413b07d0
     #[br(if(!(sprite_kind == 1) && sprite_kind == 2), args(ver))]
+    #[bw(assert(rge_active_animated_sprite.is_some() == (!(sprite_kind == 1) && sprite_kind == 2)))]
     pub rge_active_animated_sprite: Option<Box<RgeActiveAnimatedSprite>>,
     /// game: `node->order`
     /// read at 0x1413b8ea4
     #[br(if(!(sprite_kind == 1) && sprite_kind == 2))]
+    #[bw(assert(node_order_2.is_some() == (!(sprite_kind == 1) && sprite_kind == 2)))]
     pub node_order_2: Option<u8>,
     /// game: `node->flag`
     /// read at 0x1413b9071
     #[br(if(!(sprite_kind == 1) && sprite_kind == 2))]
+    #[bw(assert(node_flag_2.is_some() == (!(sprite_kind == 1) && sprite_kind == 2)))]
     pub node_flag_2: Option<u8>,
     /// game: `node->count`
     /// read at 0x1413b920d
     #[br(if(!(sprite_kind == 1) && sprite_kind == 2))]
+    #[bw(assert(node_count_2.is_some() == (!(sprite_kind == 1) && sprite_kind == 2)))]
     pub node_count_2: Option<u8>,
 }
 
@@ -109,6 +118,8 @@ pub struct ActiveSpriteListEntry1 {
     /// game: `type`
     /// read by 0x1413b8a90
     #[br(if(sprite_kind != 0), args(ver, sprite_kind))]
+    #[bw(assert(kind.is_some() == ((*sprite_kind) != 0)))]
+    #[bw(args((*sprite_kind)))]
     pub kind: Option<Box<ActiveSprite>>,
 }
 
@@ -117,6 +128,7 @@ pub struct ActiveSpriteListEntry1 {
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
+#[bw(import(ver: u32))]
 pub struct ActiveSpriteList {
     /// unnamed in the binary
     /// entries until a sprite_kind of 0, that one included
@@ -124,6 +136,7 @@ pub struct ActiveSpriteList {
     pub sprite_kind_list: Vec<ActiveSpriteListEntry1>,
     /// From 68.9 a byte follows the sprite list (0 in the corpus).
     #[br(if(ver >= SAVE_68_9))]
+    #[bw(assert(unknown_68_9.is_some() == (ver >= SAVE_68_9)))]
     pub unknown_68_9: Option<u8>,
 }
 
@@ -148,38 +161,47 @@ pub struct Particle {
     /// game: `position.x`
     /// read at 0x1408cb764
     #[br(if(!effect.bytes.is_empty()))]
+    #[bw(assert(position_x.is_some() == (!effect.bytes.is_empty())))]
     pub position_x: Option<f32>,
     /// game: `position.y`
     /// read at 0x1408cb8fe
     #[br(if(!effect.bytes.is_empty()))]
+    #[bw(assert(position_y.is_some() == (!effect.bytes.is_empty())))]
     pub position_y: Option<f32>,
     /// game: `position.z`
     /// read at 0x1408cba9e
     #[br(if(!effect.bytes.is_empty()))]
+    #[bw(assert(position_z.is_some() == (!effect.bytes.is_empty())))]
     pub position_z: Option<f32>,
     /// game: `offset2D.x`
     /// read at 0x1408cbc3e
     #[br(if(!effect.bytes.is_empty()))]
+    #[bw(assert(offset2_dx.is_some() == (!effect.bytes.is_empty())))]
     pub offset2_dx: Option<f32>,
     /// game: `offset2D.y`
     /// read at 0x1408cbde4
     #[br(if(!effect.bytes.is_empty()))]
+    #[bw(assert(offset2_dy.is_some() == (!effect.bytes.is_empty())))]
     pub offset2_dy: Option<f32>,
     /// game: `dirAngle`
     /// read at 0x1408cbf93
     #[br(if(!effect.bytes.is_empty()))]
+    #[bw(assert(dir_angle.is_some() == (!effect.bytes.is_empty())))]
     pub dir_angle: Option<f32>,
     /// game: `dirIndex`
     /// read at 0x1408cc151
     #[br(if(!effect.bytes.is_empty()))]
+    #[bw(assert(dir_index.is_some() == (!effect.bytes.is_empty())))]
     pub dir_index: Option<i32>,
     /// game: `age`
     /// read at 0x1408cc310
     #[br(if(!effect.bytes.is_empty()))]
+    #[bw(assert(age.is_some() == (!effect.bytes.is_empty())))]
     pub age: Option<f32>,
     /// game: `spriteNum`
     /// read at 0x1408cc4e6
     #[br(if(!effect.bytes.is_empty()))]
+    #[bw(assert(sprite_num.is_some() == (!effect.bytes.is_empty())))]
     pub sprite_num: Option<i16>,
 }
 

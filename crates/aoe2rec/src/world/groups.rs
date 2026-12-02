@@ -503,12 +503,14 @@ pub struct UnitGroup {
     pub temp_bool: u32,
     /// read by 0x1410180b0; named by the save's write in the same place (0x1410321e0)
     #[br(if(temp_bool == 1), args(ver))]
+    #[bw(assert(previous_formation.is_some() == ((*temp_bool) == 1)))]
     pub previous_formation: Option<Box<Formation>>,
     /// game: `tempBOOL`
     /// read at 0x14101f432
     pub temp_bool_2: u32,
     /// read by 0x1410180b0; named by the save's write in the same place (0x1410321e0)
     #[br(if(temp_bool_2 == 1), args(ver))]
+    #[bw(assert(current_formation.is_some() == ((*temp_bool_2) == 1)))]
     pub current_formation: Option<Box<Formation>>,
     /// game: `garbage`
     /// read at 0x14101f6d2

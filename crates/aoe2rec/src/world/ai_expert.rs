@@ -57,6 +57,7 @@ pub struct AiList {
     pub list_marker: u32,
     /// HD AIListInfo::rule\[i\] and its rule elements
     #[br(if(!(in_use == 0)), count = num_rules as usize)]
+    #[bw(assert(rules.is_some() == (!((*in_use) == 0))))]
     pub rules: Option<Vec<AiRule>>,
 }
 
@@ -106,9 +107,12 @@ pub struct AiExpertEngine {
     pub max_lists: u16,
     /// HD AIExpertEngine::listInfo\[i\]
     #[br(parse_with = binrw::helpers::args_iter(std::iter::repeat_n(script_debugging, usize::from(max_lists)).map(|value| (value as u8,)).collect::<Vec<_>>()))]
+    #[bw(assert(lists.len() == usize::from(*max_lists)))]
+    #[bw(assert(lists.iter().filter_map(|list| list.rules.as_ref()).flatten().all(|rule| rule.buffer.is_some() == (*script_debugging == 1))))]
     pub lists: Vec<AiList>,
     /// HD AIExpertEngine::groupTable\[i\]
     #[br(parse_with = binrw::helpers::args_iter(lists.iter().map(|list| list.in_use).map(|value| (value as i32,)).collect::<Vec<_>>()))]
+    #[bw(assert(group_tables.len() == lists.len() && group_tables.iter().zip(lists).all(|(table, list)| table.groups.is_some() == (list.in_use != 0))))]
     pub group_tables: Vec<AiGroupTable>,
 }
 
@@ -169,51 +173,66 @@ pub struct AiExpertState {
     pub ai_version: f32,
     /// `&DAT_143e5b060`, read from version 0.13 on
     #[br(if(ai_version >= 0.13))]
+    #[bw(assert(ai_version_2.is_some() == ((*ai_version) >= 0.13)))]
     pub ai_version_2: Option<f32>,
     /// `&DAT_143e5c470`, the first of nine u32 statistics
     #[br(if(ai_version >= 0.14))]
+    #[bw(assert(stat_0.is_some() == ((*ai_version) >= 0.14)))]
     pub stat_0: Option<u32>,
     /// `&DAT_143e5c474`
     #[br(if(ai_version >= 0.14))]
+    #[bw(assert(stat_1.is_some() == ((*ai_version) >= 0.14)))]
     pub stat_1: Option<u32>,
     /// `&DAT_143e5c478`
     #[br(if(ai_version >= 0.14))]
+    #[bw(assert(stat_2.is_some() == ((*ai_version) >= 0.14)))]
     pub stat_2: Option<u32>,
     /// `&DAT_143e5c47c`
     #[br(if(ai_version >= 0.14))]
+    #[bw(assert(stat_3.is_some() == ((*ai_version) >= 0.14)))]
     pub stat_3: Option<u32>,
     /// `&DAT_143e5c480`
     #[br(if(ai_version >= 0.14))]
+    #[bw(assert(stat_4.is_some() == ((*ai_version) >= 0.14)))]
     pub stat_4: Option<u32>,
     /// `&DAT_143e5c484`
     #[br(if(ai_version >= 0.14))]
+    #[bw(assert(stat_5.is_some() == ((*ai_version) >= 0.14)))]
     pub stat_5: Option<u32>,
     /// `&DAT_143e5c488`, read when the save version is above 0xc4ccb
     #[br(if(ai_version >= 0.14))]
+    #[bw(assert(stat_6.is_some() == ((*ai_version) >= 0.14)))]
     pub stat_6: Option<u32>,
     /// `&DAT_143e5c48c`
     #[br(if(ai_version >= 0.14))]
+    #[bw(assert(stat_7.is_some() == ((*ai_version) >= 0.14)))]
     pub stat_7: Option<u32>,
     /// `&DAT_143e5c490`
     #[br(if(ai_version >= 0.14))]
+    #[bw(assert(stat_8.is_some() == ((*ai_version) >= 0.14)))]
     pub stat_8: Option<u32>,
     /// read by 0x140b0ce60; named by the save's write in the same place (0x140b24a90)
     #[br(if(!(ai_version < 0.12)), args(ver))]
+    #[bw(assert(timer_manager.is_some() == (!((*ai_version) < 0.12))))]
     pub timer_manager: Option<Box<TimerManager>>,
     /// `&DAT_143e5c070 + i * 4`, 0x100 entries, read below version 0.09's cut
     #[br(if(!(ai_version < 0.09)), count = 256)]
     #[bw(assert(table_c070.as_ref().is_none_or(|v| v.len() == 256)))]
+    #[bw(assert(table_c070.is_some() == (!((*ai_version) < 0.09))))]
     pub table_c070: Option<Vec<u32>>,
     /// `&DAT_143e5b070 + i * 4`, 0x100 entries
     #[br(if(!(ai_version < 0.08)), count = 256)]
     #[bw(assert(table_b070.as_ref().is_none_or(|v| v.len() == 256)))]
+    #[bw(assert(table_b070.is_some() == (!((*ai_version) < 0.08))))]
     pub table_b070: Option<Vec<u32>>,
     /// `&DAT_143e5b470 + i * 4`, 0x100 entries
     #[br(if(!(ai_version < 0.08)), count = 256)]
     #[bw(assert(table_b470.as_ref().is_none_or(|v| v.len() == 256)))]
+    #[bw(assert(table_b470.is_some() == (!((*ai_version) < 0.08))))]
     pub table_b470: Option<Vec<u32>>,
     /// unnamed in the binary
     /// a loop of 1 reads; unnamed in the binary
     #[br(if(!(ai_version < 0.08)))]
+    #[bw(assert(unnamed_list_at_0x140b0eaad.is_some() == (!((*ai_version) < 0.08))))]
     pub unnamed_list_at_0x140b0eaad: Option<[AiExpertStateEntry1; 8]>,
 }

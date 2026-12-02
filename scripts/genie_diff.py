@@ -6,9 +6,10 @@ Usage:
     python3 scripts/genie_diff.py genie.json ours.json
 
 Sorts every difference, field by field, into the kinds AGENT.md documents (version gates,
-`unknown_before_*` fields, genie's magics and asserts removed, `ver`/`build` (and on write
-`num_players`) passed down, fixed counts read into arrays, counts computed or asserted on
-write, genie's `if(count > 0)` on a list dropped, `aoe2rec:` notes) and prints the rest.
+`unknown_before_*` fields, genie's magics and asserts removed, `ver`/`build` passed down
+and the read's arguments passed on write too, fixed counts read into arrays, counts
+computed or asserted on write, gates checked on write, genie's `if(count > 0)` on a list
+dropped, `aoe2rec:` notes) and prints the rest.
 Exits with 1 when something is unexplained.
 """
 
@@ -66,13 +67,11 @@ def without_genie_only(attrs):
 
 
 def mechanical(attrs):
-    """`.unwrap_or(0)` on gated counts, the `ver`/`build` arguments passed down, and
-    `num_players` passed down on write too."""
+    """`.unwrap_or(0)` on gated counts, the `ver`/`build` arguments passed down, and the
+    write's imports and arguments (they pass on what the read's pass)."""
     out = []
     for attr in attrs:
-        if attr == "bw(import(num_players: usize))" or re.fullmatch(
-            r"bw\(args\((num_players|\(\*num_players\)\.max\(0\) as usize)\)\)", attr
-        ):
+        if attr.startswith(("bw(import(", "bw(args(")):
             continue
         attr = attr.replace(".unwrap_or(0)", "")
         attr = re.sub(r"\bbuild(: u32)?, ", "", attr)
@@ -118,7 +117,16 @@ def as_array(genie, ours):
 def without_len_assert(ours):
     """Our field without the write asserts on its lengths (its own, or its entries' against
     a count beside it), or None when it has none."""
-    check = re.compile(rf"bw\(assert\({re.escape(ours['name'])}\..*\)\)")
+    name = re.escape(ours["name"])
+    check = re.compile(rf"bw\(assert\({name}\.(?!is_some\(\) == ).*\)\)")
+    attrs = [a for a in ours["attrs"] if not check.fullmatch(a)]
+    return {**ours, "attrs": attrs} if len(attrs) < len(ours["attrs"]) else None
+
+
+def without_gate_assert(ours):
+    """Our field without the write assert that it is present exactly where its read gate
+    holds, or None when it has none."""
+    check = re.compile(rf"bw\(assert\({re.escape(ours['name'])}\.is_some\(\) == .*\)\)")
     attrs = [a for a in ours["attrs"] if not check.fullmatch(a)]
     return {**ours, "attrs": attrs} if len(attrs) < len(ours["attrs"]) else None
 
@@ -225,6 +233,9 @@ def main():
         for field in item["fields"]:
             fname = field["name"]
             theirs_f = their_fields.get(fname)
+            if ungated := without_gate_assert(field):
+                kinds["gate checked on write"] += 1
+                field = ungated
             if (
                 theirs_f
                 and theirs_f["type"] == field["type"]

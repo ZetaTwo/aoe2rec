@@ -40,6 +40,7 @@ pub struct BaseWorldEntry1 {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, build: u32))]
+#[bw(import(ver: u32, build: u32))]
 pub struct BaseWorld {
     /// game: `&old_time`
     /// helper 0x140b4b760
@@ -130,7 +131,7 @@ pub struct BaseWorld {
     /// the player list: one player per `&numPlayers` (the factory WorldPlayerFactory.cpp)
     #[br(count = num_players.max(0) as usize, args { inner: (ver, build, num_players.max(0) as usize,) })]
     #[bw(assert(players.len() == (*num_players).max(0) as usize))]
-    #[bw(args((*num_players).max(0) as usize))]
+    #[bw(args(ver, build, (*num_players).max(0) as usize))]
     pub players: Vec<Positioned<Player>>,
     /// the second pass over the players: each one's RGE_Victory_Conditions (slot 97)
     #[br(count = num_players.max(0) as usize, args { inner: (ver,) })]
@@ -139,6 +140,7 @@ pub struct BaseWorld {
     /// unnamed in the binary
     /// read by 0x140ce4640
     #[br(args(ver))]
+    #[bw(args(ver))]
     pub tribe_scenario: TribeScenario,
     /// game: `difficulty`
     /// read at 0x14153bd7d
@@ -248,26 +250,32 @@ pub struct WorldEntry2 {
     /// game: `msg->triggerTimeout`
     /// read at 0x1415d5513
     #[br(if(valid_timer != 0))]
+    #[bw(assert(msg_trigger_timeout.is_some() == ((*valid_timer) != 0)))]
     pub msg_trigger_timeout: Option<u32>,
     /// game: `msg->unit`
     /// read at 0x1415d5567
     #[br(if(valid_timer != 0))]
+    #[bw(assert(msg_unit.is_some() == ((*valid_timer) != 0)))]
     pub msg_unit: Option<i32>,
     /// game: `msg->active`
     /// read at 0x1415d55bb
     #[br(if(valid_timer != 0))]
+    #[bw(assert(msg_active.is_some() == ((*valid_timer) != 0)))]
     pub msg_active: Option<u8>,
     /// game: `msg->id`
     /// read at 0x1415d560f
     #[br(if(valid_timer != 0))]
+    #[bw(assert(msg_id.is_some() == ((*valid_timer) != 0)))]
     pub msg_id: Option<i32>,
     /// game: `msg->mResetIfSameId`
     /// read at 0x1415d566f
     #[br(if(valid_timer != 0))]
+    #[bw(assert(msg_reset_if_same_id.is_some() == ((*valid_timer) != 0)))]
     pub msg_reset_if_same_id: Option<u8>,
     /// game: `msg->mDisplayTimerTriggered`
     /// read at 0x1415d56d5
     #[br(if(valid_timer != 0))]
+    #[bw(assert(msg_display_timer_triggered.is_some() == ((*valid_timer) != 0)))]
     pub msg_display_timer_triggered: Option<u8>,
     /// game: `length`
     /// read at 0x1415d5738
@@ -277,6 +285,7 @@ pub struct WorldEntry2 {
     /// game: `str`
     /// read at 0x1415d57a1; named by the save's write in the same place (0x1415e25e0, write at 0x141460458)
     #[br(if(valid_timer != 0), count = length.unwrap_or_default().max(0) as usize)]
+    #[bw(assert(str.is_some() == ((*valid_timer) != 0)))]
     pub str: Option<Vec<u8>>,
 }
 
@@ -309,19 +318,23 @@ pub struct WorldEntry3 {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, build: u32))]
+#[bw(import(ver: u32, build: u32))]
 pub struct World {
     /// game: `loadAIRules`
     /// read at 0x1415d0549
     pub load_ai_rules: u32,
     /// the world's AI scripts: `FUN_140aed180` builds an AIExpert from the save ("Creating AIExpert system via load game"), when `load_ai_rules` is not 0
     #[br(if(!(load_ai_rules == 0)), args(ver))]
+    #[bw(assert(ai_scripts.is_some() == (!((*load_ai_rules) == 0))))]
     pub ai_scripts: Option<Box<AiExpertEngine>>,
     /// the AI state `FUN_140b0e060` loads right after the scripts: the AI version float and the tables it enables
     #[br(if(!(load_ai_rules == 0)), args(ver))]
+    #[bw(assert(ai_state.is_some() == (!((*load_ai_rules) == 0))))]
     pub ai_state: Option<Box<AiExpertState>>,
     /// unnamed in the binary
     /// read by 0x141537e30
     #[br(args(ver, build))]
+    #[bw(args(ver, build))]
     pub base_world: BaseWorld,
     /// game: `victory_type`
     /// read at 0x1415d0d9e
@@ -461,12 +474,15 @@ pub struct World {
     /// game: `triggerSystemResult`
     /// read by 0x14156dbc0
     #[br(args(ver))]
+    #[bw(args(ver))]
     pub trigger_system_result: TriggerSystem,
     /// game: `isXSEnabled`
     /// read at 0x1415d3f55
     pub is_xs_enabled: u8,
     /// read by 0x1415c7950; named by the save's write in the same place (0x1415e25e0)
     #[br(if(is_xs_enabled != 0), args(ver, build))]
+    #[bw(assert(scripted_trigger_system.is_some() == ((*is_xs_enabled) != 0)))]
+    #[bw(args(build))]
     pub scripted_trigger_system: Option<Box<BxsRuntime>>,
     /// game: `size`
     /// read at 0x1415d4035
@@ -481,6 +497,8 @@ pub struct World {
     pub is_rmsxs_enabled: u8,
     /// read by 0x1415c72c0; named by the save's write in the same place (0x1415e25e0)
     #[br(if(is_rmsxs_enabled != 0), args(ver, build))]
+    #[bw(assert(scripted_rms_system.is_some() == ((*is_rmsxs_enabled) != 0)))]
+    #[bw(args(build))]
     pub scripted_rms_system: Option<Box<BxsRuntime>>,
     /// game: `&playerTeams[i]`
     /// read by 0x141310780, a routine of one read
@@ -553,8 +571,10 @@ pub struct World {
     /// read at 0x1415d6115
     /// Not before 66: the 64.3 header ends after the tutorial prompts.
     #[br(if(ver >= SAVE_66))]
+    #[bw(assert(water_def_index.is_some() == (ver >= SAVE_66)))]
     pub water_def_index: Option<i32>,
     /// From 67 a byte follows the water definition index at the end of the world (0 in the corpus).
     #[br(if(ver >= SAVE_67))]
+    #[bw(assert(unknown_67.is_some() == (ver >= SAVE_67)))]
     pub unknown_67: Option<u8>,
 }

@@ -44,6 +44,7 @@ pub struct OwnRgeMasterStaticObjectEntry2 {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
+#[bw(import(ver: u32))]
 pub struct OwnRgeMasterStaticObject {
     /// game: `readTemp`
     /// read at 0x14112c7b0
@@ -189,6 +190,7 @@ pub struct OwnRgeMasterStaticObject {
     /// Before 66, an i32 after help_page_id; a string id in the corpus (string_id + 11000, maybe a hotkey).
     #[br(if(ver < SAVE_66))]
     #[serde(skip_serializing)]
+    #[bw(assert(unknown_before_66.is_some() == (ver < SAVE_66)))]
     pub unknown_before_66: Option<i32>,
     /// game: `recyclable`
     /// read at 0x14112fdfb
@@ -283,9 +285,11 @@ pub struct OwnRgeMasterStaticObject {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
+#[bw(import(ver: u32))]
 pub struct OwnRgeMasterAnimatedObject {
     /// read by 0x14112c560
     #[br(args(ver))]
+    #[bw(args(ver))]
     pub own_rge_master_static_object: OwnRgeMasterStaticObject,
     /// game: `mMaxSpeed`
     /// read at 0x1410a9261
@@ -297,9 +301,11 @@ pub struct OwnRgeMasterAnimatedObject {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
+#[bw(import(ver: u32))]
 pub struct OwnRgeMasterMovingObject {
     /// read by 0x1410a9070
     #[br(args(ver))]
+    #[bw(args(ver))]
     pub own_rge_master_animated_object: OwnRgeMasterAnimatedObject,
     /// game: `temp_move_sprite`
     /// read at 0x1410e3d03
@@ -350,9 +356,11 @@ pub struct OwnRgeMasterMovingObject {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
+#[bw(import(ver: u32))]
 pub struct OwnRgeMasterActionObject {
     /// read by 0x1410e3b00
     #[br(args(ver))]
+    #[bw(args(ver))]
     pub own_rge_master_moving_object: OwnRgeMasterMovingObject,
     /// game: `default_task`
     /// read at 0x1410a16e2
@@ -392,6 +400,7 @@ pub struct OwnRgeMasterActionObject {
     pub run_pattern: u8,
     /// read by 0x1411a8f80; named by the save's write in the same place (0x14109ff30)
     #[br(args(ver))]
+    #[bw(args(ver))]
     pub tasks: TaskList,
 }
 
@@ -400,9 +409,11 @@ pub struct OwnRgeMasterActionObject {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
+#[bw(import(ver: u32))]
 pub struct OwnRgeMasterCombatObject {
     /// read by 0x1410a14e0
     #[br(args(ver))]
+    #[bw(args(ver))]
     pub own_rge_master_action_object: OwnRgeMasterActionObject,
     /// game: `base_armor`
     /// read at 0x1410c52c5
@@ -495,10 +506,12 @@ pub struct OwnRgeMasterCombatObject {
     /// read at 0x1410c7fdb
     /// Not in 63 (as in RgeMasterCombatObject; placement assumed).
     #[br(if(ver >= SAVE_64))]
+    #[bw(assert(friendly_fire_damage.is_some() == (ver >= SAVE_64)))]
     pub friendly_fire_damage: Option<f32>,
     /// game: `mInterruptFrame`
     /// read at 0x1410c814f
     #[br(if(ver >= SAVE_64))]
+    #[bw(assert(interrupt_frame.is_some() == (ver >= SAVE_64)))]
     pub interrupt_frame: Option<i16>,
     /// game: `mGarrisonFirepower`
     /// read at 0x1410c828b
@@ -506,6 +519,7 @@ pub struct OwnRgeMasterCombatObject {
     /// game: `temp_fight_sprite`
     /// read at 0x1410c83d9
     #[br(if(ver >= SAVE_64))]
+    #[bw(assert(temp_fight_sprite_2.is_some() == (ver >= SAVE_64)))]
     pub temp_fight_sprite_2: Option<i16>,
 }
 
@@ -514,9 +528,11 @@ pub struct OwnRgeMasterCombatObject {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
+#[bw(import(ver: u32))]
 pub struct OwnRgeMasterMissileObject {
     /// read by 0x1410c50b0
     #[br(args(ver))]
+    #[bw(args(ver))]
     pub own_rge_master_combat_object: OwnRgeMasterCombatObject,
     /// game: `missile_type`
     /// read at 0x1410d696c
@@ -561,9 +577,11 @@ pub struct OwnTribeMasterCombatObjectEntry1 {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
+#[bw(import(ver: u32))]
 pub struct OwnTribeMasterCombatObject {
     /// read by 0x1410c50b0
     #[br(args(ver))]
+    #[bw(args(ver))]
     pub own_rge_master_combat_object: OwnRgeMasterCombatObject,
     /// game: `(build_inventory[index])`
     /// read at 0x14126b051
@@ -577,10 +595,12 @@ pub struct OwnTribeMasterCombatObject {
     /// game: `trainLocation`
     /// a loop of 4 reads; named by the save's write in the same place (0x141267460)
     #[br(if(ver >= SAVE_66), count = num_train_locations.unwrap_or(0).max(0) as usize)]
+    #[bw(assert(train_location.is_some() == (ver >= SAVE_66)))]
     pub train_location: Option<Vec<OwnTribeMasterCombatObjectEntry1>>,
     /// Before 66, 5 bytes in place of the train location list (00 00 ff ff 00 in the corpus: like one entry without a hotkey).
     #[br(if(ver < SAVE_66))]
     #[serde(skip_serializing)]
+    #[bw(assert(unknown_before_66.is_some() == (ver < SAVE_66)))]
     pub unknown_before_66: Option<[u8; 5]>,
     /// game: `regeneration_rate`
     /// read at 0x14126c3ac
@@ -610,6 +630,7 @@ pub struct OwnTribeMasterCombatObject {
     /// read at 0x14126cfd0
     /// Not in 63 (one of the -1 sprite ids is missing; this one assumed).
     #[br(if(ver >= SAVE_64))]
+    #[bw(assert(temp_sprite_id_5.is_some() == (ver >= SAVE_64)))]
     pub temp_sprite_id_5: Option<i16>,
     /// game: `mMaxCharge`
     /// read at 0x14126d14f
@@ -705,9 +726,11 @@ pub struct OwnTribeMasterBuildingObjectEntry1 {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
+#[bw(import(ver: u32))]
 pub struct OwnTribeMasterBuildingObject {
     /// read by 0x14126ae20
     #[br(args(ver))]
+    #[bw(args(ver))]
     pub own_tribe_master_combat_object: OwnTribeMasterCombatObject,
     /// game: `sprite_num`
     /// read at 0x141240930

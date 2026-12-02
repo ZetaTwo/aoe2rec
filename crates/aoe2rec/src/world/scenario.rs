@@ -201,6 +201,7 @@ impl Default for BaseScenarioEntry1 {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
+#[bw(import(ver: u32))]
 pub struct BaseScenarioEntry2 {
     /// game: `&mPlayerActiveArray[i]`
     /// read at 0x140ca758f
@@ -212,15 +213,19 @@ pub struct BaseScenarioEntry2 {
     /// helper 0x140932010
     /// Before 66.6 the civilization is a u32 (`0x00010001` in the corpus).
     #[br(if(ver < SAVE_66_6))]
+    #[bw(assert(player_civilization_old.is_some() == (ver < SAVE_66_6)))]
     pub player_civilization_old: Option<u32>,
     #[br(if(ver >= SAVE_66_6))]
+    #[bw(assert(player_civilization.is_some() == (ver >= SAVE_66_6)))]
     pub player_civilization: Option<SigString>,
     /// game: `&mPlayerArchitecture[i]`
     /// helper 0x140932010
     /// Before 66.6 the architecture is a u32 (`0x00010001` in the corpus).
     #[br(if(ver < SAVE_66_6))]
+    #[bw(assert(player_architecture_old.is_some() == (ver < SAVE_66_6)))]
     pub player_architecture_old: Option<u32>,
     #[br(if(ver >= SAVE_66_6))]
+    #[bw(assert(player_architecture.is_some() == (ver >= SAVE_66_6)))]
     pub player_architecture: Option<SigString>,
     /// game: `&mPlayerPosture[i]`
     /// helper 0x140a91060
@@ -265,6 +270,7 @@ pub struct BaseScenarioEntry3 {
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
+#[bw(import(ver: u32))]
 pub struct BaseScenario {
     /// game: `&Version`
     /// the scenario's version (a float) the load gates on
@@ -287,6 +293,7 @@ pub struct BaseScenario {
     /// a loop of 5 reads; named by the words its entries' members share (`mPlayerActiveArray`, `mPlayerType`, `mPlayerCivilization`, `mPlayerArchitecture`, `mPlayerPosture`)
     #[br(count = max_players.max(0) as usize, args { inner: (ver,) })]
     #[bw(assert(player.len() == (*max_players).max(0) as usize))]
+    #[bw(args(ver))]
     pub player: Vec<BaseScenarioEntry2>,
     /// game: `mPlayerCivLockArray.data()`
     /// helper 0x140c68f90
@@ -524,10 +531,12 @@ pub struct TribeScenarioEntry6 {
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
+#[bw(import(ver: u32))]
 pub struct TribeScenario {
     /// unnamed in the binary
     /// read by 0x140ca6c50
     #[br(args(ver))]
+    #[bw(args(ver))]
     pub base_scenario: BaseScenario,
     /// a loop of 7 reads; named after the member its entries index (`player_info`)
     #[br(count = base_scenario.max_players as usize)]
@@ -590,6 +599,7 @@ pub struct TribeScenario {
     /// one per player, counted by num_disable_techs
     #[br(if(base_scenario.max_players != 0), parse_with = binrw::helpers::args_iter(num_disable_techs.iter().copied().map(|value| (value as i32,)).collect::<Vec<_>>()))]
     #[bw(assert(disabled_technology.as_ref().is_none_or(|d| d.len() == num_disable_techs.len() && d.iter().zip(num_disable_techs).all(|(d, &n)| d.disabled_technology.as_ref().map_or(0, Vec::len) == if 0 < n && n < 0x7fff { n as usize } else { 0 }))))]
+    #[bw(assert(disabled_technology.is_some() == (base_scenario.max_players != 0)))]
     pub disabled_technology: Option<Vec<DisabledTechnology>>,
     /// game: `num_disable_units.data()`
     /// helper 0x140c68f90
@@ -599,6 +609,7 @@ pub struct TribeScenario {
     /// one per player, counted by num_disable_units
     #[br(if(base_scenario.max_players != 0), parse_with = binrw::helpers::args_iter(num_disable_units.iter().copied().map(|value| (value as i32,)).collect::<Vec<_>>()))]
     #[bw(assert(disabled_unit.as_ref().is_none_or(|d| d.len() == num_disable_units.len() && d.iter().zip(num_disable_units).all(|(d, &n)| d.disabled_unit.as_ref().map_or(0, Vec::len) == if 0 < n && n < 0x7fff { n as usize } else { 0 }))))]
+    #[bw(assert(disabled_unit.is_some() == (base_scenario.max_players != 0)))]
     pub disabled_unit: Option<Vec<DisabledUnit>>,
     /// game: `num_disable_buildings.data()`
     /// helper 0x140c68f90
@@ -608,6 +619,7 @@ pub struct TribeScenario {
     /// one per player, counted by num_disable_buildings
     #[br(if(base_scenario.max_players != 0), parse_with = binrw::helpers::args_iter(num_disable_buildings.iter().copied().map(|value| (value as i32,)).collect::<Vec<_>>()))]
     #[bw(assert(disabled_building.as_ref().is_none_or(|d| d.len() == num_disable_buildings.len() && d.iter().zip(num_disable_buildings).all(|(d, &n)| d.disabled_building.as_ref().map_or(0, Vec::len) == if 0 < n && n < 0x7fff { n as usize } else { 0 }))))]
+    #[bw(assert(disabled_building.is_some() == (base_scenario.max_players != 0)))]
     pub disabled_building: Option<Vec<DisabledBuilding>>,
     /// game: `&ScenarioOptions`
     /// read by 0x140ce16a0, a routine of one read

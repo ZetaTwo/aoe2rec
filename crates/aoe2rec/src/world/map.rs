@@ -116,6 +116,7 @@ pub struct UnifiedVisibleMap {
     /// equal at game start, so perhaps visible and explored.
     #[br(if(!((map_height < 1) || (map_width < 1))), count = (map_width.max(0) as usize) * (map_height.max(0) as usize))]
     #[bw(assert(unified_visible_map.as_ref().is_none_or(|v| v.len() == ((*map_width).max(0) as usize) * ((*map_height).max(0) as usize))))]
+    #[bw(assert(unified_visible_map.is_some() == (!(((*map_height) < 1) || ((*map_width) < 1)))))]
     pub unified_visible_map: Option<Vec<[u32; 2]>>,
 }
 
