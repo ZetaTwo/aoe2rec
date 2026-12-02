@@ -41,7 +41,7 @@ pub struct OwnRgeMasterStaticObjectEntry2 {
 
 /// Read by `FUN_14112c560` of the build.
 #[binrw]
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct OwnRgeMasterStaticObject {
@@ -234,8 +234,7 @@ pub struct OwnRgeMasterStaticObject {
     #[br(args(ver))]
     pub override_description: OverrideDescription,
     /// a loop of 3 reads; named by the words its entries' members share (`attribute_type_held`, `attribute_amount_held`, `attribute_flag`)
-    #[br(count = 3)]
-    pub attribute: Vec<OwnRgeMasterStaticObjectEntry1>,
+    pub attribute: [OwnRgeMasterStaticObjectEntry1; 3],
     /// game: `damageSpriteNum`
     /// read at 0x1411309a3
     pub damage_sprite_num: u8,
@@ -275,89 +274,6 @@ pub struct OwnRgeMasterStaticObject {
     /// game: `readTemp`
     /// read at 0x1411315fd
     pub read_temp_5: i16,
-}
-
-impl Default for OwnRgeMasterStaticObject {
-    fn default() -> Self {
-        Self {
-            read_temp: Default::default(),
-            string_id: Default::default(),
-            string_id2: Default::default(),
-            read_temp_2: Default::default(),
-            sprite_num: Default::default(),
-            sprite_num2: Default::default(),
-            death_sprite_num: Default::default(),
-            undead_sprite_num: Default::default(),
-            undead_flag: Default::default(),
-            read_temp_3: Default::default(),
-            los: Default::default(),
-            obj_max: Default::default(),
-            radius_x: Default::default(),
-            radius_y: Default::default(),
-            radius_z: Default::default(),
-            created_sound_num: Default::default(),
-            damage_sound_num: Default::default(),
-            death_spawn_obj_id: Default::default(),
-            death_spawn_obj_id2: Default::default(),
-            sort_number: Default::default(),
-            can_be_built_on: Default::default(),
-            button_pict: Default::default(),
-            hide_in_scenario_editor: Default::default(),
-            portrait_pict: Default::default(),
-            available: Default::default(),
-            disabled: Default::default(),
-            tile_req1: Default::default(),
-            tile_req2: Default::default(),
-            center_tile_req1: Default::default(),
-            center_tile_req2: Default::default(),
-            construction_radius_x: Default::default(),
-            construction_radius_y: Default::default(),
-            elevation_flag: Default::default(),
-            fog_flag: Default::default(),
-            terrain_restriction_mask_id: Default::default(),
-            movement_kind: Default::default(),
-            attribute_max_amount: Default::default(),
-            attribute_rot: Default::default(),
-            area_effect_object_level: Default::default(),
-            combat_level: Default::default(),
-            select_level: Default::default(),
-            map_draw_level: Default::default(),
-            unit_level: Default::default(),
-            multiple_attribute_mod: Default::default(),
-            map_color: Default::default(),
-            string_id_2: Default::default(),
-            help_page_id: Default::default(),
-            unknown_before_66: Default::default(),
-            recyclable: Default::default(),
-            track_as_resource: Default::default(),
-            create_doppleganger_on_death: Default::default(),
-            resource_group: Default::default(),
-            occlusion_flag: Default::default(),
-            obstruction_kind: Default::default(),
-            obstruction_class: Default::default(),
-            object_flags: Default::default(),
-            draw_flag: Default::default(),
-            draw_color: Default::default(),
-            outline_radius_x: Default::default(),
-            outline_radius_y: Default::default(),
-            outline_radius_z: Default::default(),
-            override_description: Default::default(),
-            attribute: vec![Default::default(); 3],
-            damage_sprite_num: Default::default(),
-            damage_sprite: Default::default(),
-            selected_sound_num: Default::default(),
-            death_sound_num: Default::default(),
-            created_sound_event_event_id: Default::default(),
-            damage_sound_event_event_id: Default::default(),
-            selected_sound_event_event_id: Default::default(),
-            death_sound_event_event_id: Default::default(),
-            attack_reaction: Default::default(),
-            convert_terrain_flag: Default::default(),
-            name: Default::default(),
-            read_temp_4: Default::default(),
-            read_temp_5: Default::default(),
-        }
-    }
 }
 
 /// Read by `FUN_1410a9070` of the build.
@@ -634,7 +550,7 @@ pub struct OwnTribeMasterCombatObjectEntry1 {
 
 /// Read by `FUN_14126ae20` of the build.
 #[binrw]
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct OwnTribeMasterCombatObject {
@@ -643,8 +559,7 @@ pub struct OwnTribeMasterCombatObject {
     pub own_rge_master_combat_object: OwnRgeMasterCombatObject,
     /// game: `(build_inventory[index])`
     /// read at 0x14126b051
-    #[br(count = 3)]
-    pub build_inventory: Vec<[u8; 6]>,
+    pub build_inventory: [[u8; 6]; 3],
     /// game: `num_train_locations`
     /// read at 0x14126b345
     /// Before 66 there is no train location list (see unknown_before_66).
@@ -761,51 +676,6 @@ pub struct OwnTribeMasterCombatObject {
     pub orig_pierce_armor: i16,
 }
 
-impl Default for OwnTribeMasterCombatObject {
-    fn default() -> Self {
-        Self {
-            own_rge_master_combat_object: Default::default(),
-            build_inventory: vec![Default::default(); 3],
-            num_train_locations: Default::default(),
-            train_location: Default::default(),
-            unknown_before_66: Default::default(),
-            regeneration_rate: Default::default(),
-            spacing_modifier: Default::default(),
-            formation_category: Default::default(),
-            hero_flag: Default::default(),
-            temp_sprite_id: Default::default(),
-            temp_sprite_id_2: Default::default(),
-            temp_sprite_id_3: Default::default(),
-            temp_sprite_id_4: Default::default(),
-            temp_sprite_id_5: Default::default(),
-            max_charge: Default::default(),
-            recharge_rate: Default::default(),
-            charge_event: Default::default(),
-            charge_kind: Default::default(),
-            charge_target: Default::default(),
-            charge_projectile_unit: Default::default(),
-            attack_priority: Default::default(),
-            invulnerability_level: Default::default(),
-            button_icon_id: Default::default(),
-            button_short_tooltip_id: Default::default(),
-            button_extended_tooltip_id: Default::default(),
-            button_hotkey_action: Default::default(),
-            min_conversion_time_adj: Default::default(),
-            max_conversion_time_adj: Default::default(),
-            conversion_chance_adj: Default::default(),
-            volley_fire_amount: Default::default(),
-            max_attacks_in_volley: Default::default(),
-            volley_xspread: Default::default(),
-            volley_yspread: Default::default(),
-            volley_start_spread_adjustment: Default::default(),
-            volley_missile_id: Default::default(),
-            temp_sprite_id_6: Default::default(),
-            special_attack_flag: Default::default(),
-            orig_pierce_armor: Default::default(),
-        }
-    }
-}
-
 #[binrw]
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
@@ -823,7 +693,7 @@ pub struct OwnTribeMasterBuildingObjectEntry1 {
 
 /// Read by `FUN_141240660` of the build.
 #[binrw]
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct OwnTribeMasterBuildingObject {
@@ -873,8 +743,7 @@ pub struct OwnTribeMasterBuildingObject {
     /// read at 0x141241e5f
     pub can_burn: u8,
     /// a loop of 3 reads; named by the words its entries' members share (`linked_id`, `linked_x`, `linked_y`)
-    #[br(count = 4)]
-    pub linked: Vec<OwnTribeMasterBuildingObjectEntry1>,
+    pub linked: [OwnTribeMasterBuildingObjectEntry1; 4],
     /// game: `construction_id`
     /// read at 0x1412421f1
     pub construction_id: i16,
@@ -907,40 +776,5 @@ pub struct OwnTribeMasterBuildingObject {
     pub salvage_id: i16,
     /// game: `pillage_attr[i]`
     /// read at 0x141242ff0
-    #[br(count = 6)]
-    pub pillage_attr: Vec<u8>,
-}
-
-impl Default for OwnTribeMasterBuildingObject {
-    fn default() -> Self {
-        Self {
-            own_tribe_master_combat_object: Default::default(),
-            sprite_num: Default::default(),
-            snow_sprite_num: Default::default(),
-            destruction_sprite_num: Default::default(),
-            destruction_rubble_sprite_num: Default::default(),
-            researching_sprite_num: Default::default(),
-            research_completed_sprite_num: Default::default(),
-            building_connect_flag: Default::default(),
-            building_facet: Default::default(),
-            build_and_go_away: Default::default(),
-            on_build_make_obj: Default::default(),
-            on_build_make_tile: Default::default(),
-            on_build_make_overlay: Default::default(),
-            on_build_make_tech: Default::default(),
-            can_burn: Default::default(),
-            linked: vec![Default::default(); 4],
-            construction_id: Default::default(),
-            open_close_id: Default::default(),
-            open_close_sound_num: Default::default(),
-            sound_num: Default::default(),
-            open_close_sound_event_event_id: Default::default(),
-            construction_sound_event_event_id: Default::default(),
-            garrison_units: Default::default(),
-            garrison_heal_rate: Default::default(),
-            garrison_repair_rate: Default::default(),
-            salvage_id: Default::default(),
-            pillage_attr: vec![Default::default(); 6],
-        }
-    }
+    pub pillage_attr: [u8; 6],
 }

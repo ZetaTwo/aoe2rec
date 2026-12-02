@@ -20,7 +20,7 @@ use uuid::Uuid;
 
 use crate::commands::Resign;
 use crate::world::ai_expert::{AiExpertEngine, AiExpertState};
-use crate::world::{PlayerInfo, SaveGameFileHeader, SigString};
+use crate::world::{buffer_text, PlayerInfo, SaveGameFileHeader, SigString};
 use crate::{Leaderboard, Operation, END_OF_REPLAY_TYPE};
 
 #[cfg(feature = "js")]
@@ -354,10 +354,8 @@ impl MatchSummary {
         let teams = teams(&players);
         let (diplomacy, team_sizes) = diplomacy(&teams, players.len());
         let text = |s: &SigString| s.text().into_owned();
-        let game = &file_header.game_version;
-        let game_end = game.iter().position(|&b| b == 0).unwrap_or(game.len());
         Self {
-            game: String::from_utf8_lossy(&game[..game_end]).into_owned(),
+            game: buffer_text(&file_header.game_version).into_owned(),
             version_major: (ver >> 16) as u16,
             version_minor: ((ver & 0xffff) as f32 / 6553.6).round() as u16,
             build: file_header.game_build_number,

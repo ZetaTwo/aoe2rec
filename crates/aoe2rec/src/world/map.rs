@@ -12,6 +12,7 @@ pub struct ZoneMap {
     /// game: `numberTilesInZoneValue`
     /// read at 0x141410a47; named by the save's write in the same place (0x141413c80, write at 0x141413cf8)
     #[br(count = 512)]
+    #[bw(assert(number_tiles_in_zone_value.len() == 512))]
     pub number_tiles_in_zone_value: Vec<u32>,
     /// game: `zone_map`
     /// read at 0x141410c9e; named by the save's write in the same place (0x141413c80, write at 0x141413ee4)

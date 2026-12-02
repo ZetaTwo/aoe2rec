@@ -448,8 +448,8 @@ pub struct GameOptions {
     /// read by 0x140d073b0, a routine of one read
     pub raw_data_3: u32,
     /// a loop of 4 reads; named after the member its entries index (`mCustomMapPool`)
-    #[br(count = 10, args { inner: (ver,) })]
-    pub custom_map_pool: Vec<GameOptionsEntry1>,
+    #[br(args(ver))]
+    pub custom_map_pool: [GameOptionsEntry1; 10],
     /// game: `&mStandardMapPool`
     /// read by 0x1412dce30
     #[br(args(ver))]
@@ -535,8 +535,7 @@ pub struct GameOptions {
     pub other_players: u32,
     /// game: `&mMapFilters.asArray[i]`
     /// read by 0x1412dd820, a routine of one read
-    #[br(count = 8)]
-    pub map_filters_as_array: Vec<u8>,
+    pub map_filters_as_array: [u8; 8],
     /// game: `&mControllerOnlyScenario`
     /// read by 0x1412dd820, a routine of one read
     pub controller_only_scenario: u8,
@@ -645,7 +644,7 @@ impl Default for GameOptions {
             raw_data: Default::default(),
             raw_data_2: Default::default(),
             raw_data_3: Default::default(),
-            custom_map_pool: vec![Default::default(); 10],
+            custom_map_pool: Default::default(),
             standard_map_pool: Default::default(),
             capacity: Default::default(),
             custom_ai_files: Default::default(),
@@ -673,7 +672,7 @@ impl Default for GameOptions {
             random_map_seed: Default::default(),
             play_slideshows: Default::default(),
             other_players: Default::default(),
-            map_filters_as_array: vec![Default::default(); 8],
+            map_filters_as_array: Default::default(),
             controller_only_scenario: Default::default(),
             keyboard_and_mouse_only_scenario: Default::default(),
             game_was_saved: Default::default(),
@@ -723,8 +722,8 @@ impl Default for GameOptionsRead {
 pub struct SaveGameFileHeader {
     /// game: `&mGameVersion`
     /// read by 0x140edc460, a routine of one read
-    #[br(count = 8)]
-    pub game_version: Vec<u8>,
+    #[serde(serialize_with = "super::shapes::serialize_buffer_text")]
+    pub game_version: [u8; 8],
     /// game: `&oldSaveGameVersion`
     /// `&oldSaveGameVersion`, `SRead<float>`
     pub old_save_game_version: f32,
@@ -765,7 +764,7 @@ pub struct SaveGameFileHeader {
 impl Default for SaveGameFileHeader {
     fn default() -> Self {
         Self {
-            game_version: vec![Default::default(); 8],
+            game_version: Default::default(),
             old_save_game_version: -1.0,
             new_save_game_version: Default::default(),
             game_build_number: Default::default(),

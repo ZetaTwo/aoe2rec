@@ -182,6 +182,8 @@ pub struct BaseScenarioEntry1 {
     /// game: `playerName`
     /// helper 0x140938490
     #[br(count = 256)]
+    #[bw(assert(player_name.len() == 256))]
+    #[serde(serialize_with = "super::shapes::serialize_buffer_text")]
     pub player_name: Vec<u8>,
 }
 
@@ -501,7 +503,7 @@ pub struct TribeScenarioEntry6 {
 
 /// Read by `FUN_140ce4640` (`TribeScenario.cpp`) of the build.
 #[binrw]
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct TribeScenario {
@@ -580,8 +582,7 @@ pub struct TribeScenario {
     pub disabled_building: Option<Vec<DisabledBuilding>>,
     /// game: `&ScenarioOptions`
     /// read by 0x140ce16a0, a routine of one read
-    #[br(count = 3)]
-    pub scenario_options: Vec<u32>,
+    pub scenario_options: [u32; 3],
     /// game: `&mPlayerAge[i]`
     /// read by 0x140cccd30, a routine of one read
     #[br(count = base_scenario.max_players as usize)]
@@ -634,50 +635,4 @@ pub struct TribeScenario {
     /// game: `&mSecondaryGameModes`
     /// helper 0x140a91060
     pub secondary_game_modes: i32,
-}
-
-impl Default for TribeScenario {
-    fn default() -> Self {
-        Self {
-            base_scenario: Default::default(),
-            player_info: Default::default(),
-            checksum: Default::default(),
-            victory: Default::default(),
-            victory_all_flag: Default::default(),
-            mp_victory_kind: Default::default(),
-            victory_score: Default::default(),
-            victory_time: Default::default(),
-            opponent: Default::default(),
-            buffer: Default::default(),
-            checksum_2: Default::default(),
-            allied_victory: Default::default(),
-            teams_locked: Default::default(),
-            can_change_teams: Default::default(),
-            random_start_locations: Default::default(),
-            max_teams: Default::default(),
-            num_disable_techs: Default::default(),
-            disabled_technology: Default::default(),
-            num_disable_units: Default::default(),
-            disabled_unit: Default::default(),
-            num_disable_buildings: Default::default(),
-            disabled_building: Default::default(),
-            scenario_options: vec![Default::default(); 3],
-            player_age: Default::default(),
-            checksum_3: Default::default(),
-            view_x: Default::default(),
-            view_y: Default::default(),
-            map_kind_for_ai: Default::default(),
-            bases_priorities: Default::default(),
-            trigger_count: Default::default(),
-            water_def_kind: Default::default(),
-            color_correction_kind: Default::default(),
-            xs_filename: Default::default(),
-            collide_and_correcting: Default::default(),
-            villager_force_drop: Default::default(),
-            player_views: Default::default(),
-            block_humanity_team_change: Default::default(),
-            pop: Default::default(),
-            secondary_game_modes: Default::default(),
-        }
-    }
 }

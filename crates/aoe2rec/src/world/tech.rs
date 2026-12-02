@@ -42,7 +42,7 @@ pub struct TribePlayerTechEntry2 {
 }
 
 #[binrw]
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct TechPlayerTree {
@@ -51,8 +51,7 @@ pub struct TechPlayerTree {
     /// HD Tech_Player_Tree::state (int16, +4)
     pub state: i16,
     /// HD Tech_Player_Tree::cost_adj (int16 x 3, +6)
-    #[br(count = 3)]
-    pub cost_adj: Vec<i16>,
+    pub cost_adj: [i16; 3],
     /// game: `(tech_player_tree[index].mTimesResearched)`
     /// read at 0x1413c340b; named by the save's write in the same place (0x1413d1a60, write at 0x1413d1e88)
     pub tech_player_tree_times_researched: u16,
@@ -80,8 +79,7 @@ pub struct TechPlayerTree {
     /// read at 0x1413c3762; named by the save's write in the same place (0x1413d1a60, write at 0x1413d2184)
     pub tech_player_tree_pending_count: u16,
     /// a loop of 3 reads; named by the words its entries' members share (`mCostAmountOverride`, `mCostAttributeTypeOverride`, `mCostAttributeUsedOverride`)
-    #[br(count = 3)]
-    pub cost_override: Vec<TribePlayerTechEntry1>,
+    pub cost_override: [TribePlayerTechEntry1; 3],
     /// game: `(tech_player_tree[index].mIconOverride)`
     /// read at 0x1413c39d6; named by the save's write in the same place (0x1413d1a60, write at 0x1413d23fd)
     pub tech_player_tree_icon_override: u16,
@@ -109,33 +107,6 @@ pub struct TechPlayerTree {
     /// read at 0x1413c3ff5; named by the save's write in the same place (0x1413d1a60, write at 0x1413d293e)
     #[br(if(ver >= SAVE_66))]
     pub tech_player_tree_research_building_master_id: Option<u16>,
-}
-
-impl Default for TechPlayerTree {
-    fn default() -> Self {
-        Self {
-            research_done: Default::default(),
-            state: Default::default(),
-            cost_adj: vec![Default::default(); 3],
-            tech_player_tree_times_researched: Default::default(),
-            unknown_before_66: Default::default(),
-            tech_player_tree_allow_multiple_research: Default::default(),
-            name_override: Default::default(),
-            description_override: Default::default(),
-            unknown_68_9: Default::default(),
-            tech_player_tree_stack_tech: Default::default(),
-            tech_player_tree_research_cap: Default::default(),
-            tech_player_tree_pending_count: Default::default(),
-            cost_override: vec![Default::default(); 3],
-            tech_player_tree_icon_override: Default::default(),
-            tech_player_tree_hotkey_override: Default::default(),
-            tech_player_tree_enabled_tech: Default::default(),
-            tech_player_tree_effect_override: Default::default(),
-            num_locations: Default::default(),
-            location: Default::default(),
-            tech_player_tree_research_building_master_id: Default::default(),
-        }
-    }
 }
 
 /// Read by `FUN_1413c2a40` of the build.
@@ -191,12 +162,10 @@ pub struct TechTreeEntry1 {
     pub tech_tree_ages_num_building_levels: u8,
     /// game: `(mTech_tree_ages[cntr1].bld_per_zone)`
     /// read at 0x1413ea925; named by the save's write in the same place (0x1413f15e0, write at 0x1413f247e)
-    #[br(count = 10)]
-    pub tech_tree_ages_bld_per_zone: Vec<u8>,
+    pub tech_tree_ages_bld_per_zone: [u8; 10],
     /// game: `(mTech_tree_ages[cntr1].grp_len_per_zone)`
     /// read at 0x1413ea997; named by the save's write in the same place (0x1413f15e0, write at 0x1413f24ec)
-    #[br(count = 10)]
-    pub tech_tree_ages_grp_len_per_zone: Vec<u8>,
+    pub tech_tree_ages_grp_len_per_zone: [u8; 10],
     /// game: `(mTech_tree_ages[cntr1].max_age_len)`
     /// read at 0x1413eaa0a
     pub tech_tree_ages_max_age_len: u8,
@@ -218,8 +187,8 @@ impl Default for TechTreeEntry1 {
             tech_tree_ages_dependent_tech_ids: Default::default(),
             tech_tree_ages_age_preregs: [Default::default(); 84],
             tech_tree_ages_num_building_levels: Default::default(),
-            tech_tree_ages_bld_per_zone: vec![Default::default(); 10],
-            tech_tree_ages_grp_len_per_zone: vec![Default::default(); 10],
+            tech_tree_ages_bld_per_zone: Default::default(),
+            tech_tree_ages_grp_len_per_zone: Default::default(),
             tech_tree_ages_max_age_len: Default::default(),
             tech_tree_ages_node_kind: Default::default(),
         }

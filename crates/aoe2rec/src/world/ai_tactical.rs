@@ -218,6 +218,7 @@ pub struct TribeTacticalAiState {
     pub unnamed_0x2168: u32,
     /// 250 records of 0x18 bytes at +0x9f4 (`lVar13 * 0x18`; the oracle reads 6000 bytes)
     #[br(count = 6000)]
+    #[bw(assert(records.len() == 6000))]
     pub records: Vec<u8>,
     #[serde(skip_serializing)]
     pub unknown_before_unnamed_at_0x140bb2042: [u8; 2],
@@ -325,24 +326,19 @@ pub struct TribeTacticalAiState {
     pub unknown_before_unnamed_at_0x140bb34b4: [u8; 2],
     /// unnamed in the binary
     /// read into (longlong)param_1+((longlong)iVar29+0xab2)*4
-    #[br(count = 4)]
-    pub unnamed_at_0x140bb34b4: Vec<u32>,
+    pub unnamed_at_0x140bb34b4: [u32; 4],
     /// unnamed in the binary
     /// read into (longlong)param_1+((longlong)iVar29+0xab6)*4
-    #[br(count = 4)]
-    pub unnamed_at_0x140bb3554: Vec<u32>,
+    pub unnamed_at_0x140bb3554: [u32; 4],
     /// unnamed in the binary
     /// read into (longlong)param_1+((longlong)iVar29+0xaae)*4
-    #[br(count = 4)]
-    pub unnamed_at_0x140bb35f4: Vec<u32>,
+    pub unnamed_at_0x140bb35f4: [u32; 4],
     /// unnamed in the binary
     /// read into (longlong)param_1+((longlong)iVar29+0xabc)*4
-    #[br(count = 4)]
-    pub unnamed_at_0x140bb3734: Vec<u32>,
+    pub unnamed_at_0x140bb3734: [u32; 4],
     /// unnamed in the binary
     /// read into (longlong)param_1+((longlong)iVar29+0xac0)*4
-    #[br(count = 4)]
-    pub unnamed_at_0x140bb37d4: Vec<u32>,
+    pub unnamed_at_0x140bb37d4: [u32; 4],
     #[serde(skip_serializing)]
     pub unknown_before_unnamed_0x2990: [u8; 2],
     /// unnamed in the binary
@@ -546,11 +542,11 @@ impl Default for TribeTacticalAiState {
             unnamed_at_0x140bb32ac: Default::default(),
             unnamed_at_0x140bb33ca: Default::default(),
             unknown_before_unnamed_at_0x140bb34b4: *b"\xa0\x0a",
-            unnamed_at_0x140bb34b4: vec![Default::default(); 4],
-            unnamed_at_0x140bb3554: vec![Default::default(); 4],
-            unnamed_at_0x140bb35f4: vec![Default::default(); 4],
-            unnamed_at_0x140bb3734: vec![Default::default(); 4],
-            unnamed_at_0x140bb37d4: vec![Default::default(); 4],
+            unnamed_at_0x140bb34b4: Default::default(),
+            unnamed_at_0x140bb3554: Default::default(),
+            unnamed_at_0x140bb35f4: Default::default(),
+            unnamed_at_0x140bb3734: Default::default(),
+            unnamed_at_0x140bb37d4: Default::default(),
             unknown_before_unnamed_0x2990: *b"\xa0\x0a",
             unnamed_0x2990: Default::default(),
             count_2994: Default::default(),

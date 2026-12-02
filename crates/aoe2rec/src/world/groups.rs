@@ -19,7 +19,7 @@ pub struct CommandsEntry1 {
 
 /// Read by `FUN_140e6baf0` (`command.cpp`) of the build.
 #[binrw]
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct Commands {
@@ -34,19 +34,7 @@ pub struct Commands {
     #[br(count = com_unit_count.max(0) as usize)]
     pub dummy: Vec<i32>,
     /// a loop of 2 reads; one entry per player slot (`while (local_210 < 9)`): the units each player last commanded
-    #[br(count = 9)]
-    pub per_player: Vec<CommandsEntry1>,
-}
-
-impl Default for Commands {
-    fn default() -> Self {
-        Self {
-            com_unit_count: Default::default(),
-            sent_commanded_valid: Default::default(),
-            dummy: Default::default(),
-            per_player: vec![Default::default(); 9],
-        }
-    }
+    pub per_player: [CommandsEntry1; 9],
 }
 
 /// Read by `FUN_141046660` of the build.

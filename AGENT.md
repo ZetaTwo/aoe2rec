@@ -405,17 +405,13 @@ can even apply to them is open, and the use is being discussed with genie's auth
   `unknown3` (38, 2, 2, 1), once (120, 2, 2, 1) in 190 bench recs).
 - Make the model unable to write a broken file (proposal, 2026-12-02). Writing back what
   was read is exact, but a `Save` built or edited in code can disagree with its own counts:
-  - 47 world-layout fields are `Vec`s read with a fixed `count = N` (genie's way). Up to 32
-    (38 fields): make them `[T; N]` (binrw passes `args` to each element; update the
-    `Default` entries and the 010 template). Above 32 (9 fields, 50 to 9000): serde and
-    `Default` stop at 32 and `[u32; 9000]` is 36 KB built on the stack while reading, so keep
-    the `Vec` with `#[bw(assert(field.len() == N))]`. `genie_diff.py` then needs to accept
-    "genie's fixed-count `Vec`, our array" as a known kind. The 9: three 9000-element AI tables
-    (`TribeBuildAiModule` ×2, `TribeInformationAiState`), `TribeTacticalAiState.records`
-    (6000 bytes), `ZoneMap.number_tiles_in_zone_value` (512), `TriggerSystem.variables`
-    (256), `BaseScenarioEntry1.player_name` (256 bytes), `AiExpertStateEntry1.table_b870`
-    (256), `Unnamed140b0ce60Entry1.trigger_time` (50). `player_name` is a fixed 256-byte
-    text buffer, serialized now as 256 numbers: give it a text form like the strings.
+  - Done (2026-12-02): fixed counts (`count = N`, 52 world-layout fields). Up to 32 they
+    are arrays `[T; N]` (40; serde and `Default` stop at 32, and longer arrays would be built
+    on the stack while reading); a gated one is `Option<[T; N]>`, so nothing is written
+    where the version has none (`sound_event_event_id`). The 12 longer ones stay `Vec`s with
+    `#[bw(assert(field.len() == N))]`. `genie_diff.py` counts both as known kinds. The fixed
+    text buffers `player_name` (256) and `game_version` (8) serialize as the text before the
+    first NUL (`buffer_text`).
   - Counts read from a field (`count = num_x`): use `#[br(temp)]` +
     `#[bw(try_calc = ...)]` for the count wherever the count field does nothing else, as
     the operations and `LenString*` already do, so it is computed from the `Vec` on write.

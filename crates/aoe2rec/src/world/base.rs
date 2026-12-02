@@ -35,7 +35,7 @@ pub struct BaseWorldEntry1 {
 
 /// Read by `FUN_141537e30` (`BaseWorld.cpp`) of the build.
 #[binrw]
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, build: u32))]
 pub struct BaseWorld {
@@ -141,12 +141,10 @@ pub struct BaseWorld {
     /// read at 0x14153bf7c
     pub alliance_locked: i32,
     /// a loop of 4 reads; one entry per player slot (`worldPlayerIndex`, `humanity`, `playerName` for i < 9)
-    #[br(count = 9)]
-    pub per_player: Vec<BaseWorldEntry1>,
+    pub per_player: [BaseWorldEntry1; 9],
     /// game: `is_resigned`
     /// read at 0x14153c4e7
-    #[br(count = 9)]
-    pub is_resigned: Vec<u32>,
+    pub is_resigned: [u32; 9],
     /// game: `&num_players`
     /// read by 0x141507830, a routine of one read
     pub num_players_2: i32,
@@ -209,67 +207,6 @@ pub struct BaseWorld {
     /// game: `&fadeIntervalStart`
     /// helper 0x140a91160
     pub fade_interval_start: f32,
-}
-
-impl Default for BaseWorld {
-    fn default() -> Self {
-        Self {
-            old_time: Default::default(),
-            world_time: Default::default(),
-            old_world_time: Default::default(),
-            world_time_delta: Default::default(),
-            world_time_delta_seconds: Default::default(),
-            timer: Default::default(),
-            game_speed: Default::default(),
-            temp_pause: Default::default(),
-            next_object_id: Default::default(),
-            next_reusable_object_id: Default::default(),
-            currand: Default::default(),
-            current_frame_random_seed: Default::default(),
-            local_player_index: Default::default(),
-            num_players: Default::default(),
-            temp_byte: Default::default(),
-            temp_byte_2: Default::default(),
-            temp_game_state: Default::default(),
-            campaign_index: Default::default(),
-            campaign_player_index: Default::default(),
-            campaign_scenario_index: Default::default(),
-            campaign_section: Default::default(),
-            campaign_sub_index: Default::default(),
-            scenario_sub_index: Default::default(),
-            player_turn: Default::default(),
-            player_time_delta: Default::default(),
-            map: Default::default(),
-            particle_system: Default::default(),
-            exe_id: Default::default(),
-            players: Default::default(),
-            victory_conditions: Default::default(),
-            tribe_scenario: Default::default(),
-            difficulty: Default::default(),
-            alliance_locked: Default::default(),
-            per_player: vec![Default::default(); 9],
-            is_resigned: vec![Default::default(); 9],
-            num_players_2: Default::default(),
-            player_game_version: Default::default(),
-            battle_royale_position: Default::default(),
-            battle_royale_commander: Default::default(),
-            battle_royale_team_rank_applied_number: Default::default(),
-            battle_royale_team_rank_applied: Default::default(),
-            commands: Default::default(),
-            temp_path_count: Default::default(),
-            path: Default::default(),
-            unit_groups: Default::default(),
-            color_correction_kind: Default::default(),
-            game_get_is_unit_deletion_allowed: Default::default(),
-            trigger_count: Default::default(),
-            trigger_id: Default::default(),
-            signal_count: Default::default(),
-            multiplayer_ai_trigger_signals: Default::default(),
-            target_color_correction: Default::default(),
-            color_correction_fade_interval: Default::default(),
-            fade_interval_start: Default::default(),
-        }
-    }
 }
 
 #[binrw]
@@ -352,7 +289,7 @@ pub struct WorldEntry3 {
 
 /// Read by `FUN_1415d0440` (`World.cpp`) of the build.
 #[binrw]
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, build: u32))]
 pub struct World {
@@ -528,8 +465,7 @@ pub struct World {
     pub scripted_rms_system: Option<Box<BxsRuntime>>,
     /// game: `&playerTeams[i]`
     /// read by 0x141310780, a routine of one read
-    #[br(count = 8)]
-    pub player_teams: Vec<u8>,
+    pub player_teams: [u8; 8],
     /// game: `vis_set`
     /// read at 0x1415d43a1
     pub vis_set: i32,
@@ -574,8 +510,7 @@ pub struct World {
     pub use_feature_flags: u8,
     /// game: `mCountDownClock`
     /// a loop of 9 reads; named by the save's write in the same place (0x1415e25e0)
-    #[br(count = 10)]
-    pub count_down_clock: Vec<WorldEntry2>,
+    pub count_down_clock: [WorldEntry2; 10],
     /// game: `tradeObjects`
     /// read at 0x1415d585f
     pub trade_objects: i32,
@@ -597,89 +532,4 @@ pub struct World {
     /// From 67 a byte follows the water definition index at the end of the world (0 in the corpus).
     #[br(if(ver >= SAVE_67))]
     pub unknown_67: Option<u8>,
-}
-
-impl Default for World {
-    fn default() -> Self {
-        Self {
-            load_ai_rules: Default::default(),
-            ai_scripts: Default::default(),
-            ai_state: Default::default(),
-            base_world: Default::default(),
-            victory_kind: Default::default(),
-            artifact_count: Default::default(),
-            ruin_count: Default::default(),
-            countdown_victory: Default::default(),
-            countdown_clock: Default::default(),
-            world_score_display_on: Default::default(),
-            world_time_display_on: Default::default(),
-            world_research_display_on: Default::default(),
-            controlling_computer_player: Default::default(),
-            world_start_default_price: Default::default(),
-            world_min_price: Default::default(),
-            world_max_price: Default::default(),
-            world_price_delta: Default::default(),
-            world_wood_price: Default::default(),
-            world_food_price: Default::default(),
-            world_stone_price: Default::default(),
-            world_ore_price: Default::default(),
-            wood_price_delta: Default::default(),
-            old_wood_price_adj: Default::default(),
-            stone_price_delta: Default::default(),
-            old_stone_price_adj: Default::default(),
-            food_price_delta: Default::default(),
-            old_food_price_adj: Default::default(),
-            ore_price_delta: Default::default(),
-            old_ore_price_adj: Default::default(),
-            last_trade_update_time: Default::default(),
-            world_wood_inven: Default::default(),
-            world_food_inven: Default::default(),
-            world_stone_inven: Default::default(),
-            world_ore_inven: Default::default(),
-            temp_flag: Default::default(),
-            temp_flag_2: Default::default(),
-            relic_hun_bonus: Default::default(),
-            relicwarned500years: Default::default(),
-            relicwarned1000years: Default::default(),
-            timedwarned500years: Default::default(),
-            timedwarned1000years: Default::default(),
-            ruinwarned500years: Default::default(),
-            ruinwarned1000years: Default::default(),
-            global_ruin_countdown_clock: Default::default(),
-            captured_first_castle: Default::default(),
-            guard_state_id_kind: Default::default(),
-            guard_state_resource: Default::default(),
-            guard_state_delta: Default::default(),
-            guard_state_flags: Default::default(),
-            trigger_system_result: Default::default(),
-            is_xs_enabled: Default::default(),
-            scripted_trigger_system: Default::default(),
-            size: Default::default(),
-            rms_module_filenames: Default::default(),
-            is_rmsxs_enabled: Default::default(),
-            scripted_rms_system: Default::default(),
-            player_teams: vec![Default::default(); 8],
-            vis_set: Default::default(),
-            fog_set: Default::default(),
-            map_size: Default::default(),
-            pop_limit: Default::default(),
-            game_kind: Default::default(),
-            teams_locked: Default::default(),
-            gb_force_nomad_treaty: Default::default(),
-            treaty_length: Default::default(),
-            cheat_codes_used: Default::default(),
-            forbidden_cheat_used: Default::default(),
-            number_of_chats: Default::default(),
-            chats: Default::default(),
-            saved_seed: Default::default(),
-            use_feature_flags: Default::default(),
-            count_down_clock: vec![Default::default(); 10],
-            trade_objects: Default::default(),
-            trading_object_ids: Default::default(),
-            tutorial_prompt_count: Default::default(),
-            tutorial_prompt: Default::default(),
-            water_def_index: Default::default(),
-            unknown_67: Default::default(),
-        }
-    }
 }

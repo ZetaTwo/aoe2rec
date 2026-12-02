@@ -619,7 +619,7 @@ pub struct TribeCombatObjectEntry1 {
 
 /// Read by `FUN_14121ec90` of the build.
 #[binrw]
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32, num_players: usize))]
 pub struct TribeCombatObject {
@@ -634,8 +634,7 @@ pub struct TribeCombatObject {
     pub using_special_attack_animation: u8,
     /// game: `attr_amt[i]`
     /// read at 0x14121fcbd
-    #[br(count = 6)]
-    pub attr_amt: Vec<i16>,
+    pub attr_amt: [i16; 6],
     /// game: `decay_timer`
     /// read at 0x14122009c
     pub decay_timer: i16,
@@ -799,68 +798,6 @@ pub struct TribeCombatObject {
     pub unknown_68: Option<u8>,
 }
 
-impl Default for TribeCombatObject {
-    fn default() -> Self {
-        Self {
-            rge_combat_object: Default::default(),
-            next_volley: Default::default(),
-            using_special_attack_animation: Default::default(),
-            attr_amt: vec![Default::default(); 6],
-            decay_timer: Default::default(),
-            raider_build_countdown: Default::default(),
-            locked_down_count: Default::default(),
-            inside_garrison_count: Default::default(),
-            need_unit_ai: Default::default(),
-            unit_ai_module: Default::default(),
-            tribe_elephant_unit_ai_module: Default::default(),
-            tribe_tower_unit_ai_module: Default::default(),
-            tribe_building_unit_ai_module: Default::default(),
-            unit_ai_module_2: Default::default(),
-            town_bell_flag: Default::default(),
-            back_to_work1_town_bell_target_id: Default::default(),
-            back_to_work1_town_bell_target_x: Default::default(),
-            back_to_work1_town_bell_target_y: Default::default(),
-            back_to_work1_town_bell_target_id2: Default::default(),
-            back_to_work1_town_bell_target_kind: Default::default(),
-            back_to_work1_town_bell_action: Default::default(),
-            back_to_work2_town_bell_target_id: Default::default(),
-            back_to_work2_town_bell_target_x: Default::default(),
-            back_to_work2_town_bell_target_y: Default::default(),
-            back_to_work2_town_bell_target_id2: Default::default(),
-            back_to_work2_town_bell_target_kind: Default::default(),
-            back_to_work2_town_bell_action: Default::default(),
-            berserker_timer: Default::default(),
-            num_builders: Default::default(),
-            num_healers: Default::default(),
-            charge: Default::default(),
-            melee_armor_removed: Default::default(),
-            pierce_armor_removed: Default::default(),
-            movement_damage_timer: Default::default(),
-            attack_powerup: Default::default(),
-            reload_powerup: Default::default(),
-            powerup_update_offset: Default::default(),
-            speed_powerup: Default::default(),
-            work_rate_powerup: Default::default(),
-            regeneration_rate_powerup: Default::default(),
-            speed_stinger: Default::default(),
-            regeneration_stinger: Default::default(),
-            reload_stinger: Default::default(),
-            active_stinger_count: Default::default(),
-            stinger: Default::default(),
-            hitpoints_powerup: Default::default(),
-            hitpoints_max_powerup: Default::default(),
-            max_range_powerup: Default::default(),
-            melee_armor_powerup: Default::default(),
-            pierce_armor_powerup: Default::default(),
-            local_resource_store_size: Default::default(),
-            local_resource_store: Default::default(),
-            conversion_rate: Default::default(),
-            skip_volley_attack: Default::default(),
-            unknown_68: Default::default(),
-        }
-    }
-}
-
 #[binrw]
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
@@ -951,8 +888,7 @@ pub struct TribeBuildingObject {
     pub mupt_linked_object_references_linked_owner_id: i32,
     /// game: `&muptLinkedObjectReferences->mLinkedObjectIds[i]`
     /// helper 0x140a91060
-    #[br(count = 4)]
-    pub mupt_linked_object_references_linked_object_ids: Vec<i32>,
+    pub mupt_linked_object_references_linked_object_ids: [i32; 4],
     /// game: `captured_unit_count`
     /// read at 0x1411e1157
     pub captured_unit_count: u8,
@@ -1094,7 +1030,7 @@ impl Default for TribeBuildingObject {
             gather_point_target_master: Default::default(),
             desolid_flag: Default::default(),
             mupt_linked_object_references_linked_owner_id: Default::default(),
-            mupt_linked_object_references_linked_object_ids: vec![Default::default(); 4],
+            mupt_linked_object_references_linked_object_ids: Default::default(),
             captured_unit_count: Default::default(),
             extra_actions: Default::default(),
             production_queue_size: Default::default(),

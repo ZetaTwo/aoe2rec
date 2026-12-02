@@ -110,6 +110,7 @@ pub struct Unnamed140b0ce60Entry1 {
     /// game: `triggerTime[i][j]`
     /// read at 0x140b0cee3; named by the save's write in the same place (0x140b0d410, write at 0x140b0d495)
     #[br(count = 50)]
+    #[bw(assert(trigger_time.len() == 50))]
     pub trigger_time: Vec<u32>,
 }
 
@@ -123,21 +124,12 @@ impl Default for Unnamed140b0ce60Entry1 {
 
 /// Read by `FUN_140b0ce60` of the build.
 #[binrw]
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct TimerManager {
     /// a loop of 1 reads; named after the member its entries index (`triggerTime`)
-    #[br(count = 8)]
-    pub trigger_time: Vec<Unnamed140b0ce60Entry1>,
-}
-
-impl Default for TimerManager {
-    fn default() -> Self {
-        Self {
-            trigger_time: vec![Default::default(); 8],
-        }
-    }
+    pub trigger_time: [Unnamed140b0ce60Entry1; 8],
 }
 
 #[binrw]
@@ -146,6 +138,7 @@ impl Default for TimerManager {
 pub struct AiExpertStateEntry1 {
     /// `&DAT_143e5b870 + j + i * 0x100`: 8 rows of 0x100 bytes
     #[br(count = 256)]
+    #[bw(assert(table_b870.len() == 256))]
     pub table_b870: Vec<u8>,
 }
 
@@ -200,15 +193,18 @@ pub struct AiExpertState {
     pub timer_manager: Option<Box<TimerManager>>,
     /// `&DAT_143e5c070 + i * 4`, 0x100 entries, read below version 0.09's cut
     #[br(if(!(ai_version < 0.09)), count = 256)]
+    #[bw(assert(table_c070.as_ref().is_none_or(|v| v.len() == 256)))]
     pub table_c070: Option<Vec<u32>>,
     /// `&DAT_143e5b070 + i * 4`, 0x100 entries
     #[br(if(!(ai_version < 0.08)), count = 256)]
+    #[bw(assert(table_b070.as_ref().is_none_or(|v| v.len() == 256)))]
     pub table_b070: Option<Vec<u32>>,
     /// `&DAT_143e5b470 + i * 4`, 0x100 entries
     #[br(if(!(ai_version < 0.08)), count = 256)]
+    #[bw(assert(table_b470.as_ref().is_none_or(|v| v.len() == 256)))]
     pub table_b470: Option<Vec<u32>>,
     /// unnamed in the binary
     /// a loop of 1 reads; unnamed in the binary
-    #[br(if(!(ai_version < 0.08)), count = 8)]
-    pub unnamed_list_at_0x140b0eaad: Option<Vec<AiExpertStateEntry1>>,
+    #[br(if(!(ai_version < 0.08)))]
+    pub unnamed_list_at_0x140b0eaad: Option<[AiExpertStateEntry1; 8]>,
 }

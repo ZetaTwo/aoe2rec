@@ -245,6 +245,7 @@ pub struct TriggerSystem {
     /// game: `variables[i]`
     /// read at 0x14156e2e8; named by the save's write in the same place (0x141587990, write at 0x14158802c)
     #[br(count = 256)]
+    #[bw(assert(variables.len() == 256))]
     pub variables: Vec<u32>,
     /// game: `size`
     /// read at 0x14156e3c5; named by the save's write in the same place (0x141587990, write at 0x1415880e3)

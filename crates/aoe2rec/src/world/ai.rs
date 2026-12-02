@@ -229,10 +229,12 @@ pub struct TribeBuildAiModule {
     /// unnamed in the binary
     /// read into (longlong)param_1+(longlong)iVar9*4+0x5c8
     #[br(count = 9000)]
+    #[bw(assert(unnamed_at_0x140b45a99.len() == 9000))]
     pub unnamed_at_0x140b45a99: Vec<u32>,
     /// unnamed in the binary
     /// read into (longlong)param_1+(longlong)iVar9+0x9270
     #[br(count = 9000)]
+    #[bw(assert(unnamed_at_0x140b45b68.len() == 9000))]
     pub unnamed_at_0x140b45b68: Vec<u8>,
     /// unnamed in the binary
     /// read at 0x140b45c2d
@@ -441,8 +443,7 @@ pub struct DiplomacyAiModule {
     #[serde(skip_serializing)]
     pub unknown_before_ai_marker3: [u8; 2],
     /// a loop of 3 reads; named after its entries' only member (`AiMarker3`)
-    #[br(count = 10)]
-    pub ai_marker3: Vec<DiplomacyAiModuleEntry1>,
+    pub ai_marker3: [DiplomacyAiModuleEntry1; 10],
     /// unnamed in the binary
     /// the routine's closing marker
     pub end_marker: [u8; 2],
@@ -452,7 +453,7 @@ impl Default for DiplomacyAiModule {
     fn default() -> Self {
         Self {
             unknown_before_ai_marker3: *b"\x10\x0a",
-            ai_marker3: vec![Default::default(); 10],
+            ai_marker3: Default::default(),
             end_marker: *b"\x20\x0a",
         }
     }
@@ -468,8 +469,7 @@ pub struct EmotionalAiModule {
     pub unknown_before_unnamed_at_0x140b42ad1: [u8; 2],
     /// unnamed in the binary
     /// read into (longlong)param_1+((longlong)iVar7+0x2e)*4
-    #[br(count = 6)]
-    pub unnamed_at_0x140b42ad1: Vec<u32>,
+    pub unnamed_at_0x140b42ad1: [u32; 6],
     /// unnamed in the binary
     /// the routine's closing marker
     pub end_marker: [u8; 2],
@@ -479,7 +479,7 @@ impl Default for EmotionalAiModule {
     fn default() -> Self {
         Self {
             unknown_before_unnamed_at_0x140b42ad1: *b"\x10\x0a",
-            unnamed_at_0x140b42ad1: vec![Default::default(); 6],
+            unnamed_at_0x140b42ad1: Default::default(),
             end_marker: *b"\x20\x0a",
         }
     }
@@ -606,12 +606,11 @@ pub struct Unnamed140c697e0 {
     pub unnamed140c6f9e0: Unnamed140c6f9e0,
     /// unnamed in the binary
     /// read by 0x140c6d5d0
-    #[br(count = 2, args { inner: (ver,) })]
-    pub unnamed140c6d5d0: Vec<Unnamed140c6d5d0>,
+    #[br(args(ver))]
+    pub unnamed140c6d5d0: [Unnamed140c6d5d0; 2],
     /// unnamed in the binary
     /// a loop of 2 reads; unnamed in the binary
-    #[br(count = 20)]
-    pub unnamed_list_at_0x140c69be4: Vec<Unnamed140c697e0Entry1>,
+    pub unnamed_list_at_0x140c69be4: [Unnamed140c697e0Entry1; 20],
     /// unnamed in the binary
     /// read at 0x140c69f8f
     pub unnamed_0x3c8: u32,
@@ -625,8 +624,8 @@ impl Default for Unnamed140c697e0 {
         Self {
             unknown_before_unnamed140c6f9e0: *b"\x10\x0a",
             unnamed140c6f9e0: Default::default(),
-            unnamed140c6d5d0: vec![Default::default(); 2],
-            unnamed_list_at_0x140c69be4: vec![Default::default(); 20],
+            unnamed140c6d5d0: Default::default(),
+            unnamed_list_at_0x140c69be4: Default::default(),
             unnamed_0x3c8: Default::default(),
             end_marker: *b"\x20\x0a",
         }
@@ -824,8 +823,7 @@ pub struct TribeMainDecisionAi {
     pub unknown_before_unnamed_at_0x140b9d6b4: [u8; 2],
     /// unnamed in the binary
     /// read into (longlong)param_1+((longlong)(int)uVar11+0xa3e4)*4
-    #[br(count = 10)]
-    pub unnamed_at_0x140b9d6b4: Vec<u32>,
+    pub unnamed_at_0x140b9d6b4: [u32; 10],
     /// unnamed in the binary
     /// the routine's closing marker
     pub end_marker: [u8; 2],
@@ -858,7 +856,7 @@ impl Default for TribeMainDecisionAi {
             unnamed_0x28f70: Default::default(),
             player_words: Default::default(),
             unknown_before_unnamed_at_0x140b9d6b4: *b"\xa0\x0a",
-            unnamed_at_0x140b9d6b4: vec![Default::default(); 10],
+            unnamed_at_0x140b9d6b4: Default::default(),
             end_marker: *b"\x20\x0a",
         }
     }

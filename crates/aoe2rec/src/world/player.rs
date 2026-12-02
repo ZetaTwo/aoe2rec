@@ -148,8 +148,8 @@ pub struct WorldPlayer {
     #[serde(skip_serializing)]
     pub unknown_before_per_player: [u8; 1],
     /// a loop of 18 reads; one entry per player slot (`diplomacy[i]`, `trade[i]`, `offer[i]` for i < 9: arrays of 9 bytes at +0xe12, +0xe1b, +0xe24)
-    #[br(count = 9, args { inner: (ver,) })]
-    pub per_player: Vec<WorldPlayerEntry1>,
+    #[br(args(ver))]
+    pub per_player: [WorldPlayerEntry1; 9],
     /// game: `fealty`
     /// read at 0x1415f2c69; named by the save's write in the same place (0x141631420, write at 0x1416339c0)
     pub fealty: u16,
@@ -258,8 +258,7 @@ pub struct WorldPlayer {
     pub total_hit_points: i32,
     /// game: `&old_player_kills[i]`
     /// helper 0x140a91060
-    #[br(count = 9)]
-    pub old_player_kills: Vec<i32>,
+    pub old_player_kills: [i32; 9],
     /// read by 0x1413d5390; named by the save's write in the same place (0x141631420)
     #[br(args(ver))]
     pub tech_tree_help: TechTree,
@@ -336,7 +335,7 @@ impl Default for WorldPlayer {
             ruin_held_time: Default::default(),
             artifact_held_time: Default::default(),
             unknown_before_per_player: *b"\x0b",
-            per_player: vec![Default::default(); 9],
+            per_player: Default::default(),
             fealty: Default::default(),
             unknown_before_offboard_trade_route_explored: *b"\x0b",
             offboard_trade_route_explored: Default::default(),
@@ -373,7 +372,7 @@ impl Default for WorldPlayer {
             total_razings: Default::default(),
             old_hit_points: Default::default(),
             total_hit_points: Default::default(),
-            old_player_kills: vec![Default::default(); 9],
+            old_player_kills: Default::default(),
             tech_tree_help: Default::default(),
             is_scout_map_enabled: Default::default(),
             scout_map: Default::default(),
@@ -689,8 +688,7 @@ pub struct WorldPlayerGaia {
     pub update_nature: i32,
     /// game: `creatures`
     /// a loop of 3 reads; named by the save's write in the same place (0x14167fc40)
-    #[br(count = 5)]
-    pub creatures: Vec<WorldPlayerGaiaEntry1>,
+    pub creatures: [WorldPlayerGaiaEntry1; 5],
     /// game: `(mNextWolfAttackUpdateTime)`
     /// read at 0x14167c57b; named by the save's write in the same place (0x14167fc40, write at 0x14168033e)
     pub next_wolf_attack_update_time: u32,
@@ -743,7 +741,7 @@ impl Default for WorldPlayerGaia {
             world_player: Default::default(),
             update_time: Default::default(),
             update_nature: Default::default(),
-            creatures: vec![Default::default(); 5],
+            creatures: Default::default(),
             next_wolf_attack_update_time: Default::default(),
             wolf_attack_update_interval: Default::default(),
             wolf_attack_stop_time: Default::default(),

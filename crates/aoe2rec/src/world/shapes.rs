@@ -197,6 +197,21 @@ fn text(bytes: &[u8]) -> Cow<'_, str> {
     String::from_utf8_lossy(bytes)
 }
 
+/// A fixed-size buffer holding NUL-terminated text, as the text before the first NUL (invalid
+/// UTF-8 replaced).
+pub fn buffer_text(bytes: &[u8]) -> Cow<'_, str> {
+    let end = bytes.iter().position(|&b| b == 0).unwrap_or(bytes.len());
+    text(&bytes[..end])
+}
+
+/// Serializes a fixed-size text buffer as its [`buffer_text`].
+pub(super) fn serialize_buffer_text<S: Serializer, B: AsRef<[u8]>>(
+    bytes: &B,
+    serializer: S,
+) -> Result<S::Ok, S::Error> {
+    serializer.serialize_str(&buffer_text(bytes.as_ref()))
+}
+
 impl LenString16 {
     /// The text, invalid UTF-8 replaced.
     pub fn text(&self) -> Cow<'_, str> {

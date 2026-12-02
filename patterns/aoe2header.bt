@@ -436,8 +436,8 @@ struct BuildAiModule {
 struct TribeBuildAiModule {
     BuildAiModule build_ai_module;
     ubyte unknown_before_unnamed_at_0x140b45a99[2];
-    if (9000 > 0) uint32 unnamed_at_0x140b45a99[9000];
-    if (9000 > 0) ubyte unnamed_at_0x140b45b68[9000];
+    uint32 unnamed_at_0x140b45a99[9000];
+    ubyte unnamed_at_0x140b45b68[9000];
     uint32 unnamed_0x9268;
     uint32 unnamed_0x926c;
     ubyte end_marker[2];
@@ -505,13 +505,13 @@ struct DiplomacyAiModuleEntry1 {
 
 struct DiplomacyAiModule {
     ubyte unknown_before_ai_marker3[2];
-    if (10 > 0) DiplomacyAiModuleEntry1 ai_marker3[10] <optimize=false>;
+    DiplomacyAiModuleEntry1 ai_marker3[10] <optimize=false>;
     ubyte end_marker[2];
 };
 
 struct EmotionalAiModule {
     ubyte unknown_before_unnamed_at_0x140b42ad1[2];
-    if (6 > 0) uint32 unnamed_at_0x140b42ad1[6];
+    uint32 unnamed_at_0x140b42ad1[6];
     ubyte end_marker[2];
 };
 
@@ -555,8 +555,8 @@ struct Unnamed140c697e0Entry1 {
 struct Unnamed140c697e0 {
     ubyte unknown_before_unnamed140c6f9e0[2];
     Unnamed140c6f9e0 unnamed140c6f9e0;
-    if (2 > 0) Unnamed140c6d5d0 unnamed140c6d5d0[2] <optimize=false>;
-    if (20 > 0) Unnamed140c697e0Entry1 unnamed_list_at_0x140c69be4[20] <optimize=false>;
+    Unnamed140c6d5d0 unnamed140c6d5d0[2] <optimize=false>;
+    Unnamed140c697e0Entry1 unnamed_list_at_0x140c69be4[20] <optimize=false>;
     uint32 unnamed_0x3c8;
     ubyte end_marker[2];
 };
@@ -645,7 +645,7 @@ struct TribeInformationAiStateEntry1 {
 };
 
 struct TribeInformationAiStateEntry2 {
-    if (4 > 0) TribeInformationAiStateEntry1 unnamed_list_at_0x140b4d3e2[4] <optimize=false>;
+    TribeInformationAiStateEntry1 unnamed_list_at_0x140b4d3e2[4] <optimize=false>;
 };
 
 struct TribeInformationAiStateEntry3 {
@@ -710,7 +710,7 @@ struct TribeInformationAiState (int64 p_num_players) {
     if (unnamed_at_0x140b4d18d > 0) uint32 unnamed_at_0x140b4d255[unnamed_at_0x140b4d18d];
     if (p_num_players > 0) TribeInformationAiStateEntry2 unnamed_list_at_0x140b4d3e2[p_num_players] <optimize=false>;
     ubyte unknown_before_unnamed_list_at_0x140b4d74e[2];
-    if (4 > 0) TribeInformationAiStateEntry3 unnamed_list_at_0x140b4d74e[4] <optimize=false>;
+    TribeInformationAiStateEntry3 unnamed_list_at_0x140b4d74e[4] <optimize=false>;
     int32 map_width;
     int32 map_height;
     uint32 unnamed_at_0x140b4dab6;
@@ -721,7 +721,7 @@ struct TribeInformationAiState (int64 p_num_players) {
     int32 count_192fc;
     if (max0(count_192fc) > 0) ubyte unnamed_at_0x140b4e9d2[(max0(count_192fc)) * 16];
     ubyte unknown_before_unnamed_list_at_0x140b4ebdb[2];
-    if (2 > 0) TribeInformationAiStateEntry6 unnamed_list_at_0x140b4ebdb[2] <optimize=false>;
+    TribeInformationAiStateEntry6 unnamed_list_at_0x140b4ebdb[2] <optimize=false>;
     ubyte unknown_before_count_326e[2];
     int32 count_326e;
     if (max0(count_326e) > 0) ubyte unnamed_at_0x140b4f91e[(max0(count_326e)) * 40];
@@ -738,7 +738,7 @@ struct TribeInformationAiState (int64 p_num_players) {
     uint32 unnamed_at_0x140b4ffc1;
     if (unnamed_at_0x140b4ffc1 > 0) uint32 unnamed_at_0x140b5001e[unnamed_at_0x140b4ffc1];
     ubyte unknown_before_unnamed_at_0x140b5017a[2];
-    if (9000 > 0) uint32 unnamed_at_0x140b5017a[9000];
+    uint32 unnamed_at_0x140b5017a[9000];
     ubyte unknown_before_unnamed_at_0x140b5026b[2];
     uint32 unnamed_at_0x140b5026b;
     TribeInformationAiModule tribe_information_ai_module;
@@ -842,7 +842,7 @@ struct TribeTacticalAiState (int64 p_num_players) {
     if (unnamed_at_0x140bb173f > 0) uint32 unnamed_at_0x140bb180a[unnamed_at_0x140bb173f];
     uint32 unnamed_0x2164;
     uint32 unnamed_0x2168;
-    if (6000 > 0) ubyte records[6000];
+    ubyte records[6000];
     ubyte unknown_before_unnamed_at_0x140bb2042[2];
     uint32 unnamed_at_0x140bb2042;
     if (unnamed_at_0x140bb2042 > 0) uint32 unnamed_at_0x140bb2111[unnamed_at_0x140bb2042];
@@ -875,11 +875,11 @@ struct TribeTacticalAiState (int64 p_num_players) {
     uint32 unnamed_at_0x140bb32ac;
     if (unnamed_at_0x140bb32ac > 0) ubyte unnamed_at_0x140bb33ca[(unnamed_at_0x140bb32ac) * 24];
     ubyte unknown_before_unnamed_at_0x140bb34b4[2];
-    if (4 > 0) uint32 unnamed_at_0x140bb34b4[4];
-    if (4 > 0) uint32 unnamed_at_0x140bb3554[4];
-    if (4 > 0) uint32 unnamed_at_0x140bb35f4[4];
-    if (4 > 0) uint32 unnamed_at_0x140bb3734[4];
-    if (4 > 0) uint32 unnamed_at_0x140bb37d4[4];
+    uint32 unnamed_at_0x140bb34b4[4];
+    uint32 unnamed_at_0x140bb3554[4];
+    uint32 unnamed_at_0x140bb35f4[4];
+    uint32 unnamed_at_0x140bb3734[4];
+    uint32 unnamed_at_0x140bb37d4[4];
     ubyte unknown_before_unnamed_0x2990[2];
     uint32 unnamed_0x2990;
     int32 count_2994;
@@ -958,7 +958,7 @@ struct TribeMainDecisionAi (int64 p_num_players) {
     uint32 unnamed_0x28f70;
     if (p_num_players > 0) uint32 player_words[p_num_players];
     ubyte unknown_before_unnamed_at_0x140b9d6b4[2];
-    if (10 > 0) uint32 unnamed_at_0x140b9d6b4[10];
+    uint32 unnamed_at_0x140b9d6b4[10];
     ubyte end_marker[2];
 };
 
@@ -1009,15 +1009,15 @@ struct AiExpertEngine {
 };
 
 struct Unnamed140b0ce60Entry1 {
-    if (50 > 0) uint32 trigger_time[50];
+    uint32 trigger_time[50];
 };
 
 struct TimerManager {
-    if (8 > 0) Unnamed140b0ce60Entry1 trigger_time[8] <optimize=false>;
+    Unnamed140b0ce60Entry1 trigger_time[8] <optimize=false>;
 };
 
 struct AiExpertStateEntry1 {
-    if (256 > 0) ubyte table_b870[256];
+    ubyte table_b870[256];
 };
 
 struct AiExpertState {
@@ -1033,10 +1033,10 @@ struct AiExpertState {
     if (ai_version >= 0.14) uint32 stat_7;
     if (ai_version >= 0.14) uint32 stat_8;
     if (!(ai_version < 0.12)) TimerManager timer_manager;
-    if (!(ai_version < 0.09)) if (256 > 0) uint32 table_c070[256];
-    if (!(ai_version < 0.08)) if (256 > 0) uint32 table_b070[256];
-    if (!(ai_version < 0.08)) if (256 > 0) uint32 table_b470[256];
-    if (!(ai_version < 0.08)) if (8 > 0) AiExpertStateEntry1 unnamed_list_at_0x140b0eaad[8] <optimize=false>;
+    if (!(ai_version < 0.09)) uint32 table_c070[256];
+    if (!(ai_version < 0.08)) uint32 table_b070[256];
+    if (!(ai_version < 0.08)) uint32 table_b470[256];
+    if (!(ai_version < 0.08)) AiExpertStateEntry1 unnamed_list_at_0x140b0eaad[8] <optimize=false>;
 };
 
 struct BaseWorldEntry1 {
@@ -1055,7 +1055,7 @@ struct Commands {
     int16 com_unit_count;
     uint32 sent_commanded_valid;
     if (max0(com_unit_count) > 0) int32 dummy[max0(com_unit_count)];
-    if (9 > 0) CommandsEntry1 per_player[9] <optimize=false>;
+    CommandsEntry1 per_player[9] <optimize=false>;
 };
 
 struct ParticleSystemEntry1 {
@@ -1216,7 +1216,7 @@ struct OwnRgeMasterStaticObject {
     float outline_radius_y;
     float outline_radius_z;
     OverrideDescription override_description;
-    if (3 > 0) OwnRgeMasterStaticObjectEntry1 attribute[3] <optimize=false>;
+    OwnRgeMasterStaticObjectEntry1 attribute[3] <optimize=false>;
     ubyte damage_sprite_num;
     if (damage_sprite_num > 0) OwnRgeMasterStaticObjectEntry2 damage_sprite[damage_sprite_num] <optimize=false>;
     int16 selected_sound_num;
@@ -1375,7 +1375,7 @@ struct OwnTribeMasterCombatObjectEntry1 {
 
 struct OwnTribeMasterCombatObject {
     OwnRgeMasterCombatObject own_rge_master_combat_object;
-    if (3 > 0) ubyte build_inventory[(3) * 6];
+    ubyte build_inventory[(3) * 6];
     if (VER >= SAVE_66) int16 num_train_locations;
     if (max0((exists(num_train_locations) ? num_train_locations : 0)) > 0) OwnTribeMasterCombatObjectEntry1 train_location[max0((exists(num_train_locations) ? num_train_locations : 0))] <optimize=false>;
     if (VER < SAVE_66) ubyte unknown_before_66[5];
@@ -1430,7 +1430,7 @@ struct OwnTribeMasterBuildingObject {
     int16 on_build_make_overlay;
     int16 on_build_make_tech;
     ubyte can_burn;
-    if (4 > 0) OwnTribeMasterBuildingObjectEntry1 linked[4] <optimize=false>;
+    OwnTribeMasterBuildingObjectEntry1 linked[4] <optimize=false>;
     int16 construction_id;
     int16 open_close_id;
     int16 open_close_sound_num;
@@ -1441,7 +1441,7 @@ struct OwnTribeMasterBuildingObject {
     float garrison_heal_rate;
     float garrison_repair_rate;
     int16 salvage_id;
-    if (6 > 0) ubyte pillage_attr[6];
+    ubyte pillage_attr[6];
 };
 
 struct Particle {
@@ -1759,7 +1759,7 @@ struct TribeCombatObject (int64 p_num_players) {
     RgeCombatObject rge_combat_object(p_num_players);
     ubyte next_volley;
     ubyte using_special_attack_animation;
-    if (6 > 0) int16 attr_amt[6];
+    int16 attr_amt[6];
     int16 decay_timer;
     int32 raider_build_countdown;
     int32 locked_down_count;
@@ -1832,7 +1832,7 @@ struct TribeBuildingObject (int64 p_num_players) {
     int16 gather_point_target_master;
     ubyte desolid_flag;
     int32 mupt_linked_object_references_linked_owner_id;
-    if (4 > 0) int32 mupt_linked_object_references_linked_object_ids[4];
+    int32 mupt_linked_object_references_linked_object_ids[4];
     ubyte captured_unit_count;
     ActionList extra_actions(p_num_players);
     int16 production_queue_size;
@@ -1919,7 +1919,7 @@ struct RgeMasterStaticObject {
     float radius_x;
     float radius_y;
     int16 attribute_max_amount;
-    if (3 > 0) RgeMasterStaticObjectEntry1 attribute[3] <optimize=false>;
+    RgeMasterStaticObjectEntry1 attribute[3] <optimize=false>;
     ubyte disabled;
     uint32 string_id;
     uint32 string_id2;
@@ -1985,7 +1985,7 @@ struct RgeMasterActionObject {
     if (((exists(object_task_flags) ? object_task_flags : 0) & 1) != 0) TaskList tasks;
     if (VER >= SAVE_66) uint16 temp_sound_num;
     if (VER >= SAVE_66) uint16 temp_sound_num_2;
-    if (VER >= SAVE_66) if (2 > 0) uint32 sound_event_event_id[2];
+    if (VER >= SAVE_66) uint32 sound_event_event_id[2];
     if (VER >= SAVE_66) ubyte run_pattern;
     if (VER >= SAVE_68_9) ubyte unknown_68_9;
 };
@@ -2051,7 +2051,7 @@ struct TribeMasterCombatObjectEntry1 {
 
 struct TribeMasterCombatObject {
     RgeMasterCombatObject rge_master_combat_object;
-    if (3 > 0) ubyte build_inventory[(3) * 6];
+    ubyte build_inventory[(3) * 6];
     if (VER >= SAVE_66) int16 num_train_locations;
     if (VER >= SAVE_66) if (max0((exists(num_train_locations) ? num_train_locations : 0)) > 0) TribeMasterCombatObjectEntry1 train_location[max0((exists(num_train_locations) ? num_train_locations : 0))] <optimize=false>;
     if (VER < SAVE_66) ubyte unknown_before_66[2];
@@ -2591,8 +2591,8 @@ struct TechTreeEntry1 {
     if (tech_tree_ages_number_dependent_techs > 0) uint32 tech_tree_ages_dependent_tech_ids[tech_tree_ages_number_dependent_techs];
     ubyte tech_tree_ages_age_preregs[84];
     ubyte tech_tree_ages_num_building_levels;
-    if (10 > 0) ubyte tech_tree_ages_bld_per_zone[10];
-    if (10 > 0) ubyte tech_tree_ages_grp_len_per_zone[10];
+    ubyte tech_tree_ages_bld_per_zone[10];
+    ubyte tech_tree_ages_grp_len_per_zone[10];
     ubyte tech_tree_ages_max_age_len;
     uint32 tech_tree_ages_node_kind;
 };
@@ -2675,7 +2675,7 @@ struct TribePlayerTechEntry2 {
 struct TechPlayerTree {
     float research_done;
     int16 state;
-    if (3 > 0) int16 cost_adj[3];
+    int16 cost_adj[3];
     uint16 tech_player_tree_times_researched;
     if (VER < SAVE_66) ubyte unknown_before_66[5];
     ubyte tech_player_tree_allow_multiple_research;
@@ -2685,7 +2685,7 @@ struct TechPlayerTree {
     ubyte tech_player_tree_stack_tech;
     uint16 tech_player_tree_research_cap;
     uint16 tech_player_tree_pending_count;
-    if (3 > 0) TribePlayerTechEntry1 cost_override[3] <optimize=false>;
+    TribePlayerTechEntry1 cost_override[3] <optimize=false>;
     uint16 tech_player_tree_icon_override;
     uint32 tech_player_tree_hotkey_override;
     ubyte tech_player_tree_enabled_tech;
@@ -2830,7 +2830,7 @@ struct WorldPlayer (int64 p_num_players) {
     float ruin_held_time;
     float artifact_held_time;
     ubyte unknown_before_per_player[1];
-    if (9 > 0) WorldPlayerEntry1 per_player[9] <optimize=false>;
+    WorldPlayerEntry1 per_player[9] <optimize=false>;
     uint16 fealty;
     ubyte unknown_before_offboard_trade_route_explored[1];
     ubyte offboard_trade_route_explored[20];
@@ -2867,7 +2867,7 @@ struct WorldPlayer (int64 p_num_players) {
     int32 total_razings;
     int32 old_hit_points;
     int32 total_hit_points;
-    if (9 > 0) int32 old_player_kills[9];
+    int32 old_player_kills[9];
     TechTree tech_tree_help;
     if (kind == 1) int32 is_scout_map_enabled;
     if (kind == 1 && (exists(is_scout_map_enabled) ? is_scout_map_enabled : 0) != 0) TribeInformationAiModule scout_map;
@@ -2900,7 +2900,7 @@ struct WorldPlayerGaia (int64 p_num_players) {
     WorldPlayer world_player(p_num_players);
     float update_time;
     int32 update_nature;
-    if (5 > 0) WorldPlayerGaiaEntry1 creatures[5] <optimize=false>;
+    WorldPlayerGaiaEntry1 creatures[5] <optimize=false>;
     uint32 next_wolf_attack_update_time;
     uint32 wolf_attack_update_interval;
     uint32 wolf_attack_stop_time;
@@ -2972,7 +2972,7 @@ struct UnifiedVisibleMap {
 };
 
 struct ZoneMap (int32 p_map_width, int32 p_map_height) {
-    if (512 > 0) uint32 number_tiles_in_zone_value[512];
+    uint32 number_tiles_in_zone_value[512];
     if ((max0(p_map_height)) * (max0(p_map_width)) > 0) uint16 zone_map[(max0(p_map_height)) * (max0(p_map_width))];
     int32 float_value_count;
     if (max0(float_value_count) > 0) float float_value[max0(float_value_count)];
@@ -3043,7 +3043,7 @@ struct RgeVictoryConditions {
 };
 
 struct BaseScenarioEntry1 {
-    if (256 > 0) ubyte player_name[256];
+    char player_name[256];
 };
 
 struct BaseScenarioEntry2 {
@@ -3173,7 +3173,7 @@ struct TribeScenario {
     if (base_scenario.max_players > 0) int32 num_disable_buildings[base_scenario.max_players];
     if (base_scenario.max_players != 0)
         for (_i = 0; _i < base_scenario.max_players; _i++) DisabledBuilding disabled_building(num_disable_buildings[_i]);
-    if (3 > 0) uint32 scenario_options[3];
+    uint32 scenario_options[3];
     if (base_scenario.max_players > 0) int32 player_age[base_scenario.max_players];
     int32 checksum_3;
     int32 view_x;
@@ -3412,8 +3412,8 @@ struct BaseWorld {
     TribeScenario tribe_scenario;
     int32 difficulty;
     int32 alliance_locked;
-    if (9 > 0) BaseWorldEntry1 per_player[9] <optimize=false>;
-    if (9 > 0) uint32 is_resigned[9];
+    BaseWorldEntry1 per_player[9] <optimize=false>;
+    uint32 is_resigned[9];
     int32 num_players_2;
     float player_game_version;
     uint32 battle_royale_position;
@@ -3547,7 +3547,7 @@ struct TriggerSystem {
     int32 trigger_num;
     if (!(trigger_num < 1) && trigger_num > 0) for (_i = 0; _i < max0(trigger_num); _i++) TribeTrigger trigger_list(trigger_version);
     if (!(trigger_num < 1) && trigger_num > 0) if (max0(trigger_num) > 0) uint32 trigger_order[max0(trigger_num)];
-    if (256 > 0) uint32 variables[256];
+    uint32 variables[256];
     uint32 size;
     if (size > 0) uint32 enabled_techs[size];
     uint32 size_2;
@@ -3621,7 +3621,7 @@ struct World {
     if (size > 0) SigString rms_module_filenames[size] <optimize=false>;
     ubyte is_rmsxs_enabled;
     if (is_rmsxs_enabled != 0) BxsRuntime scripted_rms_system;
-    if (8 > 0) ubyte player_teams[8];
+    ubyte player_teams[8];
     int32 vis_set;
     int32 fog_set;
     int32 map_size;
@@ -3636,7 +3636,7 @@ struct World {
     if (max0(number_of_chats) > 0) WorldEntry1 chats[max0(number_of_chats)] <optimize=false>;
     uint32 saved_seed;
     ubyte use_feature_flags;
-    if (10 > 0) WorldEntry2 count_down_clock[10] <optimize=false>;
+    WorldEntry2 count_down_clock[10] <optimize=false>;
     int32 trade_objects;
     if (max0(trade_objects) > 0) int32 trading_object_ids[max0(trade_objects)];
     int32 tutorial_prompt_count;
@@ -3781,7 +3781,7 @@ struct GameOptions (float p_version) {
     uint32 raw_data;
     uint32 raw_data_2;
     uint32 raw_data_3;
-    if (10 > 0) GameOptionsEntry1 custom_map_pool[10] <optimize=false>;
+    GameOptionsEntry1 custom_map_pool[10] <optimize=false>;
     StandardMapPool standard_map_pool;
     uint64 capacity;
     if (capacity > 0) GameOptionsEntry2 custom_ai_files[capacity] <optimize=false>;
@@ -3809,7 +3809,7 @@ struct GameOptions (float p_version) {
     uint32 random_map_seed;
     ubyte play_slideshows;
     uint32 other_players;
-    if (8 > 0) ubyte map_filters_as_array[8];
+    ubyte map_filters_as_array[8];
     ubyte controller_only_scenario;
     ubyte keyboard_and_mouse_only_scenario;
     ubyte game_was_saved;
@@ -3829,7 +3829,7 @@ struct GameOptionsRead {
 };
 
 struct SaveGameFileHeader {
-    if (8 > 0) ubyte game_version[8];
+    char game_version[8];
     float old_save_game_version;
     uint32 new_save_game_version;
     VER = new_save_game_version;

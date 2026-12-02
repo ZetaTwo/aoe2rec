@@ -17,21 +17,12 @@ pub struct TribeInformationAiStateEntry1 {
 }
 
 #[binrw]
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 pub struct TribeInformationAiStateEntry2 {
     /// unnamed in the binary
     /// a loop of 2 reads; unnamed in the binary
-    #[br(count = 4)]
-    pub unnamed_list_at_0x140b4d3e2: Vec<TribeInformationAiStateEntry1>,
-}
-
-impl Default for TribeInformationAiStateEntry2 {
-    fn default() -> Self {
-        Self {
-            unnamed_list_at_0x140b4d3e2: vec![Default::default(); 4],
-        }
-    }
+    pub unnamed_list_at_0x140b4d3e2: [TribeInformationAiStateEntry1; 4],
 }
 
 #[binrw]
@@ -316,8 +307,7 @@ pub struct TribeInformationAiState {
     pub unknown_before_unnamed_list_at_0x140b4d74e: [u8; 2],
     /// unnamed in the binary
     /// a loop of 2 reads; unnamed in the binary
-    #[br(count = 4)]
-    pub unnamed_list_at_0x140b4d74e: Vec<TribeInformationAiStateEntry3>,
+    pub unnamed_list_at_0x140b4d74e: [TribeInformationAiStateEntry3; 4],
     /// the width read into +0x10518 of the information module (FUN_140b8ab60's bound on x)
     pub map_width: i32,
     /// the height read into +0x1051c of the information module (FUN_140b8ab60's bound on y)
@@ -347,8 +337,7 @@ pub struct TribeInformationAiState {
     pub unknown_before_unnamed_list_at_0x140b4ebdb: [u8; 2],
     /// unnamed in the binary
     /// a loop of 10 reads; unnamed in the binary
-    #[br(count = 2)]
-    pub unnamed_list_at_0x140b4ebdb: Vec<TribeInformationAiStateEntry6>,
+    pub unnamed_list_at_0x140b4ebdb: [TribeInformationAiStateEntry6; 2],
     #[serde(skip_serializing)]
     pub unknown_before_count_326e: [u8; 2],
     /// the count read into puVar23\[0x326e\]: the 40-byte records read next
@@ -405,6 +394,7 @@ pub struct TribeInformationAiState {
     /// unnamed in the binary
     /// read into (longlong)local_3538+(longlong)iVar30*4+0x10648
     #[br(count = 9000)]
+    #[bw(assert(unnamed_at_0x140b5017a.len() == 9000))]
     pub unnamed_at_0x140b5017a: Vec<u32>,
     #[serde(skip_serializing)]
     pub unknown_before_unnamed_at_0x140b5026b: [u8; 2],
@@ -554,7 +544,7 @@ impl Default for TribeInformationAiState {
             unnamed_at_0x140b4d255: Default::default(),
             unnamed_list_at_0x140b4d3e2: Default::default(),
             unknown_before_unnamed_list_at_0x140b4d74e: *b"\xa0\x0a",
-            unnamed_list_at_0x140b4d74e: vec![Default::default(); 4],
+            unnamed_list_at_0x140b4d74e: Default::default(),
             map_width: Default::default(),
             map_height: Default::default(),
             unnamed_at_0x140b4dab6: Default::default(),
@@ -565,7 +555,7 @@ impl Default for TribeInformationAiState {
             count_192fc: Default::default(),
             unnamed_at_0x140b4e9d2: Default::default(),
             unknown_before_unnamed_list_at_0x140b4ebdb: *b"\xa0\x0a",
-            unnamed_list_at_0x140b4ebdb: vec![Default::default(); 2],
+            unnamed_list_at_0x140b4ebdb: Default::default(),
             unknown_before_count_326e: *b"\xa0\x0a",
             count_326e: Default::default(),
             unnamed_at_0x140b4f91e: Default::default(),

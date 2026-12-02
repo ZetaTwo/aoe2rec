@@ -52,7 +52,7 @@ pub struct RgeMasterStaticObjectEntry2 {
 
 /// Read by `FUN_1411319f0` (`MasterStaticObject.cpp`) of the build.
 #[binrw]
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
 #[brw(little)]
 #[br(import(ver: u32))]
 pub struct RgeMasterStaticObject {
@@ -100,8 +100,7 @@ pub struct RgeMasterStaticObject {
     /// read at 0x1411335b3
     pub attribute_max_amount: i16,
     /// a loop of 3 reads; named by the words its entries' members share (`attribute_type_held`, `attribute_amount_held`, `attribute_flag`)
-    #[br(count = 3)]
-    pub attribute: Vec<RgeMasterStaticObjectEntry1>,
+    pub attribute: [RgeMasterStaticObjectEntry1; 3],
     /// game: `disabled`
     /// read at 0x1411339be
     pub disabled: u8,
@@ -231,65 +230,6 @@ pub struct RgeMasterStaticObject {
     #[br(if(ver >= SAVE_68_9))]
     #[serde(serialize_with = "super::shapes::serialize_option_array")]
     pub unknown_68_9: Option<[u8; 44]>,
-}
-
-impl Default for RgeMasterStaticObject {
-    fn default() -> Self {
-        Self {
-            read_temp: Default::default(),
-            read_temp_2: Default::default(),
-            read_temp_3: Default::default(),
-            read_temp_4: Default::default(),
-            read_temp_5: Default::default(),
-            unknown_before_66: Default::default(),
-            available: Default::default(),
-            hide_in_scenario_editor: Default::default(),
-            read_temp_6: Default::default(),
-            los: Default::default(),
-            obj_max: Default::default(),
-            radius_x: Default::default(),
-            radius_y: Default::default(),
-            attribute_max_amount: Default::default(),
-            attribute: vec![Default::default(); 3],
-            disabled: Default::default(),
-            string_id: Default::default(),
-            string_id2: Default::default(),
-            terrain_restriction_mask_id: Default::default(),
-            death_spawn_obj_id: Default::default(),
-            button_pict: Default::default(),
-            area_effect_object_level: Default::default(),
-            fog_flag: Default::default(),
-            occlusion_flag: Default::default(),
-            object_flags: Default::default(),
-            death_spawn_obj_id2: Default::default(),
-            radius_z: Default::default(),
-            obstruction_kind: Default::default(),
-            obstruction_class: Default::default(),
-            can_be_built_on: Default::default(),
-            idle_sprite_id: Default::default(),
-            idle2_sprite_id: Default::default(),
-            death_sprite_id: Default::default(),
-            undead_sprite_id: Default::default(),
-            override_description: Default::default(),
-            temp_sound_num: Default::default(),
-            temp_sound_num_2: Default::default(),
-            temp_sound_num_3: Default::default(),
-            temp_sound_num_4: Default::default(),
-            selected_sound_event_event_id: Default::default(),
-            death_sound_event_event_id: Default::default(),
-            created_sound_event_event_id: Default::default(),
-            damage_sound_event_event_id: Default::default(),
-            unit_level: Default::default(),
-            combat_level: Default::default(),
-            select_level: Default::default(),
-            map_draw_level: Default::default(),
-            damage_sprite_entry_mod: Default::default(),
-            damage_sprite_num: Default::default(),
-            damage_sprite: Default::default(),
-            name: Default::default(),
-            unknown_68_9: Default::default(),
-        }
-    }
 }
 
 /// Read by `FUN_1410a9400` of the build.
@@ -514,8 +454,8 @@ pub struct RgeMasterActionObject {
     pub temp_sound_num_2: Option<u16>,
     /// game: `&soundEvent->mEventId`
     /// read at 0x1410a4721
-    #[br(if(ver >= SAVE_66), count = 2)]
-    pub sound_event_event_id: Vec<u32>,
+    #[br(if(ver >= SAVE_66))]
+    pub sound_event_event_id: Option<[u32; 2]>,
     /// game: `&run_pattern`
     /// helper 0x140c94e10
     #[br(if(ver >= SAVE_66))]
@@ -536,7 +476,7 @@ impl Default for RgeMasterActionObject {
             tasks: Default::default(),
             temp_sound_num: Default::default(),
             temp_sound_num_2: Default::default(),
-            sound_event_event_id: vec![Default::default(); 2],
+            sound_event_event_id: Some(Default::default()),
             run_pattern: Default::default(),
             unknown_68_9: Default::default(),
         }
@@ -683,8 +623,7 @@ pub struct TribeMasterCombatObject {
     pub rge_master_combat_object: RgeMasterCombatObject,
     /// game: `(build_inventory[index])`
     /// read at 0x14126f6d5
-    #[br(count = 3)]
-    pub build_inventory: Vec<[u8; 6]>,
+    pub build_inventory: [[u8; 6]; 3],
     /// game: `num_train_locations`
     /// read at 0x14126f78c
     /// Before 66 there is no train location list (see the unknown_before_66 fields).
@@ -813,7 +752,7 @@ impl Default for TribeMasterCombatObject {
     fn default() -> Self {
         Self {
             rge_master_combat_object: Default::default(),
-            build_inventory: vec![Default::default(); 3],
+            build_inventory: Default::default(),
             num_train_locations: Default::default(),
             train_location: Default::default(),
             unknown_before_66: Default::default(),

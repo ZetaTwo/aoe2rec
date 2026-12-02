@@ -7,7 +7,8 @@ Usage:
 
 Sorts every difference, field by field, into the kinds AGENT.md documents (version gates,
 `unknown_before_*` fields, genie's magics and asserts removed, `ver`/`build` passed down,
-`aoe2rec:` notes) and prints the rest. Exits with 1 when something is unexplained.
+fixed counts read into arrays or asserted on write, `aoe2rec:` notes) and prints the rest.
+Exits with 1 when something is unexplained.
 """
 
 import collections
@@ -78,6 +79,53 @@ def mechanical(attrs):
     return out
 
 
+COUNT = re.compile(r"(,\s*)?\bcount = (\d+)(,\s*)?")
+# serde and `Default` stop at 32 elements; longer fixed counts stay `Vec`s.
+MAX_ARRAY = 32
+
+
+def as_array(genie, ours):
+    """genie's field with a fixed `count = N` (N up to 32) as the array we read it into, or
+    None when it has none or ours is not an array."""
+    gtype = genie["type"]
+    m = re.fullmatch(r"(Option<)?Vec<(.*?)>(>)?", gtype)
+    if not m or "[" not in ours["type"]:
+        return None
+    attrs, n = [], None
+    for attr in genie["attrs"]:
+        c = COUNT.search(attr) if attr.startswith("br(") else None
+        if c and n is None:
+            n = int(c.group(2))
+            sep = ", " if c.group(1) and c.group(3) else ""
+            attr = attr[: c.start()] + sep + attr[c.end() :]
+            attr = re.sub(r"args \{ inner: (\([^)]*\)) \}", r"args\1", attr)
+            attr = attr.replace("args((ver,))", "args(ver)").replace("(ver,)", "(ver)")
+            if attr == "br()":
+                continue
+        attrs.append(attr)
+    if n is None or n > MAX_ARRAY:
+        return None
+    ty = f"[{m.group(2)}; {n}]"
+    return {**genie, "type": f"Option<{ty}>" if m.group(1) else ty, "attrs": attrs}
+
+
+def without_len_assert(ours):
+    """Our field without the write assert that keeps a long fixed count (`count = N`), or
+    None when it has none."""
+    counts = [
+        c for a in ours["attrs"] if (c := COUNT.search(a)) and a.startswith("br(")
+    ]
+    if not counts:
+        return None
+    n, name = counts[0].group(2), re.escape(ours["name"])
+    check = (
+        rf"bw\(assert\({name}\.len\(\) == {n}\)\)"
+        rf"|bw\(assert\({name}\.as_ref\(\)\.is_none_or\(\|v\| v\.len\(\) == {n}\)\)\)"
+    )
+    attrs = [a for a in ours["attrs"] if not re.fullmatch(check, a)]
+    return {**ours, "attrs": attrs} if len(attrs) < len(ours["attrs"]) else None
+
+
 def explain(genie, ours):
     """The kind of difference between two versions of a field, or None."""
     gtype, otype = genie["type"], ours["type"]
@@ -142,6 +190,18 @@ def main():
                     )
             elif kind := explain(theirs_f, field):
                 kinds[kind] += 1
+            elif (array := as_array(theirs_f, field)) and (
+                array["type"] == field["type"]
+                and array["attrs"] == field["attrs"]
+                or explain(array, field)
+            ):
+                kinds["genie's fixed-count Vec, our array"] += 1
+            elif (asserted := without_len_assert(field)) and (
+                asserted["type"] == theirs_f["type"]
+                and asserted["attrs"] == theirs_f["attrs"]
+                or explain(theirs_f, asserted)
+            ):
+                kinds["fixed count asserted on write"] += 1
             else:
                 rest.append(
                     f"{name}.{fname}:\n    genie {theirs_f['type']} {theirs_f['attrs']}"
