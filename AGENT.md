@@ -255,6 +255,11 @@ can even apply to them is open, and the use is being discussed with genie's auth
   by field name, and dump the bytes where the offset delta changes.
 - 68 drops `movement_wait_state`, `timer` and `default_wait_time` from `RgeActionMoveTo`
   (compared with the same kind-10/kind-1 actions in a 67.2 mid-game chapter).
+- 68 (or 67) adds 8 bytes at the end of `TribeTacticalAiState`, before its end marker
+  (found 2026-12-02 from `Ozz_vs_raudius_G3`, a single-player game: the only header in the
+  corpus with a tactical AI module from 66.3 on; the 27 others are 63.0/64.3). All zero,
+  so the position is assumed; gated on 68, the version seen. The rec had failed in the
+  next field, the computer player's `BxsRuntime.name`.
 - 68 adds 8 bytes after `RgeActionObject.speedup_value`, before the action list (game-start
   objects only show zeros between there and `capture_flag`; a moving unit in a later chapter
   pins it), and a byte after `TribeCombatObject.skip_volley_attack`.
@@ -371,7 +376,7 @@ can even apply to them is open, and the use is being discussed with genie's auth
   "Future work"), and two archives are broken (truncated; PPMd compression). Four more
   recs failed on Windows-1252 chat until 2026-12-02 (see "Format"). Since 2026-12-02 (63.0
   triggers and `TriggerSync`): 14049 of 14056 recs round-trip; the 5 others are the
-  headers in "Future work".
+  headers in "Future work". With the 68.0 tactical AI fix: 14050.
 
 ## Future work
 
@@ -400,9 +405,8 @@ can even apply to them is open, and the use is being discussed with genie's auth
   `unknown3` (38, 2, 2, 1), once (120, 2, 2, 1) in 190 bench recs).
 - Test the 010 templates in 010 Editor.
 - Headers that do not read (full corpus): 60.1, 61.5 and 62.0 (one each; the layout starts
-  at 63; see the 61.5/62.0 note under "World layout"); 68.0 in a computer
-  player's `BxsRuntime.name` (1); 68.9 in `TribeCombatObjectEntry1` (1, the restored game
-  `Joltzjoltz_vs_Levi_G4b`). That one is not truncated (the deflate stream ends cleanly):
+  at 63; see the 61.5/62.0 note under "World layout"); 68.9 in `TribeCombatObjectEntry1`
+  (1, the restored game `Joltzjoltz_vs_Levi_G4b`). That one is not truncated (the deflate stream ends cleanly):
   object 0xa8d has a kind-3 action of 6 bytes (`00 00 4d e3 04 40`) where an
   `RgeActionEnter` belongs, directly followed by a complete gather action. No other header
   in the corpus has such an action (kind-3 actions with a full `RgeAction` occur in every

@@ -929,6 +929,7 @@ struct TribeTacticalAiState (int64 p_num_players) {
     if (max0(unnamed_at_0x140bb4aac) > 0) uint32 unnamed_at_0x140bb4b0a[max0(unnamed_at_0x140bb4aac)];
     if (VER >= 0x424ccd) uint32 unnamed_at_0x140bb4bb0;
     if (VER >= 0x424ccd) uint32 unnamed_at_0x140bb4bed;
+    if (VER >= SAVE_68) ubyte unknown_68[8];  // position assumed (zeros in the one rec)
     ubyte end_marker[2];
 };
 

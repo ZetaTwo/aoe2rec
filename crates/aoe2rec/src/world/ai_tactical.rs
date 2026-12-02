@@ -1,5 +1,6 @@
 //! The tactical AI's state: unit groups, their targets, gather locations and paths.
 
+use super::SAVE_68;
 use binrw::binrw;
 use serde::Serialize;
 
@@ -491,6 +492,12 @@ pub struct TribeTacticalAiState {
     /// read at 0x140bb4bed into a local (local_224)
     #[br(if(ver >= 0x424ccd))]
     pub unnamed_at_0x140bb4bed: Option<u32>,
+    /// aoe2rec: from 68, 8 bytes before the end marker (zero in the corpus). Seen in one
+    /// rec, the only header with a tactical AI module from 66.3 on (68.0, build 180059);
+    /// genie's 66.6 layout ends after the two fields before, so 67 or 68 added them. The
+    /// position within the zero run is assumed.
+    #[br(if(ver >= SAVE_68))]
+    pub unknown_68: Option<[u8; 8]>,
     /// unnamed in the binary
     /// the routine's closing marker
     pub end_marker: [u8; 2],
@@ -593,6 +600,7 @@ impl Default for TribeTacticalAiState {
             unnamed_at_0x140bb4b0a: Default::default(),
             unnamed_at_0x140bb4bb0: Some(Default::default()),
             unnamed_at_0x140bb4bed: Some(Default::default()),
+            unknown_68: Default::default(),
             end_marker: *b"\x20\x0a",
         }
     }
