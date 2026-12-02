@@ -414,6 +414,7 @@ pub struct RgeVisibleMap {
     pub player_get_id: u16,
     /// HD RGE_Visible_Map::visible_map (int16 per tile)
     #[br(if(!((width_value < 1) || (height_value < 1))), count = (width_value.max(0) as usize) * (height_value.max(0) as usize))]
+    #[bw(assert(visible_map.as_ref().is_none_or(|v| v.len() == ((*width_value).max(0) as usize) * ((*height_value).max(0) as usize))))]
     pub visible_map: Option<Vec<i16>>,
 }
 
@@ -484,6 +485,7 @@ pub struct VisibleResourceManager {
     pub num_visible_resource_lists: i32,
     /// size and used count per list
     #[br(if(!(num_visible_resource_lists < 1) && num_visible_resource_lists > 0), count = num_visible_resource_lists.max(0) as usize)]
+    #[bw(assert(list_sizes.as_ref().is_none_or(|v| v.len() == (*num_visible_resource_lists).max(0) as usize)))]
     pub list_sizes: Option<Vec<VisibleResourceListSize>>,
     /// the used records per list
     #[br(if(!(num_visible_resource_lists < 1) && num_visible_resource_lists > 0), parse_with = binrw::helpers::args_iter(list_sizes.iter().flatten().map(|sizes| sizes.vr_list_used.max(0)).map(|value| (ver, value as i32,)).collect::<Vec<_>>()))]
@@ -522,6 +524,7 @@ pub struct PlayerObjects {
     pub master_object_num: i32,
     /// one flag per master; the loop below reads the enabled ones
     #[br(count = master_object_num.max(0) as usize)]
+    #[bw(assert(enabled.len() == (*master_object_num).max(0) as usize))]
     pub enabled: Vec<u32>,
     /// unnamed in the binary
     /// a marker the game checks
@@ -529,6 +532,7 @@ pub struct PlayerObjects {
     pub marker: Option<[u8; 1]>,
     /// an enabled master: marker, type, the master, marker
     #[br(if(!(master_object_num < 1) && master_object_num > 0), count = enabled.iter().filter(|&&flag| flag != 0).count() as usize, args { inner: (ver,) })]
+    #[bw(assert(masters.as_ref().is_none_or(|v| v.len() == (*enabled).iter().filter(|&& flag| flag != 0).count() as usize)))]
     pub masters: Option<Vec<PlayerMaster>>,
     #[serde(skip_serializing)]
     pub unknown_before_rge_visible_map: [u8; 1],
@@ -860,9 +864,11 @@ pub struct WorldPlayerBase {
     pub marker: [u8; 1],
     /// HD RGE_Player::attributes (float*)
     #[br(count = attribute_num.max(0) as usize)]
+    #[bw(assert(attributes.len() == (*attribute_num).max(0) as usize))]
     pub attributes: Vec<f32>,
     /// a second attribute array of DE (save > 0x140f5b), unnamed
     #[br(count = attribute_num.max(0) as usize)]
+    #[bw(assert(attributes_2.len() == (*attribute_num).max(0) as usize))]
     pub attributes_2: Vec<u32>,
     #[serde(skip_serializing)]
     pub unknown_before_view_x: [u8; 1],
@@ -877,6 +883,7 @@ pub struct WorldPlayerBase {
     pub view_stack_size: i32,
     /// HD RGE_Player::view_stack: (x, y) per saved view
     #[br(if((1..=10).contains(&view_stack_size)), count = view_stack_size.max(0) as usize)]
+    #[bw(assert(views.as_ref().is_none_or(|v| v.len() == (*view_stack_size).max(0) as usize)))]
     pub views: Option<Vec<SavedView>>,
     /// game: `map_x`
     /// read at 0x1416408b4; named by the save's write of this member at 0x14166d212
@@ -921,6 +928,7 @@ pub struct WorldPlayerBase {
     /// game: `mStartingScouts[i]`
     /// read at 0x141640eaa; named by the save's write in the same place (0x14166b820, write at 0x14166e44f)
     #[br(count = count.max(0) as usize)]
+    #[bw(assert(starting_scouts.len() == (*count).max(0) as usize))]
     pub starting_scouts: Vec<u32>,
     /// game: `mLineRatio`
     /// read at 0x1416416b5; named by the save's write of this member at 0x14166e4bc
@@ -1035,6 +1043,7 @@ pub struct WorldPlayerBase {
     /// game: `temp_int`
     /// read at 0x14164224a; named by the save's write in the same place (0x14166b820, write at 0x1416705a2)
     #[br(count = active_selection_count.max(0) as usize)]
+    #[bw(assert(temp_int.len() == (*active_selection_count).max(0) as usize))]
     pub temp_int: Vec<u32>,
     /// game: `&preferredTradeDistance`
     /// helper 0x140a91160

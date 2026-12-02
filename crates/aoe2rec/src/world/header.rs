@@ -390,6 +390,7 @@ pub struct GameOptions {
     /// game: `&mPlayerInfo[i]`
     /// read by 0x1412dcf30
     #[br(count = max_players_for_lobby as usize, args { inner: (ver,) })]
+    #[bw(assert(player_info.len() == (*max_players_for_lobby) as usize))]
     pub player_info: Vec<PlayerInfo>,
     /// game: `&dummyNumberOfMapTiles`
     /// read by 0x140ee45b0, a routine of one read
@@ -506,6 +507,7 @@ pub struct GameOptions {
     /// game: `&mPlayerInfo[i].getInLobby()`
     /// read by 0x1412dd820, a routine of one read
     #[br(count = max_players_for_lobby as usize)]
+    #[bw(assert(player_info_get_in_lobby.len() == (*max_players_for_lobby) as usize))]
     pub player_info_get_in_lobby: Vec<u8>,
     /// game: `&mStartButtonPressed`
     /// read by 0x1412dd820, a routine of one read

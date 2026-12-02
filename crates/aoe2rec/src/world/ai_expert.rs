@@ -26,6 +26,7 @@ pub struct AiRule {
     /// game: `&list->ruleElements[list->ruleElementsPtr]`
     /// helper 0x140af4a90
     #[br(count = rule[13] as usize)]
+    #[bw(assert(list_rule_elements.len() == (*rule)[13] as usize))]
     pub list_rule_elements: Vec<[u8; 24]>,
     /// game: `&stringLengthByte`
     /// `&stringLengthByte` (line 0x11d), only with scriptDebugging
@@ -34,6 +35,7 @@ pub struct AiRule {
     /// game: `buffer`
     /// helper 0x14092a340
     #[br(if(script_debugging == 1), count = (rule_name_length.unwrap_or_default() + 1) as usize)]
+    #[bw(assert(buffer.as_ref().is_none_or(|v| v.len() == ((*rule_name_length).unwrap_or_default() + 1) as usize)))]
     pub buffer: Option<Vec<u8>>,
 }
 

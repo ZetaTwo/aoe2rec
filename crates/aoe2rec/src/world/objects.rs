@@ -100,6 +100,7 @@ pub struct RgeStaticObject {
     /// aoe2rec: a version gate in the count: before 66 the u16 is not followed by entries
     /// (2 with none in the corpus).
     #[br(count = if ver >= SAVE_66 { attributes_size as usize } else { 0 })]
+    #[bw(assert(attributes.is_empty() || attributes.len() == usize::from(*attributes_size)))]
     pub attributes: Vec<RgeStaticObjectEntry1>,
     /// game: `mWorkerNum`
     /// read at 0x1411a0485

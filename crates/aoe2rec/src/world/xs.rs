@@ -155,10 +155,12 @@ pub struct XsVariableEntry {
     /// game: `(BYTE*)(mData+sizeof(int32_t))`
     /// helper 0x140c94660
     #[br(if((kind == 16) || (kind == 64)), count = data_length.max(0) as usize)]
+    #[bw(assert(datasizeofint32_t.as_ref().is_none_or(|v| v.len() == (*data_length).max(0) as usize)))]
     pub datasizeofint32_t: Option<Vec<u8>>,
     /// game: `(BYTE*)mData`
     /// helper 0x140c94660
     #[br(if(!((kind == 16) || (kind == 64))), count = data_length.max(0) as usize)]
+    #[bw(assert(data.as_ref().is_none_or(|v| v.len() == (*data_length).max(0) as usize)))]
     pub data: Option<Vec<u8>>,
 }
 
@@ -206,6 +208,7 @@ pub struct BxsSymbol {
     /// game: `mSymbol`
     /// helper 0x14092a340
     #[br(if(!(symbol_length < 1)), count = (symbol_length + 1) as usize)]
+    #[bw(assert(symbol.as_ref().is_none_or(|v| v.len() == ((*symbol_length) + 1) as usize)))]
     pub symbol: Option<Vec<u8>>,
     /// game: `&mType`
     /// helper 0x140c94e10
@@ -348,6 +351,7 @@ pub struct XsFileEntry {
     /// game: `mFilename`
     /// helper 0x14092a340
     #[br(if(filename_length > 0), count = (filename_length + 1) as usize)]
+    #[bw(assert(filename.as_ref().is_none_or(|v| v.len() == ((*filename_length) + 1) as usize)))]
     pub filename: Option<Vec<u8>>,
     /// game: `&mSourceLength`
     /// helper 0x140a91060
@@ -355,6 +359,7 @@ pub struct XsFileEntry {
     /// game: `mSource`
     /// helper 0x14092a340
     #[br(if(source_length > 0), count = (source_length + 1) as usize)]
+    #[bw(assert(source.as_ref().is_none_or(|v| v.len() == ((*source_length) + 1) as usize)))]
     pub source: Option<Vec<u8>>,
     /// game: `&numberSourceLines`
     /// read at 0x1416f19f2

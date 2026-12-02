@@ -68,6 +68,7 @@ pub struct History {
     pub count: i32,
     /// `temp->event`, `temp->time_slice`, …: one per event
     #[br(count = count.max(0) as usize)]
+    #[bw(assert(events.len() == (*count).max(0) as usize))]
     pub events: Vec<HistoryEvent>,
     /// game: `old_total_razings`
     /// read at 0x141562eac
@@ -126,10 +127,12 @@ pub struct History {
     /// game: `old_player_kill_BV[cntr]`
     /// read at 0x1415646be
     #[br(count = num_max_players.max(0) as usize)]
+    #[bw(assert(old_player_kill_bv.len() == (*num_max_players).max(0) as usize))]
     pub old_player_kill_bv: Vec<u32>,
     /// game: `old_player_razing_BV[cntr]`
     /// read at 0x1415647e0
     #[br(count = num_max_players.max(0) as usize)]
+    #[bw(assert(old_player_razing_bv.len() == (*num_max_players).max(0) as usize))]
     pub old_player_razing_bv: Vec<u32>,
     /// game: `running_ave_BV_percent`
     /// read at 0x14156484d

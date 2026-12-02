@@ -111,6 +111,25 @@ fn it_writes_recs_back() {
 }
 
 #[test]
+fn it_writes_edited_lists_with_their_counts() {
+    let data = std::fs::read("beargwyn_vs_kamlesh.aoe2record").unwrap();
+    let mut savegame = Savegame::from_slice(&data).unwrap();
+    let base_world = &mut savegame.chapters[0].header.world.base_world;
+    // a count computed on write follows the list
+    base_world.per_player[1].player_name = b"a longer player name".to_vec();
+    let reparsed = Savegame::from_slice(&savegame.to_bytes().unwrap()).unwrap();
+    assert_eq!(
+        reparsed.chapters[0].header.world.base_world.per_player[1].player_name,
+        b"a longer player name"
+    );
+    // a count that other lists share is checked instead
+    let base_world = &mut savegame.chapters[0].header.world.base_world;
+    let extra = base_world.victory_conditions[0].clone();
+    base_world.victory_conditions.push(extra);
+    assert!(savegame.to_bytes().is_err());
+}
+
+#[test]
 fn it_summarizes_without_the_full_model() {
     let data = std::fs::read("Fallingstar_vs_Eden_multichapter.aoe2record").unwrap();
     let summary = MatchSummary::from_slice(&data).unwrap();

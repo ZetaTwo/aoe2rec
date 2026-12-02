@@ -412,19 +412,26 @@ can even apply to them is open, and the use is being discussed with genie's auth
     `#[bw(assert(field.len() == N))]`. `genie_diff.py` counts both as known kinds. The fixed
     text buffers `player_name` (256) and `game_version` (8) serialize as the text before the
     first NUL (`buffer_text`).
-  - Counts read from a field (`count = num_x`): use `#[br(temp)]` +
-    `#[bw(try_calc = ...)]` for the count wherever the count field does nothing else, as
-    the operations and `LenString*` already do, so it is computed from the `Vec` on write.
-    That removes those count fields from the public structs. Where a count is also used
-    otherwise (several lists, a gate), assert on write instead.
-    In progress (2026-12-02): the 172 plain ones are done (an integer count field used only
-    as one ungated `Vec`'s `count = n as usize` or `n.max(0) as usize`); `genie_diff.py`
-    counts them as "count computed on write". The full corpus still round-trips (14050), so
-    no such count is negative there. Then 35 gated ones: a list read only `if(n > 0)` is a
-    plain `Vec` (an empty list reads the same; `genie_diff.py`: "genie's if(count > 0) on a
-    list dropped"); a list whose count is gated (`ver >= SAVE_66`, BXS `version > 1`) takes
-    the count's gate as `Option<Vec>` and the count is computed from it, so writing needs no
-    version; `AiList.rules`/`AiGroupTable.groups` (gated on `in_use`) write 0 when absent.
+  - Done (2026-12-02): counts read from a field (`count = n`). Where the count field does
+    nothing else it is `#[br(temp)]` + `#[bw(try_calc = ...)]`, computed from the list on
+    write and gone from the public structs (207): 172 plain ones; 12 lists read only
+    `if(n > 0)` became plain `Vec`s (an empty list reads the same; `genie_diff.py`: "genie's
+    if(count > 0) on a list dropped"), with `AiStdString.text`; 20 lists whose count is
+    gated (`ver >= SAVE_66`, BXS `version > 1`) take the count's gate as `Option<Vec>`, and
+    the count is computed from it, so writing needs no version; `AiList.rules` and
+    `AiGroupTable.groups` (gated on `in_use`) write 0 when absent. The other 60 lists, whose
+    count is shared (several lists, a nested struct's args) or not a plain length (`n + 1`
+    strings, `rule[13]`, the nonzero `enabled` flags), assert their length on write
+    (`RgeStaticObject.attributes`: empty or `attributes_size`, as `ver` is not known when
+    writing). The full corpus still round-trips (14050): no computed count was negative
+    and no assert fires. `it_writes_edited_lists_with_their_counts` covers both kinds.
+  - Open: 24 lists take their count from a parent through `import` args (`num_players`,
+    `map_width`, the disabled tech/unit/building counts, ...), which writing does not see;
+    checking them needs `#[bw(import(...))]` and the parents passing the counts on write.
+    The `n + 1` strings (`BxsSymbol.symbol`, `XsFileEntry.filename`/`source`,
+    `AiRule.buffer`) could become a NUL-terminated string shape with a computed length. A
+    gated `Option` that is `Some` where its gate is false is written anyway (nothing
+    checks presence against the gate).
 - Test the 010 templates in 010 Editor.
 - Headers that do not read (full corpus): 60.1, 61.5 and 62.0 (one each; the layout starts
   at 63; see the 61.5/62.0 note under "World layout"); 68.9 in `TribeCombatObjectEntry1`

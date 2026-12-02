@@ -277,21 +277,26 @@ pub struct BaseScenario {
     pub gaia_player_index: u32,
     /// a loop of 1 reads; named after its entries' only member (`playerName`)
     #[br(count = max_players.max(0) as usize)]
+    #[bw(assert(player_name.len() == (*max_players).max(0) as usize))]
     pub player_name: Vec<BaseScenarioEntry1>,
     /// game: `&playerNameStringId`
     /// read by 0x140c949d0, a routine of one read
     #[br(count = max_players.max(0) as usize)]
+    #[bw(assert(player_name_string_id.len() == (*max_players).max(0) as usize))]
     pub player_name_string_id: Vec<i32>,
     /// a loop of 5 reads; named by the words its entries' members share (`mPlayerActiveArray`, `mPlayerType`, `mPlayerCivilization`, `mPlayerArchitecture`, `mPlayerPosture`)
     #[br(count = max_players.max(0) as usize, args { inner: (ver,) })]
+    #[bw(assert(player.len() == (*max_players).max(0) as usize))]
     pub player: Vec<BaseScenarioEntry2>,
     /// game: `mPlayerCivLockArray.data()`
     /// helper 0x140c68f90
     #[br(count = max_players.max(0) as usize)]
+    #[bw(assert(player_civ_lock_array.len() == (*max_players).max(0) as usize))]
     pub player_civ_lock_array: Vec<i32>,
     /// game: `mPlayerPersonalityLockArray.data()`
     /// helper 0x140c68f90
     #[br(count = max_players.max(0) as usize)]
+    #[bw(assert(player_personality_lock_array.len() == (*max_players).max(0) as usize))]
     pub player_personality_lock_array: Vec<i32>,
     /// game: `&victory_conquest`
     /// helper 0x140c94e10
@@ -362,21 +367,26 @@ pub struct BaseScenario {
     /// game: `mBuildListFileName[i]`
     /// helper 0x140934200; named by the save's write in the same place (0x140cac1b0, write at 0x140cafc54)
     #[br(count = max_players.max(0) as usize)]
+    #[bw(assert(build_list_file_name.len() == (*max_players).max(0) as usize))]
     pub build_list_file_name: Vec<LenString16>,
     /// game: `mCityPlanFileName[i]`
     /// helper 0x140934200; named by the save's write in the same place (0x140cac1b0, write at 0x140cafcd0)
     #[br(count = max_players.max(0) as usize)]
+    #[bw(assert(city_plan_file_name.len() == (*max_players).max(0) as usize))]
     pub city_plan_file_name: Vec<LenString16>,
     /// game: `mAiRulesFileName[i]`
     /// helper 0x140934200; named by the save's write in the same place (0x140cac1b0, write at 0x140cafd46)
     #[br(count = max_players.max(0) as usize)]
+    #[bw(assert(ai_rules_file_name.len() == (*max_players).max(0) as usize))]
     pub ai_rules_file_name: Vec<LenString16>,
     /// a loop of 6 reads; named by the words its entries' members share (`mBuildListFileData`, `mCityPlanFileData`, `mAiRulesFileData`)
     #[br(count = max_players.max(0) as usize)]
+    #[bw(assert(file_data.len() == (*max_players).max(0) as usize))]
     pub file_data: Vec<BaseScenarioEntry3>,
     /// game: `mAiRulesType.data()`
     /// helper 0x140c94660
     #[br(count = max_players.max(0) as usize)]
+    #[bw(assert(ai_rules_kind.len() == (*max_players).max(0) as usize))]
     pub ai_rules_kind: Vec<u8>,
     /// game: `&val`
     /// helper 0x140a91060
@@ -521,6 +531,7 @@ pub struct TribeScenario {
     pub base_scenario: BaseScenario,
     /// a loop of 7 reads; named after the member its entries index (`player_info`)
     #[br(count = base_scenario.max_players as usize)]
+    #[bw(assert(player_info.len() == base_scenario.max_players as usize))]
     pub player_info: Vec<TribeScenarioEntry1>,
     /// game: `&checksum`
     /// helper 0x140a91060
@@ -542,11 +553,13 @@ pub struct TribeScenario {
     pub victory_time: i32,
     /// a loop of 1 reads; named after the member its entries index (`Opponent`)
     #[br(count = base_scenario.max_players as usize, args { inner: (base_scenario.max_players,) })]
+    #[bw(assert(opponent.len() == base_scenario.max_players as usize))]
     pub opponent: Vec<TribeScenarioEntry2>,
     /// game: `buffer`
     /// read at 0x140ce7519
     #[br(count = base_scenario.max_players as usize)]
     #[serde(serialize_with = "super::shapes::serialize_array_vec")]
+    #[bw(assert(buffer.len() == base_scenario.max_players as usize))]
     pub buffer: Vec<[u8; 720]>,
     /// game: `checksum`
     /// read at 0x140ce7e10
@@ -554,6 +567,7 @@ pub struct TribeScenario {
     /// game: `AlliedVictory.data()`
     /// helper 0x140c68f90
     #[br(count = base_scenario.max_players as usize)]
+    #[bw(assert(allied_victory.len() == base_scenario.max_players as usize))]
     pub allied_victory: Vec<i32>,
     /// game: `&teams_locked`
     /// helper 0x140ccd170
@@ -570,6 +584,7 @@ pub struct TribeScenario {
     /// game: `num_disable_techs.data()`
     /// helper 0x140c68f90
     #[br(count = base_scenario.max_players as usize)]
+    #[bw(assert(num_disable_techs.len() == base_scenario.max_players as usize))]
     pub num_disable_techs: Vec<i32>,
     /// one per player, counted by num_disable_techs
     #[br(if(base_scenario.max_players != 0), parse_with = binrw::helpers::args_iter(num_disable_techs.iter().copied().map(|value| (value as i32,)).collect::<Vec<_>>()))]
@@ -577,6 +592,7 @@ pub struct TribeScenario {
     /// game: `num_disable_units.data()`
     /// helper 0x140c68f90
     #[br(count = base_scenario.max_players as usize)]
+    #[bw(assert(num_disable_units.len() == base_scenario.max_players as usize))]
     pub num_disable_units: Vec<i32>,
     /// one per player, counted by num_disable_units
     #[br(if(base_scenario.max_players != 0), parse_with = binrw::helpers::args_iter(num_disable_units.iter().copied().map(|value| (value as i32,)).collect::<Vec<_>>()))]
@@ -584,6 +600,7 @@ pub struct TribeScenario {
     /// game: `num_disable_buildings.data()`
     /// helper 0x140c68f90
     #[br(count = base_scenario.max_players as usize)]
+    #[bw(assert(num_disable_buildings.len() == base_scenario.max_players as usize))]
     pub num_disable_buildings: Vec<i32>,
     /// one per player, counted by num_disable_buildings
     #[br(if(base_scenario.max_players != 0), parse_with = binrw::helpers::args_iter(num_disable_buildings.iter().copied().map(|value| (value as i32,)).collect::<Vec<_>>()))]
@@ -594,6 +611,7 @@ pub struct TribeScenario {
     /// game: `&mPlayerAge[i]`
     /// read by 0x140cccd30, a routine of one read
     #[br(count = base_scenario.max_players as usize)]
+    #[bw(assert(player_age.len() == base_scenario.max_players as usize))]
     pub player_age: Vec<i32>,
     /// game: `checksum`
     /// read at 0x140ceb5c4
@@ -610,6 +628,7 @@ pub struct TribeScenario {
     /// game: `bases_priorities.data()`
     /// helper 0x140c94660
     #[br(count = base_scenario.max_players as usize)]
+    #[bw(assert(bases_priorities.len() == base_scenario.max_players as usize))]
     pub bases_priorities: Vec<u8>,
     /// game: `&mTriggerCount`
     /// helper 0x140a91060
@@ -632,6 +651,7 @@ pub struct TribeScenario {
     /// game: `mPlayerViews`
     /// a loop of 2 reads; named by the save's write in the same place (0x140ced220)
     #[br(count = base_scenario.max_players as usize)]
+    #[bw(assert(player_views.len() == base_scenario.max_players as usize))]
     pub player_views: Vec<TribeScenarioEntry6>,
     /// game: `&mBlockHumanityTeamChange`
     /// helper 0x140ccd170
@@ -639,6 +659,7 @@ pub struct TribeScenario {
     /// game: `&pop`
     /// read at 0x140cecadb
     #[br(count = base_scenario.max_players as usize)]
+    #[bw(assert(pop.len() == base_scenario.max_players as usize))]
     pub pop: Vec<u32>,
     /// game: `&mSecondaryGameModes`
     /// helper 0x140a91060

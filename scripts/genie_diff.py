@@ -7,7 +7,7 @@ Usage:
 
 Sorts every difference, field by field, into the kinds AGENT.md documents (version gates,
 `unknown_before_*` fields, genie's magics and asserts removed, `ver`/`build` passed down,
-fixed counts read into arrays or asserted on write, counts computed on write,
+fixed counts read into arrays, counts computed or asserted on write,
 genie's `if(count > 0)` on a list dropped, `aoe2rec:` notes) and prints the rest.
 Exits with 1 when something is unexplained.
 """
@@ -111,19 +111,16 @@ def as_array(genie, ours):
 
 
 def without_len_assert(ours):
-    """Our field without the write assert that keeps a long fixed count (`count = N`), or
-    None when it has none."""
-    counts = [
-        c for a in ours["attrs"] if (c := COUNT.search(a)) and a.startswith("br(")
-    ]
-    if not counts:
+    """Our field without the write assert that keeps its length at its `count`, or None
+    when it has none."""
+    if not any(a.startswith("br(") and "count = " in a for a in ours["attrs"]):
         return None
-    n, name = counts[0].group(2), re.escape(ours["name"])
-    check = (
-        rf"bw\(assert\({name}\.len\(\) == {n}\)\)"
-        rf"|bw\(assert\({name}\.as_ref\(\)\.is_none_or\(\|v\| v\.len\(\) == {n}\)\)\)"
+    name = re.escape(ours["name"])
+    check = re.compile(
+        rf"bw\(assert\(({name}\.len\(\) == |{name}\.as_ref\(\)\.is_none_or\(\|v\| v\.len\(\) == "
+        rf"|{name}\.is_empty\(\) \|\| {name}\.len\(\) == ).*\)\)"
     )
-    attrs = [a for a in ours["attrs"] if not re.fullmatch(check, a)]
+    attrs = [a for a in ours["attrs"] if not check.fullmatch(a)]
     return {**ours, "attrs": attrs} if len(attrs) < len(ours["attrs"]) else None
 
 
@@ -259,7 +256,7 @@ def main():
                 and asserted["attrs"] == theirs_f["attrs"]
                 or explain(theirs_f, asserted)
             ):
-                kinds["fixed count asserted on write"] += 1
+                kinds["list length asserted on write"] += 1
             elif (computed := without_computed_count(field)) and (
                 computed["type"] == theirs_f["type"]
                 and computed["attrs"] == theirs_f["attrs"]

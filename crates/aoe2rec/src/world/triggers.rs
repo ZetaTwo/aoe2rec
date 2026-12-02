@@ -36,6 +36,7 @@ pub struct TriggerEffect {
     pub audio_file: Vec<u8>,
     /// the save's `Write(objects, values[FieldSetObjects] * sizeof(int32_t))`
     #[br(if(values.get(4).copied().unwrap_or(-1) > 0), count = values.get(4).map_or(0, |&count| count.max(0) as usize) as usize)]
+    #[bw(assert(objects.as_ref().is_none_or(|v| v.len() == (*values).get(4).map_or(0, |&count| count.max(0) as usize) as usize)))]
     pub objects: Option<Vec<i32>>,
     /// the save's `Write(&option1TextLength, sizeof(int32_t))`
     #[br(temp)]
@@ -139,17 +140,21 @@ pub struct TribeTrigger {
     pub effect_num: i32,
     /// read by 0x141570220; named by the save's write in the same place (0x141584a50)
     #[br(count = effect_num.max(0) as usize, args { inner: (ver, trigger_version,) })]
+    #[bw(assert(effect_list.len() == (*effect_num).max(0) as usize))]
     pub effect_list: Vec<TriggerEffect>,
     /// the save's `Write(&effect_order[i], …)`
     #[br(count = effect_num.max(0) as usize)]
+    #[bw(assert(effect_order.len() == (*effect_num).max(0) as usize))]
     pub effect_order: Vec<i32>,
     /// the save's `Write(&condition_num, …)`
     pub condition_num: i32,
     /// read by 0x14156d0b0; named by the save's write in the same place (0x141584a50)
     #[br(if(!(condition_num < 1) && condition_num > 0), count = condition_num.max(0) as usize, args { inner: (ver, trigger_version,) })]
+    #[bw(assert(condition_list.as_ref().is_none_or(|v| v.len() == (*condition_num).max(0) as usize)))]
     pub condition_list: Option<Vec<TribeTriggerCondition>>,
     /// the save's `Write(&condition_order[i], …)`
     #[br(count = condition_num.max(0) as usize)]
+    #[bw(assert(condition_order.len() == (*condition_num).max(0) as usize))]
     pub condition_order: Vec<i32>,
 }
 
@@ -255,10 +260,12 @@ pub struct TriggerSystem {
     pub trigger_num: i32,
     /// read by 0x14156bd00; named by the save's write in the same place (0x141587990)
     #[br(if(!(trigger_num < 1) && trigger_num > 0), count = trigger_num.max(0) as usize, args { inner: (ver, trigger_version,) })]
+    #[bw(assert(trigger_list.as_ref().is_none_or(|v| v.len() == (*trigger_num).max(0) as usize)))]
     pub trigger_list: Option<Vec<TribeTrigger>>,
     /// game: `trigger_order[i]`
     /// read at 0x14156e1c6; named by the save's write in the same place (0x141587990, write at 0x141587f83)
     #[br(if(!(trigger_num < 1) && trigger_num > 0), count = trigger_num.max(0) as usize)]
+    #[bw(assert(trigger_order.as_ref().is_none_or(|v| v.len() == (*trigger_num).max(0) as usize)))]
     pub trigger_order: Option<Vec<u32>>,
     /// game: `variables[i]`
     /// read at 0x14156e2e8; named by the save's write in the same place (0x141587990, write at 0x14158802c)

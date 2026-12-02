@@ -116,6 +116,7 @@ pub struct BaseWorld {
     /// game: `player_time_delta[i]`
     /// read at 0x14153adfc
     #[br(count = num_players.max(0) as usize)]
+    #[bw(assert(player_time_delta.len() == (*num_players).max(0) as usize))]
     pub player_time_delta: Vec<u32>,
     /// read by 0x140f6a610; named by the save's write in the same place (0x141546db0)
     #[br(args(ver))]
@@ -128,9 +129,11 @@ pub struct BaseWorld {
     pub exe_id: i32,
     /// the player list: one player per `&numPlayers` (the factory WorldPlayerFactory.cpp)
     #[br(count = num_players.max(0) as usize, args { inner: (ver, build, num_players.max(0) as usize,) })]
+    #[bw(assert(players.len() == (*num_players).max(0) as usize))]
     pub players: Vec<Positioned<Player>>,
     /// the second pass over the players: each one's RGE_Victory_Conditions (slot 97)
     #[br(count = num_players.max(0) as usize, args { inner: (ver,) })]
+    #[bw(assert(victory_conditions.len() == (*num_players).max(0) as usize))]
     pub victory_conditions: Vec<RgeVictoryConditions>,
     /// unnamed in the binary
     /// read by 0x140ce4640

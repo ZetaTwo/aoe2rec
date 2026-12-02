@@ -90,9 +90,11 @@ pub struct UmvDataList {
     /// game: `UMV_Data_GUID`
     /// read at 0x140f6a0ad; named by the save's write in the same place (0x140f6e1d0, write at 0x140f6e595)
     #[br(count = umv_data_list_used.max(0) as usize)]
+    #[bw(assert(umv_data_guid.len() == (*umv_data_list_used).max(0) as usize))]
     pub umv_data_guid: Vec<u32>,
     /// a loop of 2 reads; named after its count `umv_data_list_used`
     #[br(count = umv_data_list_used.max(0) as usize)]
+    #[bw(assert(umv_data_list.len() == (*umv_data_list_used).max(0) as usize))]
     pub umv_data_list: Vec<UmvDataListEntry1>,
 }
 
@@ -113,6 +115,7 @@ pub struct UnifiedVisibleMap {
     /// aoe2rec: two u32 per tile (genie: u64): two masks of 9 bits (gaia and 8 players),
     /// equal at game start, so perhaps visible and explored.
     #[br(if(!((map_height < 1) || (map_width < 1))), count = (map_width.max(0) as usize) * (map_height.max(0) as usize))]
+    #[bw(assert(unified_visible_map.as_ref().is_none_or(|v| v.len() == ((*map_width).max(0) as usize) * ((*map_height).max(0) as usize))))]
     pub unified_visible_map: Option<Vec<[u32; 2]>>,
 }
 
@@ -182,6 +185,7 @@ pub struct RgeMap {
     pub unencrypted_fog: u8,
     /// one row of tiles per `map_height`
     #[br(count = map_height.max(0) as usize, args { inner: (map_width,) })]
+    #[bw(assert(rows.len() == (*map_height).max(0) as usize))]
     pub rows: Vec<RgeMapRow>,
     /// unnamed in the binary
     /// read by 0x140f69c40

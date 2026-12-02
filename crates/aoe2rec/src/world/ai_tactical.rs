@@ -63,6 +63,7 @@ pub struct TribeTacticalRecord {
     /// game: `(unitsValue[i])`
     /// read at 0x140bd347d
     #[br(count = max_units.max(0) as usize)]
+    #[bw(assert(units_value.len() == (*max_units).max(0) as usize))]
     pub units_value: Vec<i32>,
     /// game: `numberUnitsValue`
     /// read at 0x140bd3947
@@ -128,6 +129,7 @@ pub struct TribeTacticalRecord {
     /// unnamed in the binary
     /// read at 0x140bd68bc
     #[br(count = max_units.max(0) as usize)]
+    #[bw(assert(unnamed_0x714.len() == (*max_units).max(0) as usize))]
     pub unnamed_0x714: Vec<u32>,
     /// game: `mRandomMovePoint`
     /// read at 0x140bd6a1c
