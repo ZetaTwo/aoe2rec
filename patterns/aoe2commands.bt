@@ -145,12 +145,6 @@ struct Pause (uint16 size) {
     if (size + 4 > fixed) int32 ids[(size + 4 - fixed) / 4];
 };
 
-// 0x0f
-struct Spec (uint16 size) {
-    local int fixed = 0x04;
-    if (size + 4 > fixed) ubyte data[size + 4 - fixed];
-};
-
 // 0x10
 struct GroupWaypoint (uint16 size) {
     local int fixed = 0x0a;
@@ -432,12 +426,6 @@ struct BuildingCommandQueue (uint16 size) {
 struct FireActiveAbility (uint16 size) {
     local int fixed = 0x04;
     if (size + 4 > fixed) ubyte rest[size + 4 - fixed];
-};
-
-// 0x35
-struct AiCommand (uint16 size) {
-    local int fixed = 0x04;
-    if (size + 4 > fixed) ubyte data[size + 4 - fixed];
 };
 
 // 0x60
@@ -819,12 +807,6 @@ struct TribeGiveAttributes (uint16 size) {
     ubyte to;
 };
 
-// 0xff
-struct Achievements (uint16 size) {
-    local int fixed = 0x04;
-    if (size + 4 > fixed) ubyte data[size + 4 - fixed];
-};
-
 struct Command {
     ubyte command <format=hex>;
     ubyte commp_id;
@@ -841,7 +823,6 @@ struct Command {
         case 0x0b: Resign resign(size); break;
         case 0x0c: AddWaypoint addwaypoint(size); break;
         case 0x0d: Pause pause(size); break;
-        case 0x0f: Spec spec(size); break;
         case 0x10: GroupWaypoint groupwaypoint(size); break;
         case 0x11: GroupAiOrder groupaiorder(size); break;
         case 0x12: UnitAiState unitaistate(size); break;
@@ -871,7 +852,6 @@ struct Command {
         case 0x2c: SeekShelter seekshelter(size); break;
         case 0x2d: BuildingCommandQueue buildingcommandqueue(size); break;
         case 0x2e: FireActiveAbility fireactiveability(size); break;
-        case 0x35: AiCommand aicommand(size); break;
         case 0x60: RgeGiveAttributes rgegiveattributes(size); break;
         case 0x64: Make make(size); break;
         case 0x65: Research research(size); break;
@@ -912,7 +892,6 @@ struct Command {
         case 0x8a: AiEffectPercent aieffectpercent(size); break;
         case 0x8c: AllBackToWork allbacktowork(size); break;
         case 0xc4: TribeGiveAttributes tribegiveattributes(size); break;
-        case 0xff: Achievements achievements(size); break;
         default: if (size > 0) ubyte data[size]; break;
     }
 };

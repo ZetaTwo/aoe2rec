@@ -330,7 +330,9 @@ can even apply to them is open, and the use is being discussed with genie's auth
   Differences from genie: `TransformObjects` (genie's layout does not fit the corpus),
   names from the old hand-written actions for genie placeholders only (genie's real names
   such as `tid`, `num`, `ids` stay), `GameSubcommand` and `OrderType` enums with an
-  `Unknown(n)` fallback, and 0x0f/0x35/0xff, which genie lacks, as raw bytes.
+  `Unknown(n)` fallback. 0x0f/0x35/0xff, which genie lacks, were kept as raw bytes
+  (upstream's placeholders `Spec`, `AiCommand`, `Achievements`) until 2026-12-02; none
+  occurs in the corpus, so they were removed and would now fall back to `Unknown`.
 - Step 4, first part (since replaced): the hand-written `RecHeader` modeled the start of
   the header and kept the rest as raw bytes; with it all 395 corpus recs round-tripped.
 - Done: step 5. `Savegame::to_bytes`/`write_to` write whole files; `write_chapters` (the
@@ -392,7 +394,10 @@ can even apply to them is open, and the use is being discussed with genie's auth
   - Optional: `[profile.dev.package."*"] opt-level = 2` to speed up the debug tests
     (~45 s now); measure first.
   Not for native release: `panic = "abort"` (PyO3 needs unwinding).
-- End-of-game statistics: decode the `Achievements` packet (0xff, raw bytes now).
+- End-of-game statistics: DE recs have none. No 0xff (`Achievements`, the AoC/UserPatch
+  packet) in the corpus; the only end-of-game data is the `PostGame` operation (game
+  length, leaderboards). Its unknowns are nearly constant (`unknown1` 4, `unknown2` 1,
+  `unknown3` (38, 2, 2, 1), once (120, 2, 2, 1) in 190 bench recs).
 - Test the 010 templates in 010 Editor.
 - Headers that do not read (full corpus): 60.1, 61.5 and 62.0 (one each; the layout starts
   at 63; see the 61.5/62.0 note under "World layout"); 68.0 in a computer

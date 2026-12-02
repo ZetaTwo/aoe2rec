@@ -58,9 +58,6 @@ pub enum Command {
     #[br(pre_assert(command == 0x0d))]
     #[bw(magic = 0x0du8)]
     Pause(Pause),
-    #[br(pre_assert(command == 0x0f))]
-    #[bw(magic = 0x0fu8)]
-    Spec(Spec),
     #[br(pre_assert(command == 0x10))]
     #[bw(magic = 0x10u8)]
     GroupWaypoint(GroupWaypoint),
@@ -148,9 +145,6 @@ pub enum Command {
     #[br(pre_assert(command == 0x2e))]
     #[bw(magic = 0x2eu8)]
     FireActiveAbility(FireActiveAbility),
-    #[br(pre_assert(command == 0x35))]
-    #[bw(magic = 0x35u8)]
-    AiCommand(AiCommand),
     #[br(pre_assert(command == 0x60))]
     #[bw(magic = 0x60u8)]
     RgeGiveAttributes(RgeGiveAttributes),
@@ -271,9 +265,6 @@ pub enum Command {
     #[br(pre_assert(command == 0xc4))]
     #[bw(magic = 0xc4u8)]
     TribeGiveAttributes(TribeGiveAttributes),
-    #[br(pre_assert(command == 0xff))]
-    #[bw(magic = 0xffu8)]
-    Achievements(Achievements),
     /// A command byte without a known layout, or a packet that does not fit its layout.
     Unknown(#[br(args(command))] UnknownCommand),
 }
@@ -293,7 +284,6 @@ impl Command {
             Self::Resign(command) => command.packet_len(),
             Self::AddWaypoint(command) => command.packet_len(),
             Self::Pause(command) => command.packet_len(),
-            Self::Spec(command) => command.packet_len(),
             Self::GroupWaypoint(command) => command.packet_len(),
             Self::GroupAiOrder(command) => command.packet_len(),
             Self::UnitAiState(command) => command.packet_len(),
@@ -323,7 +313,6 @@ impl Command {
             Self::SeekShelter(command) => command.packet_len(),
             Self::BuildingCommandQueue(command) => command.packet_len(),
             Self::FireActiveAbility(command) => command.packet_len(),
-            Self::AiCommand(command) => command.packet_len(),
             Self::RgeGiveAttributes(command) => command.packet_len(),
             Self::Make(command) => command.packet_len(),
             Self::Research(command) => command.packet_len(),
@@ -364,7 +353,6 @@ impl Command {
             Self::AiEffectPercent(command) => command.packet_len(),
             Self::AllBackToWork(command) => command.packet_len(),
             Self::TribeGiveAttributes(command) => command.packet_len(),
-            Self::Achievements(command) => command.packet_len(),
             Self::Unknown(command) => command.packet_len(),
         }
     }
@@ -787,28 +775,6 @@ impl Pause {
     /// The length of the whole packet.
     pub fn packet_len(&self) -> usize {
         Self::FIXED + self.ids.len() * 4
-    }
-}
-
-/// `0x0f`, not in genie; raw bytes after the packet header.
-#[binrw]
-#[derive(Serialize, Debug, Clone, PartialEq)]
-pub struct Spec {
-    pub commp_id: u8,
-    #[br(temp, assert(tail_len(size, Self::FIXED).is_some()))]
-    #[bw(try_calc = packet_size(Self::FIXED, data.len()))]
-    size: u16,
-    #[br(count = tail_len(size, Self::FIXED).unwrap_or(0))]
-    pub data: Vec<u8>,
-}
-
-impl Spec {
-    /// The length of the fixed part, including the 4-byte packet header.
-    pub const FIXED: usize = 0x04;
-
-    /// The length of the whole packet.
-    pub fn packet_len(&self) -> usize {
-        Self::FIXED + self.data.len()
     }
 }
 
@@ -1586,28 +1552,6 @@ impl FireActiveAbility {
     /// The length of the whole packet.
     pub fn packet_len(&self) -> usize {
         Self::FIXED + self.rest.len()
-    }
-}
-
-/// `0x35`, not in genie; raw bytes after the packet header.
-#[binrw]
-#[derive(Serialize, Debug, Clone, PartialEq)]
-pub struct AiCommand {
-    pub commp_id: u8,
-    #[br(temp, assert(tail_len(size, Self::FIXED).is_some()))]
-    #[bw(try_calc = packet_size(Self::FIXED, data.len()))]
-    size: u16,
-    #[br(count = tail_len(size, Self::FIXED).unwrap_or(0))]
-    pub data: Vec<u8>,
-}
-
-impl AiCommand {
-    /// The length of the fixed part, including the 4-byte packet header.
-    pub const FIXED: usize = 0x04;
-
-    /// The length of the whole packet.
-    pub fn packet_len(&self) -> usize {
-        Self::FIXED + self.data.len()
     }
 }
 
@@ -2667,27 +2611,5 @@ impl TribeGiveAttributes {
     /// The length of the whole packet.
     pub fn packet_len(&self) -> usize {
         Self::FIXED
-    }
-}
-
-/// `0xff`, not in genie; raw bytes after the packet header.
-#[binrw]
-#[derive(Serialize, Debug, Clone, PartialEq)]
-pub struct Achievements {
-    pub commp_id: u8,
-    #[br(temp, assert(tail_len(size, Self::FIXED).is_some()))]
-    #[bw(try_calc = packet_size(Self::FIXED, data.len()))]
-    size: u16,
-    #[br(count = tail_len(size, Self::FIXED).unwrap_or(0))]
-    pub data: Vec<u8>,
-}
-
-impl Achievements {
-    /// The length of the fixed part, including the 4-byte packet header.
-    pub const FIXED: usize = 0x04;
-
-    /// The length of the whole packet.
-    pub fn packet_len(&self) -> usize {
-        Self::FIXED + self.data.len()
     }
 }
