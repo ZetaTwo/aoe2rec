@@ -403,6 +403,19 @@ can even apply to them is open, and the use is being discussed with genie's auth
   packet) in the corpus; the only end-of-game data is the `PostGame` operation (game
   length, leaderboards). Its unknowns are nearly constant (`unknown1` 4, `unknown2` 1,
   `unknown3` (38, 2, 2, 1), once (120, 2, 2, 1) in 190 bench recs).
+- Make the model unable to write a broken file (proposal, 2026-12-02). Writing back what
+  was read is exact, but a `Save` built or edited in code can disagree with its own counts:
+  - 47 world-layout fields are `Vec`s read with a fixed `count = N` (genie's way). Up to 32
+    (38 fields): make them `[T; N]` (binrw passes `args` to each element; update the
+    `Default` entries and the 010 template). Above 32 (9 fields, 50 to 9000): serde and
+    `Default` stop at 32 and `[u32; 9000]` is 36 KB built on the stack while reading, so keep
+    the `Vec` with `#[bw(assert(field.len() == N))]`. `genie_diff.py` then needs to accept
+    "genie's fixed-count `Vec`, our array" as a known kind.
+  - Counts read from a field (`count = num_x`): use `#[br(temp)]` +
+    `#[bw(try_calc = ...)]` for the count wherever the count field does nothing else, as
+    the operations and `LenString*` already do, so it is computed from the `Vec` on write.
+    That removes those count fields from the public structs. Where a count is also used
+    otherwise (several lists, a gate), assert on write instead.
 - Test the 010 templates in 010 Editor.
 - Headers that do not read (full corpus): 60.1, 61.5 and 62.0 (one each; the layout starts
   at 63; see the 61.5/62.0 note under "World layout"); 68.9 in `TribeCombatObjectEntry1`
