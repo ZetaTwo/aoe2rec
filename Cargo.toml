@@ -5,9 +5,9 @@ edition = "2021"
 license = "MIT OR Apache-2.0"
 
 [dependencies]
-aoe2rec = { version = "0.10.2", path = "crates/aoe2rec" }
+aoe2rec = { version = "0.10.2", path = "crates/aoe2rec", features = ["verbose-errors"] }
 aoe2rec-edit = { version = "0.1.0", path = "crates/aoe2rec-edit" }
-binrw = "0.15"
+binrw = { version = "0.15", default-features = false, features = ["std"] }
 clap = { version = "4.6.10", features = ["derive"] }
 flate2 = "1.1.11"
 serde = "1.0.229"

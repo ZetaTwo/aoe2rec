@@ -6,7 +6,9 @@ description = "Library to parse Age of Empires II: Definitive Edition recorded g
 license = "MIT OR Apache-2.0"
 
 [dependencies]
-binrw = "0.15.0"
+# Without binrw's default verbose-backtrace: it embeds a highlighted source snippet of every
+# field for parse errors, over 1 MB of the wasm. The `verbose-errors` feature turns it on.
+binrw = { version = "0.15.0", default-features = false, features = ["std"] }
 bytes = { version = "1.8.0", features = ["std"] }
 chrono = "0.4.45"
 flate2 = { version = "1.1.11", features = ["zlib-rs"] }
@@ -22,8 +24,12 @@ wasm-bindgen = { version = "0.2.84", optional = true }
 [features]
 python = ["dep:pyo3", "dep:pythonize"]
 js = ["dep:wasm-bindgen", "dep:serde-wasm-bindgen"]
+# Parse errors that show the source of each field on the failing path.
+verbose-errors = ["binrw/verbose-backtrace"]
 
 [dev-dependencies]
+# Verbose parse errors in this crate's tests, benches and examples.
+binrw = { version = "0.15.0", features = ["verbose-backtrace"] }
 criterion = "0.8.2"
 
 [[bench]]
