@@ -191,7 +191,7 @@ pub fn remove_chat(save: &mut Savegame) -> usize {
         let before = chapter.operations.len();
         chapter
             .operations
-            .retain(|op| !matches!(op, Operation::Chat { .. }));
+            .retain(|op| !matches!(op, Operation::Chat(_)));
         removed += before - chapter.operations.len();
     }
     removed

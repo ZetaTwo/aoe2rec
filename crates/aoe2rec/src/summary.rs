@@ -21,7 +21,10 @@ use uuid::Uuid;
 use crate::commands::Resign;
 use crate::world::ai_expert::{AiExpertEngine, AiExpertState};
 use crate::world::{buffer_text, header_reader, PlayerInfo, SaveGameFileHeader, SigString};
-use crate::{Leaderboard, Operation, RecReader, END_OF_REPLAY_TYPE};
+use crate::{
+    ChatOperation, Leaderboard, PostGameOperation, PregameOperation, RecReader,
+    TriggerSyncOperation, END_OF_REPLAY_TYPE,
+};
 
 #[cfg(feature = "js")]
 use wasm_bindgen::prelude::wasm_bindgen;
@@ -466,23 +469,30 @@ fn read_operations(
                 skip(reader, 4)?;
                 return Ok(true);
             }
-            4..=6 => match Operation::read_options(reader, Endian::Little, (kind, major, first))? {
-                Operation::Chat { text, .. } => {
-                    if let Ok(chat) = serde_json::from_str::<ChatJson>(&text.text()) {
-                        events.chat.push(Chat {
-                            time: events.time,
-                            player: chat.player,
-                            channel: chat.channel,
-                            message: chat.message,
-                        });
-                    }
+            // Read on their own: `Operation` would bring in the actions' commands.
+            4 => {
+                let ChatOperation { text, .. } =
+                    ChatOperation::read_options(reader, Endian::Little, (major,))?;
+                if let Ok(chat) = serde_json::from_str::<ChatJson>(&text.text()) {
+                    events.chat.push(Chat {
+                        time: events.time,
+                        player: chat.player,
+                        channel: chat.channel,
+                        message: chat.message,
+                    });
                 }
-                Operation::PostGame { leaderboards, .. } => {
-                    events.post_game = true;
-                    events.leaderboard = leaderboards.into_iter().next();
-                }
-                _ => {}
-            },
+            }
+            5 if first => {
+                PregameOperation::read_le(reader)?;
+            }
+            5 => {
+                TriggerSyncOperation::read_le(reader)?;
+            }
+            6 => {
+                let PostGameOperation { leaderboards, .. } = PostGameOperation::read_le(reader)?;
+                events.post_game = true;
+                events.leaderboard = leaderboards.into_iter().next();
+            }
             kind => return Err(format!("unknown operation type {kind:#x}").into()),
         }
     }

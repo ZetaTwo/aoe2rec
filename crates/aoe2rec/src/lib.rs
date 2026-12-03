@@ -248,55 +248,77 @@ pub enum Operation {
     Viewlock { x: f32, y: f32, player_id: u32 },
     #[br(pre_assert(kind == 4))]
     #[bw(magic = 4u32)]
-    Chat {
-        /// -1 in every rec (genie-rec: the chat channel; not the JSON's `channel`).
-        channel: i32,
-        #[br(args(major))]
-        text: ChatText,
-    },
-    /// The rec's first operation.
+    Chat(#[br(args(major))] ChatOperation),
     #[br(pre_assert(kind == 5 && first))]
     #[bw(magic = 5u32)]
-    Pregame {
-        checksum_interval: u32,
-        multiplayer: u32,
-        rec_owner: u32,
-        reveal_map: u32,
-        use_sequence_numbers: u32,
-        number_of_chapters: u32,
-        aok_or_de: u32,
-    },
-    /// Type 5 after the rec's first operation: the recorded outcome of a trigger
-    /// condition (genie-rec's `de/body.rs`: `TriggerSync`). In the corpus only in the three
-    /// single-player campaign recs with triggers (63.0), in the first tick of every second
-    /// of game time, for exactly the triggers with an AI-signal (12) or object-visible (15)
-    /// condition: conditions the replay cannot work out for itself.
+    Pregame(PregameOperation),
     #[br(pre_assert(kind == 5 && !first))]
     #[bw(magic = 5u32)]
-    TriggerSync {
-        /// The index of the condition within its trigger, or -1 when it does not hold.
-        condition: i32,
-        /// The index of the trigger.
-        trigger: i32,
-    },
+    TriggerSync(TriggerSyncOperation),
     #[br(pre_assert(kind == 6))]
     #[bw(magic = 6u32)]
-    PostGame {
-        game_length: u32,
-        unknown1: u32,
-        unknown2: u32,
-        #[br(temp)]
-        #[bw(try_calc = leaderboards.len().try_into())]
-        num_leaderboards: u32,
-        #[br(count = num_leaderboards)]
-        leaderboards: Vec<Leaderboard>,
-        unknown3: [u32; 4],
-    },
+    PostGame(PostGameOperation),
     /// The end marker `CE A4 59 B1 05 DB 7B 43`. Its first four bytes are read as the
     /// operation type.
     #[br(pre_assert(kind == END_OF_REPLAY_TYPE), magic = b"\x05\xdb\x7b\x43")]
     #[bw(magic = b"\xce\xa4\x59\xb1\x05\xdb\x7b\x43")]
     EndOfReplay,
+}
+
+// The operations the match summary reads on their own, without the rest of `Operation`
+// (and the commands of its actions).
+
+/// A chat message (type 4).
+#[binrw]
+#[derive(Serialize, Debug, Clone, PartialEq)]
+#[br(import(major: u16))]
+pub struct ChatOperation {
+    /// -1 in every rec (genie-rec: the chat channel; not the JSON's `channel`).
+    pub channel: i32,
+    #[br(args(major))]
+    pub text: ChatText,
+}
+
+/// The rec's first operation (type 5).
+#[binrw]
+#[derive(Serialize, Debug, Clone, PartialEq)]
+pub struct PregameOperation {
+    pub checksum_interval: u32,
+    pub multiplayer: u32,
+    pub rec_owner: u32,
+    pub reveal_map: u32,
+    pub use_sequence_numbers: u32,
+    pub number_of_chapters: u32,
+    pub aok_or_de: u32,
+}
+
+/// Type 5 after the rec's first operation: the recorded outcome of a trigger condition
+/// (genie-rec's `de/body.rs`: `TriggerSync`). In the corpus only in the three single-player
+/// campaign recs with triggers (63.0), in the first tick of every second of game time, for
+/// exactly the triggers with an AI-signal (12) or object-visible (15) condition: conditions
+/// the replay cannot work out for itself.
+#[binrw]
+#[derive(Serialize, Debug, Clone, PartialEq)]
+pub struct TriggerSyncOperation {
+    /// The index of the condition within its trigger, or -1 when it does not hold.
+    pub condition: i32,
+    /// The index of the trigger.
+    pub trigger: i32,
+}
+
+/// The game's length and its leaderboards (type 6).
+#[binrw]
+#[derive(Serialize, Debug, Clone, PartialEq)]
+pub struct PostGameOperation {
+    pub game_length: u32,
+    pub unknown1: u32,
+    pub unknown2: u32,
+    #[br(temp)]
+    #[bw(try_calc = leaderboards.len().try_into())]
+    num_leaderboards: u32,
+    #[br(count = num_leaderboards)]
+    pub leaderboards: Vec<Leaderboard>,
+    pub unknown3: [u32; 4],
 }
 
 #[binrw]

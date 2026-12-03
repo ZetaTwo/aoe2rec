@@ -10,7 +10,7 @@
 
 use crate::{Error, Rng};
 use aoe2rec::commands::Command;
-use aoe2rec::{Operation, Savegame};
+use aoe2rec::{Operation, PostGameOperation, Savegame};
 use binrw::io::Cursor;
 use binrw::BinWrite;
 use std::ops::Range;
@@ -41,7 +41,7 @@ fn is_ending(operation: &Operation) -> bool {
         Operation::Action {
             command: Command::Resign(_),
             ..
-        } | Operation::PostGame { .. }
+        } | Operation::PostGame(_)
             | Operation::EndOfReplay
     )
 }
@@ -128,7 +128,7 @@ pub fn retime(operations: &mut [Operation]) {
                 let offset = *offset.get_or_insert(world_time.wrapping_sub(time));
                 *world_time = offset.wrapping_add(time);
             }
-            Operation::PostGame { game_length, .. } => {
+            Operation::PostGame(PostGameOperation { game_length, .. }) => {
                 *game_length = offset.unwrap_or(0).wrapping_add(time);
             }
             _ => {}
