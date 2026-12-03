@@ -12,7 +12,6 @@ use binrw::{binread, binrw, BinRead, BinResult, BinWrite};
 use chrono::{DateTime, Utc};
 use serde::Serialize;
 use std::error::Error;
-use std::fs::File;
 use world::{compress, decompress, PlayerInfo, Save};
 
 /// Undoes binrw's failed rewinds, so a parse error is the error that happened.
@@ -320,20 +319,27 @@ pub struct LeaderboardPlayer {
     pub elo: i32,
 }
 
+/// The reader every rec is parsed from. The parsers never seek: `NoSeek` fails on any seek
+/// other than to the current position. Each reader type compiles another copy of the
+/// parsers, so every entry point reads the whole rec and parses it from this one.
+pub(crate) type RecReader<'a> = NoSeek<&'a [u8]>;
+
 impl Savegame {
-    /// Parses a rec. The parser never seeks: the reader is wrapped in `NoSeek`, which
-    /// fails on any seek other than to the current position.
-    pub fn from_reader<R: std::io::Read>(reader: R) -> Result<Savegame, Box<dyn Error>> {
-        Ok(Savegame::read_le(&mut NoSeek::new(reader)).map_err(without_rewinds)?)
+    /// Parses a rec, reading all of `reader` first.
+    pub fn from_reader<R: std::io::Read>(mut reader: R) -> Result<Savegame, Box<dyn Error>> {
+        let mut data = Vec::new();
+        reader.read_to_end(&mut data)?;
+        Self::from_slice(&data)
     }
     pub fn from_slice(data: &[u8]) -> Result<Savegame, Box<dyn Error>> {
-        Self::from_reader(Cursor::new(data))
+        let mut reader: RecReader = NoSeek::new(data);
+        Ok(Savegame::read_le(&mut reader).map_err(without_rewinds)?)
     }
     pub fn from_bytes(data: bytes::Bytes) -> Result<Savegame, Box<dyn Error>> {
         Self::from_slice(&data)
     }
     pub fn from_file(path: &std::path::Path) -> Result<Savegame, Box<dyn Error>> {
-        Self::from_reader(std::io::BufReader::new(File::open(path)?))
+        Self::from_slice(&std::fs::read(path)?)
     }
     /// Writes the rec. Headers are re-compressed, so the file differs from the original
     /// in its compressed headers and chapter offsets only. Like parsing, writing never

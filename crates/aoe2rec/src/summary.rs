@@ -20,8 +20,8 @@ use uuid::Uuid;
 
 use crate::commands::Resign;
 use crate::world::ai_expert::{AiExpertEngine, AiExpertState};
-use crate::world::{buffer_text, PlayerInfo, SaveGameFileHeader, SigString};
-use crate::{Leaderboard, Operation, END_OF_REPLAY_TYPE};
+use crate::world::{buffer_text, header_reader, PlayerInfo, SaveGameFileHeader, SigString};
+use crate::{Leaderboard, Operation, RecReader, END_OF_REPLAY_TYPE};
 
 #[cfg(feature = "js")]
 use wasm_bindgen::prelude::wasm_bindgen;
@@ -266,11 +266,11 @@ struct Events {
     chapters: u32,
 }
 
-fn read_u32<R: Read>(reader: &mut NoSeek<R>) -> binrw::BinResult<u32> {
+fn read_u32(reader: &mut RecReader) -> binrw::BinResult<u32> {
     u32::read_le(reader)
 }
 
-fn skip<R: Read>(reader: &mut R, len: u64) -> io::Result<()> {
+fn skip(reader: &mut RecReader, len: u64) -> io::Result<()> {
     if io::copy(&mut reader.take(len), &mut io::sink())? < len {
         return Err(io::ErrorKind::UnexpectedEof.into());
     }
@@ -278,27 +278,35 @@ fn skip<R: Read>(reader: &mut R, len: u64) -> io::Result<()> {
 }
 
 impl MatchSummary {
-    /// Reads the summary of a rec. Like [`crate::Savegame::from_reader`], it never seeks.
-    pub fn from_reader<R: Read>(reader: R) -> Result<MatchSummary, Box<dyn Error>> {
-        let mut reader = NoSeek::new(reader);
+    /// Reads the summary of a rec, reading all of `reader` first.
+    pub fn from_reader<R: Read>(mut reader: R) -> Result<MatchSummary, Box<dyn Error>> {
+        let mut data = Vec::new();
+        reader.read_to_end(&mut data)?;
+        Self::from_slice(&data)
+    }
+
+    /// Reads the summary of a rec. Like [`crate::Savegame::from_slice`], it never seeks.
+    pub fn from_slice(data: &[u8]) -> Result<MatchSummary, Box<dyn Error>> {
+        let mut reader: RecReader = NoSeek::new(data);
         let mut header: Option<HeaderStart> = None;
         let mut events = Events::default();
         loop {
             let header_end = u64::from(read_u32(&mut reader)?);
             let next_chapter = read_u32(&mut reader)?;
+            let start = reader.stream_position()?;
             let compressed_len = header_end
-                .checked_sub(reader.stream_position()?)
+                .checked_sub(start)
                 .ok_or("chapter header ends before it starts")?;
-            let mut compressed = (&mut reader).take(compressed_len);
             if header.is_none() {
-                let inflated = flate2::read::DeflateDecoder::new(&mut compressed);
+                let compressed = data
+                    .get(start as usize..header_end as usize)
+                    .ok_or(io::Error::from(io::ErrorKind::UnexpectedEof))?;
                 header = Some(
-                    HeaderStart::read(&mut NoSeek::new(inflated))
+                    HeaderStart::read(&mut header_reader(compressed))
                         .map_err(crate::without_rewinds)?,
                 );
             }
-            let rest = compressed.limit();
-            skip(&mut compressed, rest)?;
+            skip(&mut reader, compressed_len)?;
             events.chapters += 1;
             let ver = header
                 .as_ref()
@@ -316,10 +324,6 @@ impl MatchSummary {
         }
         let header = header.ok_or("no chapter")?;
         Ok(Self::new(&header, events))
-    }
-
-    pub fn from_slice(data: &[u8]) -> Result<MatchSummary, Box<dyn Error>> {
-        Self::from_reader(data)
     }
 
     fn new(header: &HeaderStart, events: Events) -> Self {
@@ -424,8 +428,8 @@ impl MatchSummary {
 
 /// Reads one chapter's operations; true when the rec ends (the end marker, or the end of
 /// the data for recs without it), false when another chapter follows.
-fn read_operations<R: Read>(
-    reader: &mut NoSeek<R>,
+fn read_operations(
+    reader: &mut RecReader,
     next_chapter: u32,
     major: u16,
     first_chapter: bool,

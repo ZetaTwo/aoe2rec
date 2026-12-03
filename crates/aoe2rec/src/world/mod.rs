@@ -117,10 +117,21 @@ impl Save {
     }
 }
 
+/// The reader every chapter header is parsed from. Each reader type compiles another copy
+/// of the header's parsers, so the full parse and the summary both use this one.
+pub(crate) type HeaderReader<'a> =
+    NoSeek<std::io::BufReader<flate2::read::DeflateDecoder<&'a [u8]>>>;
+
+/// Inflates a raw-deflate compressed chapter header as it is read.
+pub(crate) fn header_reader(compressed: &[u8]) -> HeaderReader<'_> {
+    NoSeek::new(std::io::BufReader::new(flate2::read::DeflateDecoder::new(
+        compressed,
+    )))
+}
+
 /// Parses a raw-deflate compressed chapter header.
 pub fn decompress(compressed: Vec<u8>) -> BinResult<Save> {
-    let reader = flate2::read::DeflateDecoder::new(&compressed[..]);
-    Save::read(&mut NoSeek::new(std::io::BufReader::new(reader))).map_err(crate::without_rewinds)
+    Save::read(&mut header_reader(&compressed)).map_err(crate::without_rewinds)
 }
 
 /// Serializes and raw-deflate compresses a chapter header.
