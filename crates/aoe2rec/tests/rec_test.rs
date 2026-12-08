@@ -1,5 +1,5 @@
 use aoe2rec::summary::MatchSummary;
-use aoe2rec::{Operation, PostGameOperation, Savegame};
+use aoe2rec::{Operation, Savegame};
 
 fn player_names(savegame: &Savegame) -> Vec<String> {
     savegame
@@ -65,12 +65,10 @@ fn it_parses_postgame_and_end_of_replay() {
     let savegame = Savegame::from_file(&path).unwrap();
     let operations: Vec<_> = savegame.operations().collect();
     assert!(matches!(operations.last(), Some(Operation::EndOfReplay)));
-    let Some(Operation::PostGame(PostGameOperation { leaderboards, .. })) =
-        operations.iter().rev().nth(1)
-    else {
+    let Some(Operation::PostGame(post_game)) = operations.iter().rev().nth(1) else {
         panic!("expected PostGame before the end of the replay");
     };
-    let elos: Vec<(i32, i32)> = leaderboards[0]
+    let elos: Vec<(i32, i32)> = post_game.leaderboards[0]
         .players
         .iter()
         .map(|p| (p.player_number, p.elo))
@@ -217,4 +215,11 @@ fn it_reads_checkpoints_with_the_world_time_last() {
         }
     }
     assert!(checkpoints > 0);
+}
+
+#[test]
+fn operations_stay_small() {
+    // Nearly every operation is a sync or a viewlock; the large variants are boxed so they
+    // don't size every element of a game's 400k operations (360 bytes each unboxed).
+    assert!(std::mem::size_of::<Operation>() <= 16);
 }

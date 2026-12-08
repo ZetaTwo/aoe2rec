@@ -1,5 +1,5 @@
 use aoe2rec::summary::MatchSummary;
-use aoe2rec::{Operation, PostGameOperation, Savegame};
+use aoe2rec::{Operation, Savegame};
 use aoe2rec_edit::{
     civ_name, operations_size, remove_chat, resize_operations, set_civ, set_lobby_ids, set_map,
     set_played_at, set_random_map_seed, Error, Map, Rng,
@@ -121,9 +121,7 @@ fn assert_timed(save: &Savegame) {
                 since_checkpoint = 0;
             }
             Operation::Action { world_time, .. } => assert_eq!(*world_time, time),
-            Operation::PostGame(PostGameOperation { game_length, .. }) => {
-                assert_eq!(*game_length, time)
-            }
+            Operation::PostGame(post_game) => assert_eq!(post_game.game_length, time),
             _ => {}
         }
     }

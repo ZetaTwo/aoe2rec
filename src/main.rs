@@ -295,10 +295,10 @@ fn summary_mismatch(savegame: &Savegame, summary: &MatchSummary) -> Option<Strin
     let resigned: Vec<u8> = savegame
         .operations()
         .filter_map(|op| match op {
-            Operation::Action {
-                command: Command::Resign(resign),
-                ..
-            } => Some(resign.commp_id),
+            Operation::Action { command, .. } => match &**command {
+                Command::Resign(resign) => Some(resign.commp_id),
+                _ => None,
+            },
             _ => None,
         })
         .collect();
@@ -602,7 +602,7 @@ fn command_stats(paths: &[PathBuf], jobs: usize) -> Result<(), Box<dyn std::erro
         let mut unknown: BTreeMap<u8, usize> = BTreeMap::new();
         for operation in savegame.operations() {
             if let Operation::Action { command, .. } = operation {
-                match command {
+                match &**command {
                     Command::Unknown(packet) => *unknown.entry(packet.command).or_default() += 1,
                     _ => {
                         let debug = format!("{command:?}");

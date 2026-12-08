@@ -10,7 +10,7 @@
 
 use crate::{Error, Rng};
 use aoe2rec::commands::Command;
-use aoe2rec::{Operation, PostGameOperation, Savegame};
+use aoe2rec::{Operation, Savegame};
 use binrw::io::Cursor;
 use binrw::BinWrite;
 use std::ops::Range;
@@ -36,14 +36,11 @@ pub fn operations_size(save: &Savegame) -> Result<u64, Error> {
 }
 
 fn is_ending(operation: &Operation) -> bool {
-    matches!(
-        operation,
-        Operation::Action {
-            command: Command::Resign(_),
-            ..
-        } | Operation::PostGame(_)
-            | Operation::EndOfReplay
-    )
+    match operation {
+        Operation::Action { command, .. } => matches!(**command, Command::Resign(_)),
+        Operation::PostGame(_) | Operation::EndOfReplay => true,
+        _ => false,
+    }
 }
 
 /// The stretches from after one checkpoint up to and including the next, before the end.
@@ -128,8 +125,8 @@ pub fn retime(operations: &mut [Operation]) {
                 let offset = *offset.get_or_insert(world_time.wrapping_sub(time));
                 *world_time = offset.wrapping_add(time);
             }
-            Operation::PostGame(PostGameOperation { game_length, .. }) => {
-                *game_length = offset.unwrap_or(0).wrapping_add(time);
+            Operation::PostGame(post_game) => {
+                post_game.game_length = offset.unwrap_or(0).wrapping_add(time);
             }
             _ => {}
         }

@@ -213,7 +213,8 @@ pub struct Chapter {
 #[binrw]
 #[derive(Serialize, Debug, Clone, PartialEq)]
 #[br(import(kind: u32, major: u16, first: bool))]
-#[allow(clippy::large_enum_variant)]
+/// The large variants are boxed: nearly every operation is a 4-byte sync or a 12-byte viewlock,
+/// and an enum is as large as its largest variant (360 bytes unboxed; `operations_stay_small` in the tests).
 pub enum Operation {
     /// A per-player state checkpoint, directly after every `checksum_interval`-th sync
     /// (genie-rec's `de/body.rs`: `Op::Checkpoint`). aoe2rec: genie reads the zero that
@@ -223,7 +224,7 @@ pub enum Operation {
     #[bw(magic = 0u32)]
     Checkpoint {
         /// 11 words per lobby slot; unused slots are zero.
-        lanes: [[u32; 11]; 8],
+        lanes: Box<[[u32; 11]; 8]>,
         /// The absolute world time (ms): also in a restored game, which starts later.
         world_time: u32,
     },
@@ -237,7 +238,7 @@ pub enum Operation {
         #[bw(ignore)]
         command_byte: u8,
         #[br(args(command_byte, major), assert(command.packet_len() == length as usize, "command packet is {} bytes, action is {length}", command.packet_len()))]
-        command: commands::Command,
+        command: Box<commands::Command>,
         world_time: u32,
     },
     #[br(pre_assert(kind == 2))]
@@ -248,16 +249,16 @@ pub enum Operation {
     Viewlock { x: f32, y: f32, player_id: u32 },
     #[br(pre_assert(kind == 4))]
     #[bw(magic = 4u32)]
-    Chat(#[br(args(major))] ChatOperation),
+    Chat(#[br(args(major))] Box<ChatOperation>),
     #[br(pre_assert(kind == 5 && first))]
     #[bw(magic = 5u32)]
-    Pregame(PregameOperation),
+    Pregame(Box<PregameOperation>),
     #[br(pre_assert(kind == 5 && !first))]
     #[bw(magic = 5u32)]
     TriggerSync(TriggerSyncOperation),
     #[br(pre_assert(kind == 6))]
     #[bw(magic = 6u32)]
-    PostGame(PostGameOperation),
+    PostGame(Box<PostGameOperation>),
     /// The end marker `CE A4 59 B1 05 DB 7B 43`. Its first four bytes are read as the
     /// operation type.
     #[br(pre_assert(kind == END_OF_REPLAY_TYPE), magic = b"\x05\xdb\x7b\x43")]
