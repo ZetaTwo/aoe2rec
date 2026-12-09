@@ -212,7 +212,7 @@ pub struct Chapter {
 
 #[binrw]
 #[derive(Serialize, Debug, Clone, PartialEq)]
-#[br(import(kind: u32, major: u16, first: bool))]
+#[br(import(kind: u32, major: u16, first: bool), return_unexpected_error)]
 /// The large variants are boxed: nearly every operation is a 4-byte sync or a 12-byte viewlock,
 /// and an enum is as large as its largest variant (360 bytes unboxed; `operations_stay_small` in the tests).
 pub enum Operation {
