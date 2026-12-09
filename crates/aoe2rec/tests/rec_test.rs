@@ -223,3 +223,23 @@ fn operations_stay_small() {
     // don't size every element of a game's 400k operations (360 bytes each unboxed).
     assert!(std::mem::size_of::<Operation>() <= 16);
 }
+
+/// A truncated operation fails before reading anything, so binrw rewinds and tries the other
+/// arms. With `verbose-errors` the error lists each arm's failure (the truncated field
+/// included); without it (binrw's `return_unexpected_error`, a fifth of the full parse) only
+/// the position.
+#[test]
+fn truncated_operations_report_arms_only_with_verbose_errors() {
+    use binrw::{io::NoSeek, BinRead, Endian};
+    let sync = [1u8; 3];
+    let err = Operation::read_options(&mut NoSeek::new(&sync[..]), Endian::Little, (2, 0, false))
+        .unwrap_err();
+    if cfg!(feature = "verbose-errors") {
+        assert!(matches!(err, binrw::Error::EnumErrors { .. }), "{err:?}");
+    } else {
+        assert!(
+            matches!(err, binrw::Error::NoVariantMatch { .. }),
+            "{err:?}"
+        );
+    }
+}

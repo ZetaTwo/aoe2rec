@@ -22,7 +22,10 @@ fn packet_size(fixed: usize, tail: usize) -> Result<u16, std::num::TryFromIntErr
 ///
 /// Read with the command byte already consumed (`command`), so choosing a variant
 /// never needs to rewind the reader.
-#[br(import(command: u8, major: u16), return_unexpected_error)]
+#[br(import(command: u8, major: u16))]
+// Without `verbose-errors`, a command that matches no arm reports only its position: collecting
+// every arm's error was a fifth of the full parse.
+#[cfg_attr(not(feature = "verbose-errors"), br(return_unexpected_error))]
 #[allow(clippy::large_enum_variant)]
 pub enum Command {
     #[br(pre_assert(command == 0x00))]
