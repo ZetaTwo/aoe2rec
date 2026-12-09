@@ -273,9 +273,14 @@ fn read_u32(reader: &mut RecReader) -> binrw::BinResult<u32> {
     u32::read_le(reader)
 }
 
-fn skip(reader: &mut RecReader, len: u64) -> io::Result<()> {
-    if io::copy(&mut reader.take(len), &mut io::sink())? < len {
-        return Err(io::ErrorKind::UnexpectedEof.into());
+/// Skips `len` bytes. Not `io::copy` into a sink: that clears an 8 KiB buffer on every call,
+/// which cost 70% of the summary when called for each 12-byte sync operation.
+fn skip(reader: &mut RecReader, mut len: u64) -> io::Result<()> {
+    let mut scratch = [0u8; 512];
+    while len > 0 {
+        let n = len.min(scratch.len() as u64) as usize;
+        reader.read_exact(&mut scratch[..n])?;
+        len -= n as u64;
     }
     Ok(())
 }
