@@ -129,9 +129,16 @@ pub(crate) fn header_reader(compressed: &[u8]) -> HeaderReader<'_> {
     )))
 }
 
-/// Parses a raw-deflate compressed chapter header.
+/// Parses a raw-deflate compressed chapter header. It is inflated whole first: parsing
+/// field by field from a slice is much cheaper than through the decoder's buffered reader.
 pub fn decompress(compressed: Vec<u8>) -> BinResult<Save> {
-    Save::read(&mut header_reader(&compressed)).map_err(crate::without_rewinds)
+    let mut plain = Vec::with_capacity(compressed.len().saturating_mul(5));
+    std::io::Read::read_to_end(
+        &mut flate2::read::DeflateDecoder::new(&compressed[..]),
+        &mut plain,
+    )?;
+    drop(compressed);
+    Save::read(&mut crate::RecReader::new(&plain[..])).map_err(crate::without_rewinds)
 }
 
 /// Serializes and raw-deflate compresses a chapter header.
