@@ -32,7 +32,7 @@ use wasm_bindgen::prelude::wasm_bindgen;
 /// The result and settings of a recorded game.
 #[cfg_attr(
     feature = "python",
-    pyo3::pyclass(get_all, frozen, skip_from_py_object, module = "aoe2rec_py")
+    pyo3::pyclass(get_all, frozen, module = "aoe2rec_py")
 )]
 #[cfg_attr(feature = "js", wasm_bindgen(getter_with_clone))]
 #[derive(Serialize, Debug, Clone, PartialEq)]
@@ -71,7 +71,7 @@ pub struct MatchSummary {
 /// The game settings chosen in the lobby. The ids are the game's own.
 #[cfg_attr(
     feature = "python",
-    pyo3::pyclass(get_all, frozen, skip_from_py_object, module = "aoe2rec_py")
+    pyo3::pyclass(get_all, frozen, module = "aoe2rec_py")
 )]
 #[cfg_attr(feature = "js", wasm_bindgen(getter_with_clone))]
 #[derive(Serialize, Debug, Clone, PartialEq)]
@@ -116,7 +116,7 @@ pub struct Settings {
 /// The lobby the game was played from.
 #[cfg_attr(
     feature = "python",
-    pyo3::pyclass(get_all, frozen, skip_from_py_object, module = "aoe2rec_py")
+    pyo3::pyclass(get_all, frozen, module = "aoe2rec_py")
 )]
 #[cfg_attr(feature = "js", wasm_bindgen(getter_with_clone))]
 #[derive(Serialize, Debug, Clone, PartialEq)]
@@ -137,7 +137,7 @@ pub struct Lobby {
 /// A player of the game.
 #[cfg_attr(
     feature = "python",
-    pyo3::pyclass(get_all, frozen, skip_from_py_object, module = "aoe2rec_py")
+    pyo3::pyclass(get_all, frozen, module = "aoe2rec_py")
 )]
 #[cfg_attr(feature = "js", wasm_bindgen(getter_with_clone))]
 #[derive(Serialize, Debug, Clone, PartialEq)]
@@ -173,7 +173,7 @@ pub struct Player {
 /// A team: its players' numbers.
 #[cfg_attr(
     feature = "python",
-    pyo3::pyclass(get_all, frozen, skip_from_py_object, module = "aoe2rec_py")
+    pyo3::pyclass(get_all, frozen, module = "aoe2rec_py")
 )]
 #[cfg_attr(feature = "js", wasm_bindgen(getter_with_clone))]
 #[derive(Serialize, Debug, Clone, PartialEq)]
@@ -186,7 +186,7 @@ pub struct Team {
 /// A chat message.
 #[cfg_attr(
     feature = "python",
-    pyo3::pyclass(get_all, frozen, skip_from_py_object, module = "aoe2rec_py")
+    pyo3::pyclass(get_all, frozen, module = "aoe2rec_py")
 )]
 #[cfg_attr(feature = "js", wasm_bindgen(getter_with_clone))]
 #[derive(Serialize, Debug, Clone, PartialEq)]
