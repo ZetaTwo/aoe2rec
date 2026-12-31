@@ -37,7 +37,7 @@ work happens on `main`.
 
 - Work in small steps; each step ends with the corpus fully parsing (and, once the
   round-trip check exists, not regressing in round-trip count).
-- CI (`.github/workflows/ci.yaml`, stable Rust, Linux) must pass; run its steps before
+- CI (`.github/workflows/ci.yml`, stable Rust, Linux) must pass; run its steps before
   committing, ideally with stable (`rustup run stable ...`), whose clippy may be newer
   than nightly's:
   - rust: `cargo fmt --all --check`, `cargo clippy --workspace --all-targets --locked --

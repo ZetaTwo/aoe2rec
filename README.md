@@ -1,5 +1,7 @@
 # aoe2rec
 
+[![CI](https://github.com/ZetaTwo/aoe2rec/actions/workflows/ci.yml/badge.svg)](https://github.com/ZetaTwo/aoe2rec/actions/workflows/ci.yml)
+
 A Rust library for reading and writing Age of Empires 2 recorded game files.
 
 ## Usage

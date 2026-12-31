@@ -2,7 +2,11 @@ name: CI
 
 on:
   push:
+    branches: [main]
   pull_request:
+  # Shows breakage from the outside (toolchain, runner) while the project is idle.
+  schedule:
+    - cron: "17 4 15 * *"
   workflow_dispatch:
 
 permissions:
