@@ -58,7 +58,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
-      - uses: astral-sh/setup-uv@v10.4.0
+      - uses: astral-sh/setup-uv@v10.4.2
       - name: Format
         run: uvx ruff format --check python tests ../../scripts
       - name: Lint
@@ -77,7 +77,7 @@ jobs:
         run: cargo machete
       - name: Security advisories
         run: cargo audit
-      - uses: astral-sh/setup-uv@v10.4.0
+      - uses: astral-sh/setup-uv@v10.4.2
       - name: Security advisories (Python)
         working-directory: crates/aoe2rec-py
         run: uv audit --preview-features audit-command --locked
